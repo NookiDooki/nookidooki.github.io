@@ -1,1 +1,2 @@
-# This is a test for my new blog!
+This Repo is to manage my blog, check it out!
+https://nookidooki.github.io
