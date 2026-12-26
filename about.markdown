@@ -3,16 +3,18 @@ layout: page
 title: About
 permalink: /about/
 ---
+# HELO AND WELKOM
+I'm NookiDooki, an aspiring opensource cloud infra expert ( • ̀ω•́ )✧
 
-This is the base Jekyll theme. You can find out more info about customizing your Jekyll theme, as well as basic Jekyll usage documentation at [jekyllrb.com](https://jekyllrb.com/)
+For now I plan to use this blog to document things I learn on my journey to become one. Hopefully others might find it usefull aswell!
 
-You can find the source code for Minima at GitHub:
-[jekyll][jekyll-organization] /
-[minima](https://github.com/jekyll/minima)
+If you'd like to reachout to me, try adding me on discord: nookidooki
 
-You can find the source code for Jekyll at GitHub:
-[jekyll][jekyll-organization] /
-[jekyll](https://github.com/jekyll/jekyll)
 
+Thank you for your visit (ㅅ´ ˘ `)
+
+
+
+This blog is hosted using the following.... I'll just call it a Markdown converter, it's handy, checkout their work:
 
 [jekyll-organization]: https://github.com/jekyll
