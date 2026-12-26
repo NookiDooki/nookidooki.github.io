@@ -16,5 +16,5 @@ Thank you for your visit (ㅅ´ ˘ `)
 
 
 This blog is hosted using the following.... I'll just call it a Markdown converter, it's handy, checkout their work:
-
+[jekyll][jekyll-organization]
 [jekyll-organization]: https://github.com/jekyll
