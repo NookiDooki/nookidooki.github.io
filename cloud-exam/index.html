@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Nothing may load from another site: no trackers, fonts or scripts. -->
+  
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
-  <!-- The name is in three places, all in this file: here, og:title and the header. -->
-  <title>NookiDooki's CloudStack Exam Prep</title>
+  
+  <title>CloudStack Exam Prep</title>
+  
   <meta name="description" content="Free, unofficial practice questions and mock exams for the Apache CloudStack Certification by ShapeBlue. No account needed.">
-  <meta property="og:title" content="NookiDooki's CloudStack Exam Prep">
+  <meta property="og:title" content="CloudStack Exam Prep">
   <meta property="og:description" content="Free, unofficial practice questions and mock exams for the Apache CloudStack Certification by ShapeBlue. No account needed.">
   <meta property="og:type" content="website">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -17,11 +18,13 @@
   <script src="theme.js"></script>
   <script type="module" src="app.js"></script>
 </head>
+
+
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="topbar">
     <div class="topbar-inner">
-      <a class="wordmark" href="#/"><small>NookiDooki's</small> CloudStack Exam Prep</a>
+      <a class="wordmark" href="#/"> CloudStack Exam Prep</a>
       <nav aria-label="Main">
         <a href="#/practice">Practice</a>
         <a href="#/mock">Mock exam</a>
@@ -34,19 +37,23 @@
     </div>
   </header>
 
-  <!-- app.js fills this in. -->
+  
   <main id="main" tabindex="-1"><p>Loading the questions…</p>
     <noscript><p>This page needs JavaScript to run the questions.</p></noscript>
   </main>
+  
   <div id="announce" class="sr-only" aria-live="polite"></div>
 
   <footer>
-    <p>An unofficial study aid, not affiliated with or endorsed by ShapeBlue or the Apache Software Foundation.
-      Apache CloudStack® is a trademark of the Apache Software Foundation.</p>
-    <p>We made these questions with the help of AI, so some may contain mistakes. None of them come from the real exam.
-      Quotes come from the Apache CloudStack documentation.</p>
-    <p>Developed by Kornel &amp; Ilyes.</p>
-    <p class="links"><a href="https://github.com/NookiDooki">NookiDooki on GitHub</a> <a href="#/data">Your data</a></p>
+    <p>An unofficial study aid, not affiliated with or endorsed by ShapeBlue or the Apache Software Foundation. Apache CloudStack® is a trademark of the Apache Software Foundation.</p>
+    <p>The ui and web app have been developed with the aid of AI. The questions were made by me using public Docs. None of them come from the real exam.
+      Quotes given come from the Apache CloudStack documentation.</p>
+    <p>Made by NookiDooki (˶ᵔᗜᵔ˶)</p>
+    <p class="links">
+    	<a href="https://github.com/NookiDooki">My GitHub</a> 
+	<a href="https://www.linkedin.com/in/ilyes-lallam/">My LinkedIn</a>
+	<a href="#/data">Your data</a>
+    </p>
   </footer>
 </body>
 </html>
