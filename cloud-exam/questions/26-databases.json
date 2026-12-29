@@ -1,0 +1,209 @@
+[
+  {
+    "id": "databases-001",
+    "question": "Which MySQL databases does a CloudStack deployment use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "cloud and cloud_usage",
+        "why": "A deployment has the main cloud database and the cloud_usage database, and a backup dumps both."
+      },
+      {
+        "id": "b",
+        "text": "cloud and cloud_system",
+        "why": "invents a plausible third database for system VM state"
+      },
+      {
+        "id": "c",
+        "text": "cloudstack and cloud_usage",
+        "why": "assumes the database is named after the product"
+      },
+      {
+        "id": "d",
+        "text": "cloud, cloud_usage and cloud_events",
+        "why": "assumes events live in their own database, when they are tables within the two that exist"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "There are two databases, cloud and cloud_usage, which is why a backup takes two dumps rather than one. Usage events are a table inside each of them rather than a database of their own, and nothing is named after the product.",
+    "link": {
+      "title": "Upgrade Instruction from |version_to_upgrade|, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/upgrading/upgrade/upgrade-4.22.html"
+    },
+    "quote": "$ mysqldump -u root -p -R cloud > cloud-backup_$(date +%Y-%m-%d-%H%M%S) $ mysqldump -u root -p cloud_usage > cloud_usage-backup_$(date +%Y-%m-%d-%H%M%S)"
+  },
+  {
+    "id": "databases-002",
+    "question": "An administrator backs up the CloudStack database before a maintenance window using mysqldump on the cloud database only. What is missed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The cloud_usage database, which holds usage records and must be dumped separately",
+        "why": "CloudStack uses two databases, and usage data lives in cloud_usage, which the backup procedure dumps with a mysqldump command of its own."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, cloud_usage is a view over the cloud database",
+        "why": "assumes the usage database is derived rather than separate"
+      },
+      {
+        "id": "c",
+        "text": "Nothing, because mysqldump includes every database on the server by default, even when one is named",
+        "why": "assumes a default that does not apply when a database is named"
+      },
+      {
+        "id": "d",
+        "text": "The system VM configuration, which is stored outside MySQL",
+        "why": "assumes system VM state persists somewhere, when system VMs are stateless"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Two databases means two dumps, and usage data is the one people forget because it is not needed to run the platform. Looking for system VM configuration to back up is worth eliminating for a reason that ties back elsewhere, system VMs hold no persistent state to back up in the first place.",
+    "link": {
+      "title": "Upgrade Instruction from |version_to_upgrade|, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/upgrading/upgrade/upgrade-4.22.html"
+    },
+    "quote": "$ mysqldump -u root -p -R cloud > cloud-backup_$(date +%Y-%m-%d-%H%M%S) $ mysqldump -u root -p cloud_usage > cloud_usage-backup_$(date +%Y-%m-%d-%H%M%S)"
+  },
+  {
+    "id": "databases-003",
+    "question": "A mysqldump of the CloudStack database is taken with the -R flag. What does it preserve?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Stored routines, meaning stored procedures and functions",
+        "why": "The -R option is required in mysqldump to retain stored procedures. Without it the dump restores tables and data but silently omits them."
+      },
+      {
+        "id": "b",
+        "text": "Referential integrity constraints between tables",
+        "why": "reads R as referential, which is a plausible expansion"
+      },
+      {
+        "id": "c",
+        "text": "Row-level locking during the dump",
+        "why": "assumes the flag concerns dump behaviour rather than dump contents"
+      },
+      {
+        "id": "d",
+        "text": "Replication position, for restoring into a replica set",
+        "why": "selects a real mysqldump concern governed by a different flag"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Without it the dump restores tables and data but silently omits stored procedures, which is the kind of gap discovered only when something calls one. Reading the R as referential integrity is the most attractive wrong answer, because that is what most people associate with completeness of a dump, and constraints are part of the table definitions anyway.",
+    "link": {
+      "title": "Upgrade Instruction from |version_to_upgrade|, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/upgrading/upgrade/upgrade-4.22.html"
+    },
+    "quote": "The -R option is required in the mysqldump command to retain MySQL stored procedures."
+  },
+  {
+    "id": "databases-004",
+    "question": "Where does the CloudStack management server first write usage events, and does that depend on the usage service running?",
+    "options": [
+      {
+        "id": "a",
+        "text": "To cloud.usage_event, and it happens whether the usage service is running or not",
+        "why": "Events go into the cloud.usage_event table as they happen. The cloudstack-usage service only reads them later, so it does not need to be running for them to be recorded."
+      },
+      {
+        "id": "b",
+        "text": "To cloud_usage.usage_event, and only while the usage service is running",
+        "why": "assumes events are written directly to the usage database by the component that consumes them"
+      },
+      {
+        "id": "c",
+        "text": "To cloud.usage_event, but only while the usage service is running",
+        "why": "gets the table right and assumes a dependency that does not exist"
+      },
+      {
+        "id": "d",
+        "text": "To the management server log, from which the usage service parses them",
+        "why": "assumes log parsing rather than a database table"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The management server always records events, and the usage service copies them into the usage database later. That separation is why enabling the usage service after the fact does not necessarily mean losing the history that was recorded while it was off.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "databases-005",
+    "question": "What is the relationship between cloud.usage_event and cloud_usage.usage_event?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Records written to cloud.usage_event are later copied to cloud_usage.usage_event",
+        "why": "Events are first written to cloud.usage_event, and those records are later copied to cloud_usage.usage_event, the same shape at a later stage."
+      },
+      {
+        "id": "b",
+        "text": "They are the same table, accessible under two names",
+        "why": "assumes a synonym or view rather than a copy"
+      },
+      {
+        "id": "c",
+        "text": "cloud.usage_event holds summaries derived from cloud_usage.usage_event",
+        "why": "inverts the direction of the flow"
+      },
+      {
+        "id": "d",
+        "text": "They hold unrelated event types, one for instances and one for storage",
+        "why": "assumes the split is by subject rather than by stage"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Same shape, two stages, which is what makes the usage database independently backupable and separately queryable without touching the operational one. Reversing the direction of the flow is the error to watch for, because summarisation happens downstream, not upstream.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "databases-006",
+    "question": "A support case requires a change to be made directly in the CloudStack database. How should that be approached?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only under the direction of experienced support personnel, and only after taking a full SQL export first",
+        "why": "A direct change bypasses every check CloudStack makes, so it needs someone who knows the schema, and a full export to go back to."
+      },
+      {
+        "id": "b",
+        "text": "Freely, provided the management server is stopped for the duration of the change and restarted after",
+        "why": "assumes stopping the service makes direct manipulation safe"
+      },
+      {
+        "id": "c",
+        "text": "Never, because direct database manipulation is unsupported under any circumstances, even with support's help",
+        "why": "overstates the guidance into a prohibition"
+      },
+      {
+        "id": "d",
+        "text": "Only through the API, which writes the change to the database on your behalf in a safe way",
+        "why": "answers a different question, since the premise is that direct change is required"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The guidance is conditional rather than prohibitive, and the export is the part that is not optional. The belief worth correcting is that stopping the management server makes a direct change safe. It prevents concurrent writes and does nothing about a change that is simply wrong.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  }
+]

@@ -1,0 +1,391 @@
+[
+  {
+    "id": "api-001",
+    "question": "Which set describes the CloudStack API correctly?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A REST-like query API over HTTP GET, returning XML or JSON",
+        "why": "The API is a REST-like query API driven by HTTP or HTTPS GET requests, with XML or JSON responses."
+      },
+      {
+        "id": "b",
+        "text": "A REST-like API that uses POST bodies for state changes, returning JSON",
+        "why": "applies conventional REST semantics to an API that is only REST-like"
+      },
+      {
+        "id": "c",
+        "text": "A query API over HTTP GET that is usable only through a client library",
+        "why": "assumes the many available clients are mandatory rather than convenient"
+      },
+      {
+        "id": "d",
+        "text": "A SOAP web service over HTTPS, described by a WSDL file",
+        "why": "confuses the query API with a SOAP interface of the kind older enterprise tools used"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The API is REST-like: a query API driven by HTTP GET requests with parameters, answered in XML or JSON, including the calls that create resources. Over fifteen clients exist, but a plain HTTP request works, and there is no SOAP interface.",
+    "link": {
+      "title": "CloudStack Installation from GIT repo for Developers, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    },
+    "quote": "The CloudStack API is a query based API using http that return results in XML or JSON."
+  },
+  {
+    "id": "api-002",
+    "question": "How does a CloudStack API request authenticate the caller?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The API key identifies the user and the secret key is used to generate a signature over the request",
+        "why": "The API key identifies the user, while the secret key never leaves the caller. It is only used to compute the HMAC signature over the request."
+      },
+      {
+        "id": "b",
+        "text": "Both the API key and the secret key are sent as parameters with each request, over HTTPS",
+        "why": "assumes the secret is transmitted, which would defeat its purpose"
+      },
+      {
+        "id": "c",
+        "text": "A session token, which the client obtains by first logging in to the API with a username and password",
+        "why": "describes the UI's authentication rather than the API's"
+      },
+      {
+        "id": "d",
+        "text": "The API key alone, with HTTPS providing the security that a signature would otherwise add",
+        "why": "assumes transport encryption removes the need for request signing"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The secret never leaves the caller, it only produces the signature. The reasoning worth correcting is that HTTPS makes signing unnecessary. HTTPS protects the request in transit but does nothing to prove the request was constructed by someone holding the secret.",
+    "link": {
+      "title": "CloudStack Installation from GIT repo for Developers, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    },
+    "quote": "Note that we do not put the secretkey in our request dictionary because it is only used to compute the hmac."
+  },
+  {
+    "id": "api-004",
+    "question": "What is the relationship between the CloudStack GUI and the API?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The GUI is built on the API, and does not expose everything the API can do",
+        "why": "The API is used to implement the default web UI, so everything the GUI does goes through it, and some API operations have no GUI equivalent."
+      },
+      {
+        "id": "b",
+        "text": "The GUI and API are separate interfaces to the same backend, with equivalent capabilities",
+        "why": "assumes parity between the two interfaces"
+      },
+      {
+        "id": "c",
+        "text": "The API is a wrapper around GUI actions, added for automation",
+        "why": "inverts the dependency"
+      },
+      {
+        "id": "d",
+        "text": "The GUI exposes administrative functions the API does not",
+        "why": "inverts which interface has the larger surface"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Everything the GUI does goes through the API, and some API operations have no GUI equivalent. Assuming the two interfaces have equal capabilities is what leads people to conclude a task is impossible because they cannot find it in the interface.",
+    "link": {
+      "title": "CloudStack Installation from GIT repo for Developers, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    },
+    "quote": "The CloudStack API is a query based API using http that return results in XML or JSON. It is used to implement the default web UI."
+  },
+  {
+    "id": "api-005",
+    "question": "What is the path component of a CloudStack API request?",
+    "options": [
+      {
+        "id": "a",
+        "text": "/client/api",
+        "why": "API calls are HTTP GET requests made against the cloud endpoint's /client/api path, with the operation named in a command parameter rather than in the path."
+      },
+      {
+        "id": "b",
+        "text": "/api/v1",
+        "why": "assumes a versioned REST path convention"
+      },
+      {
+        "id": "c",
+        "text": "/cloudstack/api",
+        "why": "assumes the product name appears in the path"
+      },
+      {
+        "id": "d",
+        "text": "/management/api",
+        "why": "assumes the path reflects the management server role"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Requests go to /client/api with the operation named in a command parameter rather than in the path. A versioned path such as /api/v1 is the natural guess from REST conventions, and it is wrong for the same reason the API is only REST-like, the resource is not identified by the URL path.",
+    "link": {
+      "title": "CloudStack Installation from GIT repo for Developers, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    },
+    "quote": "In a succinct statement, the CloudStack query API can be used via http GET requests made against your cloud endpoint (e.g http://localhost:8080/client/api)."
+  },
+  {
+    "id": "api-006",
+    "question": "An instance is created with the deployVirtualMachine API call. Which three parameters set its size, its image and its location? Select 3.",
+    "options": [
+      {
+        "id": "a",
+        "text": "serviceofferingid",
+        "why": "serviceofferingid names the compute offering, which sets the size."
+      },
+      {
+        "id": "b",
+        "text": "templateid",
+        "why": "templateid names the image to deploy."
+      },
+      {
+        "id": "c",
+        "text": "zoneid",
+        "why": "zoneid names the zone, which is the location."
+      },
+      {
+        "id": "d",
+        "text": "hostid",
+        "why": "selects a real parameter that is optional and administrator-only rather than one of the base three"
+      },
+      {
+        "id": "e",
+        "text": "networkid",
+        "why": "selects a plausible parameter not present in the example"
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Compute, image and location are the three the example supplies. The host parameter is the instructive distractor, specifying a host is genuinely possible through the API and is one of the things the GUI cannot do, but it is not part of a basic deployment call.",
+    "link": {
+      "title": "Developer Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    }
+  },
+  {
+    "id": "api-007",
+    "question": "How is an asynchronous API command identified, and what does it return?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Marked with (A) in the API reference, and it immediately returns a job ID",
+        "why": "Asynchronous commands are marked (A) in the API reference, so you know before calling, and they return a job ID straight away rather than holding the connection open."
+      },
+      {
+        "id": "b",
+        "text": "Marked with (A) in the API reference, and it blocks until the operation completes",
+        "why": "identifies the marker correctly but misses what asynchronous means here"
+      },
+      {
+        "id": "c",
+        "text": "Identified by an async prefix on the command name, returning a job ID",
+        "why": "assumes a naming convention rather than a documentation marker"
+      },
+      {
+        "id": "d",
+        "text": "Not identified in advance, the caller discovers it from the response",
+        "why": "assumes the behaviour is only observable at runtime"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The marker tells you before you call, and the immediate return is the point, a long operation like deployVirtualMachine would otherwise hold the connection open. Knowing the marker but believing the call blocks until the operation completes keeps the marker and loses the behaviour, which is the half-learned version.",
+    "link": {
+      "title": "CloudStack Installation from GIT repo for Developers, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    },
+    "quote": "Some calls are synchronous while some are asynchronous, this is documented in the API `docs <https://cloudstack.apache.org/api.html>`__. Asynchronous calls return a ``jobid``"
+  },
+  {
+    "id": "api-008",
+    "question": "A script calls deployVirtualMachine and receives a job ID. What does it do next to find out whether the instance was created?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Call queryAsyncJobResult, passing the job ID",
+        "why": "The status and result of an asynchronous job are queried with queryAsyncJobResult, using the job ID the call returned."
+      },
+      {
+        "id": "b",
+        "text": "Call listVirtualMachines repeatedly until the instance appears",
+        "why": "polls the resource instead of the job, which cannot distinguish a slow deployment from a failed one"
+      },
+      {
+        "id": "c",
+        "text": "Re-issue deployVirtualMachine, which returns the result once complete",
+        "why": "assumes idempotent retry, which would deploy a second instance"
+      },
+      {
+        "id": "d",
+        "text": "Nothing, the job ID is only for audit purposes",
+        "why": "treats the job ID as a log reference rather than a handle"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The job ID is a handle for asking about that specific operation. Polling listVirtualMachines until the instance appears is the workaround people reach for, and it is genuinely worse, it cannot tell you why something failed and it will wait forever on an operation that already errored.",
+    "link": {
+      "title": "CloudStack Installation from GIT repo for Developers, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    },
+    "quote": "Asynchronous calls return a ``jobid``, the status and result of a job can be queried with the ``queryAsyncJobResult`` call."
+  },
+  {
+    "id": "api-009",
+    "question": "Which pair of operations is possible only through the API?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Creating an instance for another account, and choosing its host",
+        "why": "The UI deploys as yourself and leaves placement to CloudStack; the API lets you name another account and a specific host."
+      },
+      {
+        "id": "b",
+        "text": "Creating an instance for another account, and adding a physical network",
+        "why": "selects an API use case listed as a benefit rather than as API-exclusive"
+      },
+      {
+        "id": "c",
+        "text": "Choosing an instance's host, and creating many instances in one call",
+        "why": "selects an efficiency benefit rather than a capability the GUI lacks"
+      },
+      {
+        "id": "d",
+        "text": "Adding a physical network, and creating many instances in one call",
+        "why": "picks two real API benefits, both about doing something faster rather than doing something otherwise impossible"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both API-only operations bypass assumptions the GUI builds in: that you act as yourself, and that placement is CloudStack's decision. Adding physical networks and bulk creation are real reasons to use the API, but they make work faster rather than possible.",
+    "link": {
+      "title": "Developer Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    }
+  },
+  {
+    "id": "api-010",
+    "question": "An administrator is asked to make the unauthenticated API port reachable from the internet so that a partner's monitoring tool can poll it. What is the correct response?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Refuse: that port must never face the internet; the tool should make signed calls on the authenticated port",
+        "why": "The port is unauthenticated by design, so anyone who reaches it acts with full privilege, and the public internet must not be able to access port 8096. Signed API calls tie the partner's access to an identity instead."
+      },
+      {
+        "id": "b",
+        "text": "Allow it, restricted to read-only list commands, so the tool can poll without changing anything",
+        "why": "assumes the port can be safely narrowed, when the problem is the absence of authentication rather than the command set"
+      },
+      {
+        "id": "c",
+        "text": "Allow it behind HTTPS, which authenticates the partner's tool on every call",
+        "why": "conflates transport encryption with caller authentication"
+      },
+      {
+        "id": "d",
+        "text": "Allow it, firewalled at the edge to the partner's source address only",
+        "why": "substitutes network-level restriction for authentication, leaving anything behind that address fully authorised"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The port is unauthenticated by design, so anyone who reaches it acts with full privilege. Firewalling it to the partner's source address is the most tempting compromise because source restriction is real defence in depth, but it authorises an entire network rather than an identity, so the rule has no exceptions.",
+    "link": {
+      "title": "Management Server Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/management-server/index.html"
+    },
+    "quote": "For the sake of security, be sure the public Internet can not access port 8096 or port 8250 on the Management Server."
+  },
+  {
+    "id": "api-011",
+    "question": "Are API keys shared across an account?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, the API key and secret key are unique to each user",
+        "why": "Keys are generated per user, and each request is signed with the keys of the user making the call, which is what makes API activity attributable to a person."
+      },
+      {
+        "id": "b",
+        "text": "Yes, one key pair per account, shared by its users",
+        "why": "assumes credentials follow the account boundary, as resource ownership does"
+      },
+      {
+        "id": "c",
+        "text": "Yes, one key pair per domain, inherited by accounts beneath it",
+        "why": "applies the domain hierarchy to credential issuance"
+      },
+      {
+        "id": "d",
+        "text": "No, a new key pair is generated for every API session",
+        "why": "confuses long-lived keys with session tokens"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Keys belong to users, not to accounts, which is what makes API activity attributable to a person. One key pair per account is the plausible reading given that resources are owned at the account level, and it would make audit trails useless if it were true.",
+    "link": {
+      "title": "CloudStack Installation from GIT repo for Developers, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    },
+    "quote": "go under ``Accounts`` select the appropriate account then click on ``Show Users`` select the intended users and generate keys using the ``Generate Keys`` icon."
+  },
+  {
+    "id": "api-015",
+    "question": "Before every upgrade, a team wants to check a new CloudStack release against its usual workflows in the same way each time. What fits best?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Scripted API calls, which repeat the same steps exactly on every release",
+        "why": "A script runs the same calls in the same order every time, which is what a fair comparison between releases needs."
+      },
+      {
+        "id": "b",
+        "text": "Clicking through the UI, which exposes every feature the API has",
+        "why": "the UI does not expose all of the API's features, and clicking is hard to repeat exactly"
+      },
+      {
+        "id": "c",
+        "text": "The unauthenticated API port, so the test scripts need no keys",
+        "why": "that port must never be exposed and is no shortcut for testing"
+      },
+      {
+        "id": "d",
+        "text": "Reading the previous release's apilog.log to replay its calls",
+        "why": "the log records past calls; it is not a way to drive a test"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The UI is built on the API but does not expose all of it, and anything done by hand is hard to repeat identically. Scripting the API suits anything that has to be repeated: release tests, bulk onboarding and complex tasks. The unauthenticated port is never the answer to convenience.",
+    "link": {
+      "title": "Developer Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    }
+  }
+]

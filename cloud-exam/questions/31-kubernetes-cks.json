@@ -1,0 +1,181 @@
+[
+  {
+    "id": "kubernetes-cks-001",
+    "question": "When a user creates a CKS cluster, what does CloudStack actually build?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Instances for control and worker nodes, joined into a cluster with kubeadm on a CloudStack network",
+        "why": "CKS deploys instances for the nodes, runs kubeadm init on the control nodes and kubeadm join on the workers, and places them in the cluster's own CloudStack network."
+      },
+      {
+        "id": "b",
+        "text": "Containers running directly on the hypervisor hosts, scheduled by the management server",
+        "why": "assumes CloudStack becomes the container runtime, rather than provisioning VMs that run Kubernetes"
+      },
+      {
+        "id": "c",
+        "text": "A registration of a cluster run by an external Kubernetes provider",
+        "why": "confuses CKS-managed clusters with the ExternalManaged type, which only gives a central view of clusters managed elsewhere"
+      },
+      {
+        "id": "d",
+        "text": "A dedicated system VM that runs Kubernetes for every tenant in the zone",
+        "why": "models CKS on system VMs, which would break the per-cluster network isolation"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CKS automates what an operator would otherwise do by hand. It deploys instances for the nodes, runs kubeadm init on the control nodes and kubeadm join on the workers, and places them in the cluster's own CloudStack network. Kubernetes then runs inside those instances, not on the hosts. ExternalManaged clusters exist since 4.19, but they are a separate type that CloudStack does not build.",
+    "link": {
+      "title": "CloudStack Kubernetes Service, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/plugins/cloudstack-kubernetes-service.html"
+    },
+    "quote": "Under the hood, control node(s) of the cluster starts a Kubernetes cluster using kubeadm init command with a custom token, and worker nodes join this Kubernetes cluster using kubeadm join command with the same token."
+  },
+  {
+    "id": "kubernetes-cks-005",
+    "question": "A highly available CKS cluster with several control nodes is to run on a shared network. What has to be added that an isolated network would have provided?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A hand-built external load balancer forwarding SSH and API port 6443",
+        "why": "On an isolated network CKS provisions these rules automatically, but an HA cluster on a shared network needs an external load balancer set up by hand, forwarding SSH and API traffic on port 6443."
+      },
+      {
+        "id": "b",
+        "text": "Nothing; CKS programs port forwarding and load balancing the same way on any network",
+        "why": "generalises the automatic rules, which CKS creates through an isolated network's virtual router"
+      },
+      {
+        "id": "c",
+        "text": "A VPC tier instead, since HA clusters cannot be placed on shared networks",
+        "why": "turns a manual step into a prohibition; shared networks are supported"
+      },
+      {
+        "id": "d",
+        "text": "A second shared network for the control nodes",
+        "why": "assumes control and worker nodes need separate networks"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "On an isolated network, CKS creates the port forwarding and firewall rules on the virtual router itself. A shared network has no router doing that for the cluster. An HA cluster there needs an external load balancer, configured manually and passed in as externalloadbalanceripaddress, that forwards SSH (2222 upwards) and API traffic (6443). Shared networks are supported, they just need that extra piece.",
+    "link": {
+      "title": "CloudStack Kubernetes Service, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/plugins/cloudstack-kubernetes-service.html"
+    },
+    "quote": "While creating multi-control nodes, HA cluster over a shared Network, an external load-balancer must be manually setup."
+  },
+  {
+    "id": "kubernetes-cks-007",
+    "question": "Which two can a scale operation change on a running CKS cluster? Select 2.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The number of worker nodes",
+        "why": "Running clusters can be scaled up or down by the number of worker nodes, which resizes the cluster horizontally."
+      },
+      {
+        "id": "b",
+        "text": "The service offering of the nodes",
+        "why": "Running clusters can also be scaled by changing the service offering used by each node, which resizes the cluster vertically."
+      },
+      {
+        "id": "c",
+        "text": "The Kubernetes version",
+        "why": "confuses scaling with upgrading, which is a separate operation"
+      },
+      {
+        "id": "d",
+        "text": "The network the cluster runs in",
+        "why": "assumes the cluster network can be swapped, when it is set at creation"
+      },
+      {
+        "id": "e",
+        "text": "The CNI plugin",
+        "why": "treats the network plugin as a sizing parameter; it comes with the Kubernetes ISO"
+      }
+    ],
+    "correct": [
+      "a",
+      "b"
+    ],
+    "explanation": "Scaling resizes the cluster, either horizontally with more or fewer workers or vertically with a different node offering, and either by hand or automatically. Changing the Kubernetes version is an upgrade, with its own one-minor-at-a-time rule. The network and the CNI plugin are fixed when the cluster is created.",
+    "link": {
+      "title": "CloudStack Kubernetes Service, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/plugins/cloudstack-kubernetes-service.html"
+    },
+    "quote": "Running clusters can also be scaled up or down based on the number of worker nodes provided and to the service offering used by each node."
+  },
+  {
+    "id": "kubernetes-cks-008",
+    "question": "A CKS cluster runs in its own CloudStack network. How does its API server become reachable from outside that network?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CKS creates the port forwarding and load-balancing rules for it",
+        "why": "External access is one of the things CKS automates: it sets up the port forwarding and load-balancing rules on the cluster's network."
+      },
+      {
+        "id": "b",
+        "text": "The user adds a static NAT for every control node by hand",
+        "why": "assumes the user must wire up access that CKS creates on its own"
+      },
+      {
+        "id": "c",
+        "text": "The nodes get public IP addresses directly, with no rules needed",
+        "why": "ignores that the cluster sits in its own isolated network behind a router"
+      },
+      {
+        "id": "d",
+        "text": "Only through the console proxy, which relays kubectl sessions",
+        "why": "confuses console access to instances with network access to the Kubernetes API"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Each CKS cluster lives in its own CloudStack network, which isolates it, so something has to open a path in. CKS does that itself: it creates the port forwarding and load-balancing rules, in the same way it automates node provisioning and scaling. Expecting the user to create NAT rules, or the nodes to sit on public addresses, misses that automation.",
+    "link": {
+      "title": "CloudStack Kubernetes Service, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/plugins/cloudstack-kubernetes-service.html"
+    }
+  },
+  {
+    "id": "kubernetes-cks-009",
+    "question": "A team wants separate Kubernetes clusters for development, test and production in one zone, and wants to move each to newer Kubernetes versions node by node. Does CKS fit?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes; CKS runs multiple clusters per zone and does rolling upgrades",
+        "why": "The CKS feature list includes multiple clusters per zone and rolling upgrades with version control."
+      },
+      {
+        "id": "b",
+        "text": "Partly; a zone holds one CKS cluster, so they need three zones",
+        "why": "invents a one-cluster-per-zone limit; multi-tenancy is one of the listed features"
+      },
+      {
+        "id": "c",
+        "text": "Partly; clusters can share a zone, but upgrading means a new cluster",
+        "why": "overlooks rolling upgrades, which CKS lists"
+      },
+      {
+        "id": "d",
+        "text": "No; CKS clusters are fixed at the version they were created with",
+        "why": "contradicts the upgrade and version control feature"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CKS is built for this: its features include multi-tenancy with several clusters per zone, rolling upgrades with version control, scaling, and automated node provisioning, each cluster in its own network. The tempting misreading is that an upgrade means rebuilding, which is what rolling upgrades avoid.",
+    "link": {
+      "title": "CloudStack Kubernetes Service, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/plugins/cloudstack-kubernetes-service.html"
+    }
+  }
+]

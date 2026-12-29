@@ -1,0 +1,912 @@
+[
+  {
+    "id": "system-vms-001",
+    "question": "Which port is used to SSH or SCP into CloudStack system VMs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "3922",
+        "why": "System VMs run their SSH daemon on port 3922, and reaching them over the network means connecting to that port with the private key."
+      },
+      {
+        "id": "b",
+        "text": "22",
+        "why": "assumes the standard SSH port, which is used for hypervisor hosts"
+      },
+      {
+        "id": "c",
+        "text": "8250",
+        "why": "confuses the agent-to-management-server port with the SSH port"
+      },
+      {
+        "id": "d",
+        "text": "3306",
+        "why": "selects the MySQL port"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "System VMs listen on 3922 rather than 22. Port 22 is the error worth catching because it is correct for reaching KVM hosts, so both numbers are in play in the same environment and which one applies depends on what you are connecting to.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "Accessing System VMs over the network requires the use of private keys and connecting to System VMs SSH Daemon on port 3922."
+  },
+  {
+    "id": "system-vms-003",
+    "question": "Ports 8080 and 8096 both serve the CloudStack API. What distinguishes them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "8080 serves the authenticated API and UI, 8096 serves the unauthenticated API",
+        "why": "The difference is authentication. 8080 serves the UI and the authenticated API, while 8096 is the integration port on which unauthenticated API calls can be made."
+      },
+      {
+        "id": "b",
+        "text": "8080 serves the UI only, while 8096 serves all API traffic, signed or not",
+        "why": "splits UI from API rather than authenticated from unauthenticated"
+      },
+      {
+        "id": "c",
+        "text": "8080 is plain HTTP and 8096 is HTTPS, both serving the same authenticated API and the UI",
+        "why": "assumes the difference is transport encryption"
+      },
+      {
+        "id": "d",
+        "text": "8096 is the port management servers use to talk to each other in a cluster",
+        "why": "confuses it with 9090, which is the cluster interface"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The distinction is authentication, not protocol or function. That makes 8096 a port worth knowing about for a reason beyond the exam, an unauthenticated API endpoint reachable from a user network is a significant exposure.",
+    "link": {
+      "title": "Additional Installation Options, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/optional_installation.html"
+    },
+    "quote": "Using the CloudStack API, the easiest is to use the so-called integration port on which you can make unauthenticated calls. In Global Settings set the port to 8096"
+  },
+  {
+    "id": "system-vms-004",
+    "question": "Which ports does secondary storage use when communicating with an NFS server?",
+    "options": [
+      {
+        "id": "a",
+        "text": "111 and 2049",
+        "why": "111 is the RPC portmapper and 2049 is NFS itself, and both are needed."
+      },
+      {
+        "id": "b",
+        "text": "2049 and 3260",
+        "why": "adds 3260, the iSCSI port, which belongs to primary storage connectivity"
+      },
+      {
+        "id": "c",
+        "text": "111 and 445",
+        "why": "adds 445, the SMB port, which CloudStack does not support on any hypervisor"
+      },
+      {
+        "id": "d",
+        "text": "2049 only",
+        "why": "knows the NFS port and misses 111, the RPC portmapper NFS also needs"
+      },
+      {
+        "id": "e",
+        "text": "111 and 8250",
+        "why": "adds 8250, the agent communication port"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "NFS needs both 111, the RPC portmapper, and 2049, NFS itself. 3260 is iSCSI, 8250 is the agent port to the management server, and SMB on 445 has no role anywhere in CloudStack, since the hypervisor comparison lists SMB and CIFS as unsupported on all three hypervisors.",
+    "link": {
+      "title": "Management Server Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/management-server/index.html"
+    },
+    "quote": "-A INPUT -s <NETWORK> -m state --state NEW -p udp --dport 111 -j ACCEPT -A INPUT -s <NETWORK> -m state --state NEW -p tcp --dport 111 -j ACCEPT -A INPUT -s <NETWORK> -m state --state NEW -p tcp --dport 2049 -j ACCEPT"
+  },
+  {
+    "id": "system-vms-005",
+    "question": "A network engineer pings the public IP addresses of the SSVM, the CPVM and a virtual router. What results should they expect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The SSVM and CPVM respond, the virtual router does not respond on its public interface",
+        "why": "The SSVM and CPVM do respond to pings, while the virtual router deliberately does not respond on its public interface."
+      },
+      {
+        "id": "b",
+        "text": "All three respond, since every system VM answers ICMP on its public interface",
+        "why": "assumes uniform behaviour across system VMs"
+      },
+      {
+        "id": "c",
+        "text": "None respond, because system VMs never answer ICMP on any of their interfaces",
+        "why": "generalises the virtual router's behaviour to all system VMs"
+      },
+      {
+        "id": "d",
+        "text": "Only the virtual router responds, since it is the network device on the public network",
+        "why": "inverts the behaviour by reasoning from the router's role"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The asymmetry is deliberate and worth knowing before troubleshooting, an unanswered ping to a virtual router's public address proves nothing about whether it is running. Expecting all three to answer and expecting none to answer are the two ways of assuming consistency where there is none.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "system-vms-006",
+    "question": "A guest instance is the first to be deployed on a newly created guest network. What happens to its start-up, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It waits for the network's virtual router, created on demand; instances do not start until it is up",
+        "why": "A network is only a database entry until its first instance is created, so the virtual router is created on demand at that point and the instance does not start until the router is up."
+      },
+      {
+        "id": "b",
+        "text": "It starts at once, and the virtual router is created afterwards when the instance requests a DHCP lease",
+        "why": "assumes the dependency runs the other way"
+      },
+      {
+        "id": "c",
+        "text": "It fails, because the virtual router must be created by hand before the first deployment",
+        "why": "treats on-demand creation as a missing prerequisite"
+      },
+      {
+        "id": "d",
+        "text": "It starts at once, because every guest network's virtual router runs from zone creation onward",
+        "why": "applies VPC persistent mode behaviour to ordinary guest networks"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Virtual routers are created when first required rather than in advance, and instance start-up blocks until the router is up. Routers running persistently from zone creation is the precise miss, VPC virtual routers can run in persistent mode, so that behaviour is real but applies to a different construct.",
+    "link": {
+      "title": "Persistent Networks, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/persistent_networks.html"
+    },
+    "quote": "When you create other types of network, a network is only a database entry until the first instance is created on that network. When the first instance is created, a VLAN ID is assigned and the network is provisioned."
+  },
+  {
+    "id": "system-vms-007",
+    "question": "How do the virtual router's responsibilities differ between a basic zone and an advanced zone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Basic: DHCP, DNS and user data only, with no routing. Advanced: adds NAT, firewall, load balancing and VPN",
+        "why": "In a basic zone the router provides DHCP, DNS and user data and leaves routing to the physical network. In an advanced zone the virtual router also provides NAT, firewall, port forwarding, load balancing and VPN."
+      },
+      {
+        "id": "b",
+        "text": "None: it provides DHCP, DNS, NAT and firewall in both; only the number of routers differs",
+        "why": "assumes the router is the same component doing the same work in both"
+      },
+      {
+        "id": "c",
+        "text": "Basic: it routes between pods while the physical network serves DHCP and DNS. Advanced: the other way round",
+        "why": "inverts which layer does the routing"
+      },
+      {
+        "id": "d",
+        "text": "Basic: no virtual router at all, since the hypervisor hosts provide DHCP, DNS and user data",
+        "why": "over-corrects from a reduced role to no deployment"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A basic zone virtual router does addressing and metadata and leaves routing to the physical network, one per pod. Saying no router is deployed at all is the over-correction worth naming, the router is there and doing real work, it simply is not in the data path.",
+    "link": {
+      "title": "Basic and Advanced Networking, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    },
+    "quote": "Firewall type Physical Physical and Virtual Load balancer Physical Physical and Virtual Isolation type Layer 3 Layer 2 and Layer 3 VPN support No Yes Port forwarding Physical Physical and Virtual 1:1 NAT Physical Physical and Virtual Source NAT No Physical and Virtual User data Yes Yes"
+  },
+  {
+    "id": "system-vms-008",
+    "question": "What mechanism provides virtual router redundancy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "VRRP",
+        "why": "Virtual router redundancy is provided through VRRP, the protocol that keepalived inside the router implements."
+      },
+      {
+        "id": "b",
+        "text": "Hypervisor-level HA restarting the router on another host",
+        "why": "confuses instance-level HA with router redundancy, both of which exist"
+      },
+      {
+        "id": "c",
+        "text": "A load balancer distributing traffic across two routers",
+        "why": "assumes active-active distribution rather than failover"
+      },
+      {
+        "id": "d",
+        "text": "VRRP for advanced zones and keepalived for basic zones",
+        "why": "invents a zone-dependent split, and confuses the protocol with the daemon that implements it"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Redundancy uses VRRP. The keepalived answer is the interesting distractor because keepalived is genuinely present inside the virtual router and is the daemon that implements VRRP, so naming it as an alternative confuses the protocol with its implementation.",
+    "link": {
+      "title": "Virtual Router, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking_and_traffic.html"
+    }
+  },
+  {
+    "id": "system-vms-009",
+    "question": "Which component inside the virtual router provides load balancing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "HAProxy",
+        "why": "CloudStack virtual routers use HAProxy to provide load balancing."
+      },
+      {
+        "id": "b",
+        "text": "keepalived",
+        "why": "selects the daemon that handles VRRP master election, since both relate to availability and are commonly deployed together"
+      },
+      {
+        "id": "c",
+        "text": "dnsmasq",
+        "why": "selects the daemon providing DHCP and DNS"
+      },
+      {
+        "id": "d",
+        "text": "strongSwan",
+        "why": "selects the daemon providing VPN"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "HAProxy provides load balancing. keepalived is the likely error, HAProxy and keepalived are frequently deployed together and both concern availability, but one distributes traffic and the other elects a master.",
+    "link": {
+      "title": "Guest Traffic, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking_and_traffic.html"
+    },
+    "quote": "CloudStack Virtual Routers use haproxy to provide load balancer."
+  },
+  {
+    "id": "system-vms-010",
+    "question": "From which CloudStack release does the console proxy VM use noVNC?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4.15",
+        "why": "Since 4.15, noVNC has been integrated into the console proxy and is the default viewer."
+      },
+      {
+        "id": "b",
+        "text": "4.20",
+        "why": "associates the change with the release that brought shared network security groups"
+      },
+      {
+        "id": "c",
+        "text": "4.22",
+        "why": "assumes a feature mentioned in 4.22 material arrived in 4.22"
+      },
+      {
+        "id": "d",
+        "text": "noVNC is not used, the console proxy uses a Java applet",
+        "why": "recalls the older console technology that noVNC replaced"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "noVNC arrived in 4.15. The Java applet answer is worth including because it was true historically, and a candidate with older CloudStack experience is more likely to pick it than someone with none.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "Since 4.15, noVNC has been integrated into the console proxy and is the default viewer."
+  },
+  {
+    "id": "system-vms-011",
+    "question": "In the console session handshake, what does the console proxy VM verify with the management server before connecting to the hypervisor?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The user's token, which the management server issued when it selected the proxy",
+        "why": "The management server creates a token when it selects a proxy, and the console proxy VM checks that token with the management server before opening the VNC connection."
+      },
+      {
+        "id": "b",
+        "text": "The user's account credentials, which are re-authenticated for every console session",
+        "why": "assumes credential re-entry rather than token validation"
+      },
+      {
+        "id": "c",
+        "text": "Nothing, the redirection URL itself is the authorisation",
+        "why": "assumes possession of the URL is sufficient"
+      },
+      {
+        "id": "d",
+        "text": "The hypervisor's VNC password, retrieved from the management server",
+        "why": "confuses the user-facing authorisation step with hypervisor-side access"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The management server creates a token when it chooses a proxy, and the proxy checks that token back with the management server before opening the VNC connection. Treating the redirection URL as the authorisation is the security-relevant distractor, a URL that was itself sufficient would make console access transferable to anyone who obtained the link.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "system-vms-012",
+    "question": "Comparing the HTTP upload and local upload workflows for a template, how does the data reach secondary storage in each?",
+    "options": [
+      {
+        "id": "a",
+        "text": "HTTP: the SSVM fetches the file from a web server. Local: the browser uploads it directly to the SSVM",
+        "why": "The difference is the direction of the transfer. In the HTTP workflow the SSVM pulls the file from a remote web server, while in the local workflow the browser is redirected to push it directly to the SSVM."
+      },
+      {
+        "id": "b",
+        "text": "In both, the management server receives the file and forwards it to the SSVM",
+        "why": "puts the control plane in the data path for both workflows"
+      },
+      {
+        "id": "c",
+        "text": "HTTP: the user uploads the file to the SSVM. Local: the SSVM fetches it from the user's machine",
+        "why": "inverts which side initiates the transfer in each workflow"
+      },
+      {
+        "id": "d",
+        "text": "Both need a web server; for a local upload it runs temporarily on the user's own machine",
+        "why": "assumes the SSVM can only pull, never receive"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The direction of the transfer is what differs, pull in one case and push in the other, and in both the management server only passes information rather than data. That is why the local workflow needs a redirection URL step that the HTTP workflow does not.",
+    "link": {
+      "title": "Working With Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    },
+    "quote": "It's also possible to upload an already prepared Template or an ISO from your local computer. The steps are similar as when Uploading a Template/ISO from a remote HTTP server, except that you need to choose a local Template/ISO file from your PC. For this feature to work, your SSVMs must be supporting HTTPS"
+  },
+  {
+    "id": "system-vms-013",
+    "question": "Which three statements describe how CloudStack system VMs are hardened? Select 3.",
+    "options": [
+      {
+        "id": "a",
+        "text": "SSH accepts key-based logins only, with keys generated at install time",
+        "why": "SSH logins on system VMs use keys only, and those keys are generated at install time, so there are no password logins."
+      },
+      {
+        "id": "b",
+        "text": "The SSH daemon listens only on the private or link-local interface",
+        "why": "The SSH daemon listens only on the private or link-local interface. This restricts management access without taking away the public addresses the SSVM and CPVM need."
+      },
+      {
+        "id": "c",
+        "text": "Only essential packages are installed, with no extraneous accounts",
+        "why": "Only essential packages are installed and there are no extraneous accounts, hardening the image by reducing what is in it."
+      },
+      {
+        "id": "d",
+        "text": "The public interface is disabled on all system VMs",
+        "why": "confuses restricting management access with removing public connectivity, which the SSVM and CPVM both need"
+      },
+      {
+        "id": "e",
+        "text": "Each system VM runs a host-based intrusion detection agent",
+        "why": "assumes hardening means adding security software rather than reducing attack surface"
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "The approach is reduction, fewer packages, fewer accounts, fewer listening interfaces, no password logins. Disabling the public interface is the trap, the SSH daemon is restricted to the private side while the SSVM and CPVM still hold public addresses to serve users, so restricting management access and removing public connectivity are different things.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "system-vms-015",
+    "question": "On KVM or XenServer, which networks does a secondary storage VM connect to?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Link local, public and management",
+        "why": "The SSVM sits on link local, public and management, with a storage interface in place of management where a storage network is configured."
+      },
+      {
+        "id": "b",
+        "text": "Link local, public and the guest network of each tenant it serves",
+        "why": "assumes serving tenant templates requires reaching tenant networks, when secondary storage sits outside them"
+      },
+      {
+        "id": "c",
+        "text": "Public, management and a dedicated primary storage network",
+        "why": "assumes the SSVM touches primary storage, which it does not"
+      },
+      {
+        "id": "d",
+        "text": "Management and link local, with no public interface",
+        "why": "treats the SSVM as internal, when it reaches the outside world to download templates and ISOs"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The SSVM has a link local interface for control from its host, a public interface for downloads and a management interface, which becomes a storage interface where a storage network is configured. It never joins tenant networks, and the storage traffic type concerns secondary storage only, so a primary storage network has nothing to do with it.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "system-vms-016",
+    "question": "Does the console proxy VM need an interface on the guest network of the instance whose console it serves, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, it connects to the hypervisor's VNC port, not the instance, so the management network is enough",
+        "why": "The console proxy connects to the VNC port for the instance on the host running it, so it needs to reach the hypervisor rather than the instance, and there is never any traffic to the guest's own address."
+      },
+      {
+        "id": "b",
+        "text": "No, it tunnels in through the virtual router, which forwards the console session to the instance",
+        "why": "assumes the console session reaches the instance over its own network"
+      },
+      {
+        "id": "c",
+        "text": "No, it uses the instance's public IP address, which needs no access to the guest network",
+        "why": "assumes console access depends on the instance being publicly addressed"
+      },
+      {
+        "id": "d",
+        "text": "Yes, an interface on the guest network is hot-plugged for each console session and removed afterwards",
+        "why": "assumes per-session network attachment"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Console access is a hypervisor-level operation, not a network-level one, which is why it works for an instance with no network connectivity at all. Relying on the instance's public IP is the reasoning that breaks in practice, a console is most useful precisely when an instance is unreachable over its own network.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "The console proxy then proxies the connection to the VNC port for the requested instance on the Host hosting the guest."
+  },
+  {
+    "id": "system-vms-017",
+    "question": "Which set lists only tasks the secondary storage VM performs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Importing and exporting templates and ISOs, and copying OVAs to and from vSphere",
+        "why": "The SSVM imports and exports templates and ISOs, migrates volumes between primary pools under VMware, and copies OVAs to and from vSphere."
+      },
+      {
+        "id": "b",
+        "text": "Importing templates and ISOs, and serving consoles while the console proxy is down",
+        "why": "assumes system VMs cover for one another, when their roles are distinct"
+      },
+      {
+        "id": "c",
+        "text": "Exporting templates and ISOs, and providing DHCP and DNS to guest instances",
+        "why": "assigns virtual router services to the SSVM"
+      },
+      {
+        "id": "d",
+        "text": "Importing ISOs, and holding VM snapshots on secondary storage between reverts",
+        "why": "places VM snapshots on secondary storage, when they stay on primary storage beside the instance"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The SSVM moves images: templates and ISOs in and out, and under VMware it also copies OVAs and migrates volumes between primary pools. Console sessions belong to the console proxy, DHCP and DNS to the virtual router, and VM snapshots never leave primary storage, so none of those is SSVM work.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "system-vms-018",
+    "question": "How does the management server apply configuration to a virtual router on XenServer or KVM?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Over SSH, proxied through the hypervisor host because the router is on a link local address",
+        "why": "On XenServer and KVM the router sits on a link local address that is only valid on its host, so the management server configures it over SSH proxied through the hypervisor."
+      },
+      {
+        "id": "b",
+        "text": "Directly over SSH to the router's management IP address, from the management server",
+        "why": "assumes direct reachability, which holds on VMware but not where link local addressing is used"
+      },
+      {
+        "id": "c",
+        "text": "Through an agent running inside the virtual router that polls the management server for changes",
+        "why": "assumes the agent model used for hypervisor hosts applies to system VMs"
+      },
+      {
+        "id": "d",
+        "text": "By rebuilding the router from the system VM template with the new configuration baked in",
+        "why": "confuses statelessness with an inability to be reconfigured in place"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The proxy step exists because a link local address is only valid on the host the router runs on, so the management server cannot reach it directly. Direct SSH to a management IP is what happens on VMware, where system VMs hold management subnet addresses instead, which is the same distinction that drives management CIDR sizing.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "system-vms-019",
+    "question": "A secondary storage VM is misbehaving. An administrator destroys it. What happens, and what is lost?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CloudStack recreates it and reapplies its configuration, and nothing is lost because system VMs hold no persistent state",
+        "why": "System VMs hold no persistent state, so after one is destroyed CloudStack recreates it automatically with its settings and nothing is lost."
+      },
+      {
+        "id": "b",
+        "text": "It is recreated automatically, but the templates it stored on secondary storage must be re-uploaded",
+        "why": "confuses the system VM with the storage it serves"
+      },
+      {
+        "id": "c",
+        "text": "It must be recreated manually from the system VM template, and its configuration re-entered by hand",
+        "why": "assumes recreation is an administrator task rather than automatic"
+      },
+      {
+        "id": "d",
+        "text": "Instances whose templates or ISOs live on secondary storage are stopped until a replacement SSVM is running again",
+        "why": "assumes a runtime dependency between guest instances and the SSVM"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Destroying a system VM is a legitimate first troubleshooting step precisely because they are stateless and disposable. The idea that templates must be re-uploaded marks the important distinction, the SSVM is the worker that moves data to and from secondary storage, not the storage itself.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "After edited global settings mentioned above you need to recreate both System VMs by destroying them. CloudStack will recreate them with the new settings automatically."
+  },
+  {
+    "id": "system-vms-020",
+    "question": "What happens to the number of secondary storage VMs and console proxy VMs as load on a zone increases?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Both scale out as load requires, and a setting can keep more than one running at all times",
+        "why": "The SSVM and CPVM scale out, with more spawned as load increases, and there are options to always keep more than one running."
+      },
+      {
+        "id": "b",
+        "text": "One of each per zone, scaled up with more CPU and memory rather than out",
+        "why": "assumes a fixed count with resource growth instead of horizontal scaling"
+      },
+      {
+        "id": "c",
+        "text": "One of each per pod, so capacity grows only as pods are added to the zone",
+        "why": "ties system VM count to infrastructure layout rather than to load"
+      },
+      {
+        "id": "d",
+        "text": "An administrator must create extra ones by hand once the existing ones start reporting high load",
+        "why": "assumes scaling is an operator task"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both scale horizontally on demand, and the option to keep a spare running exists because creating one takes time during which console access or template operations would be degraded. A fixed pair that scales up instead is the natural assumption if you think of them as fixed infrastructure rather than as workers.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "system-vms-021",
+    "question": "An auditor asks which operating system CloudStack system VMs run and how their attack surface is limited. What is accurate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Debian with only essential packages, no spare accounts, and key-only SSH on private or link-local",
+        "why": "System VMs run a Debian based image with a minimal set of packages to reduce the attack surface, no extraneous accounts, and key-based SSH restricted to the private or link local interface."
+      },
+      {
+        "id": "b",
+        "text": "A hardened copy of the host's own operating system, so that patching the hosts also patches the system VMs",
+        "why": "assumes the system VM image tracks the host operating system"
+      },
+      {
+        "id": "c",
+        "text": "A minimal Windows image for console compatibility, with remote PowerShell instead of SSH",
+        "why": "assumes the console technology dictates the guest OS"
+      },
+      {
+        "id": "d",
+        "text": "A general purpose Linux image with the usual accounts, secured by network isolation alone",
+        "why": "assumes the isolation model substitutes for image hardening rather than complementing it"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The image is Debian based and deliberately minimal, and the hardening is in what has been removed rather than in what has been added. Assuming the image matches the hypervisor host's OS is plausible and wrong in a way that matters, system VM images are patched by updating the system VM template rather than through host patching.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "Debian 12(bookwork), 6.1.0 kernel with the latest security patches from the Debian security APT repository - Has a minimal set of packages installed thereby reducing the attack surface"
+  },
+  {
+    "id": "system-vms-022",
+    "question": "In a KVM zone, which system VMs take an address from the pod's management range, as opposed to only link-local, public and guest addresses?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The secondary storage VM and the console proxy VM, but not the virtual routers",
+        "why": "On KVM the SSVM and CPVM each have a management address alongside link-local and public ones, while a virtual router is reached over link-local through its host and has only public and guest interfaces."
+      },
+      {
+        "id": "b",
+        "text": "None of them, on KVM every system VM uses link-local addressing in place of a management address",
+        "why": "over-reads the link-local rule as covering all of a system VM's management connectivity"
+      },
+      {
+        "id": "c",
+        "text": "All of them, including one management address per virtual router",
+        "why": "carries the VMware behaviour, where routers do use the management range, over to KVM"
+      },
+      {
+        "id": "d",
+        "text": "Only the virtual routers, since they are the ones the management server configures over SSH",
+        "why": "inverts the relationship, routers are configured over SSH via the link-local network, which is why they need no management address"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The SSVM and CPVM each have a management address as well as link-local and public ones. A virtual router on KVM or XenServer is reached over link-local through its host and has public and guest interfaces, which is why routers do not eat into the management range there. On vSphere a router does take a management address, and that is the reason VMware zones need a larger management CIDR. Giving every router a management address is that VMware picture, giving none of them one stretches link-local too far, and giving one only to routers reverses it.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "system-vms-023",
+    "question": "A second management server is added. Which TCP ports must be open between the management servers for them to coordinate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "8250 and 9090",
+        "why": "Management servers coordinate tasks with each other over TCP 8250 and 9090."
+      },
+      {
+        "id": "b",
+        "text": "3306 and 9090",
+        "why": "adds 3306, each server's link to the shared database rather than to the other servers"
+      },
+      {
+        "id": "c",
+        "text": "8096 and 8250",
+        "why": "adds 8096, which serves the unauthenticated API to clients rather than linking servers"
+      },
+      {
+        "id": "d",
+        "text": "3922 and 9090",
+        "why": "adds 3922, the SSH port the management server uses outward to system VMs"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Management servers coordinate tasks with each other over TCP 8250 and 9090. 3306 is each server's connection to the database, needed but not between the servers, 8096 is the unauthenticated API port, and 3922 is how they reach system VMs.",
+    "link": {
+      "title": "Network Setup, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    },
+    "quote": "The Management Servers communicate with each other to coordinate tasks. This communication uses TCP on ports 8250 and 9090."
+  },
+  {
+    "id": "system-vms-024",
+    "question": "In a VMware zone, the firewall team allows only the management servers to reach vCenter on 443, reasoning that CloudStack integrates through vCenter's API from the management servers alone. What will fail?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Secondary storage VM work such as moving templates and OVAs to and from vSphere",
+        "why": "The SSVM, not only the management server, must reach vCenter and the ESXi hosts on 443. On VMware it does its own image work there, such as copying OVAs to and from vSphere, so that is what breaks."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, the management servers are the only CloudStack component that talks to vCenter",
+        "why": "takes the API integration point as the only path, missing the SSVM's own image work against vSphere"
+      },
+      {
+        "id": "c",
+        "text": "Console access, because the console proxy reaches VMware consoles through vCenter",
+        "why": "assumes the console proxy goes through vCenter rather than to the hosts directly"
+      },
+      {
+        "id": "d",
+        "text": "Virtual router configuration, because routers on VMware are configured through vCenter",
+        "why": "remembers that VMware routers are not reached via link-local and guesses vCenter instead of the management network"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both the management server and the SSVM must reach vCenter and the ESXi hosts on 443. On VMware the SSVM does more than on other hypervisors, copying OVAs to and from vSphere and moving volumes between primary stores. Expecting nothing to fail is the reasoning the stem describes. The console and router answers send traffic through vCenter that does not go there, routers on VMware are configured over the management network.",
+    "link": {
+      "title": "Network Setup, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    },
+    "quote": "The Management Server and secondary storage VMs must be able to access vCenter and all ESXi hosts in the zone. To allow the necessary access through the firewall, keep port 443 open."
+  },
+  {
+    "id": "system-vms-025",
+    "question": "Instances on an isolated network can no longer resolve each other's names, while routing and port forwarding still work. Which component inside the virtual router should be checked first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "dnsmasq",
+        "why": "The virtual router answers guest DNS through dnsmasq, and with routing and port forwarding still working, the fault is narrowed to the name service."
+      },
+      {
+        "id": "b",
+        "text": "keepalived",
+        "why": "a router daemon, but it handles VRRP failover between redundant routers rather than name resolution"
+      },
+      {
+        "id": "c",
+        "text": "HAProxy",
+        "why": "the router's load balancer, which a learner may associate with serving guest requests generally"
+      },
+      {
+        "id": "d",
+        "text": "strongSwan",
+        "why": "the router's IPsec component, unrelated to names unless the traffic arrives over a VPN"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The router answers guest DNS through dnsmasq, and it is one of the daemons the router's own monitor watches and restarts. keepalived is the redundancy layer behind VRRP, HAProxy does load balancing and strongSwan handles VPN. Because routing and port forwarding still work, iptables and the kernel path are fine, which narrows it to the name service.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "The following services are monitored in a VR: - DNS (dnsmasq)"
+  },
+  {
+    "id": "system-vms-029",
+    "question": "A routed network advertises its guest subnet to the upstream router over BGP. Which component inside the virtual router does that work?",
+    "options": [
+      {
+        "id": "a",
+        "text": "FRR",
+        "why": "FRR is the routing suite in the virtual router, and BGP is a routing protocol, so dynamic routing runs there."
+      },
+      {
+        "id": "b",
+        "text": "keepalived",
+        "why": "keepalived handles VRRP failover between redundant routers, not routes to the outside"
+      },
+      {
+        "id": "c",
+        "text": "strongSwan",
+        "why": "strongSwan provides the router's IPsec VPNs"
+      },
+      {
+        "id": "d",
+        "text": "dnsmasq",
+        "why": "dnsmasq serves DHCP and DNS to the guest network"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The virtual router is a Debian VM assembled from ordinary Linux components, each delivering one service: dnsmasq for DHCP and DNS, HAProxy for load balancing, keepalived for redundancy, strongSwan and xl2tpd for VPNs, passwd.py for password changes, and FRR for routing protocols such as BGP. Picking keepalived confuses router redundancy with routing to the upstream network.",
+    "link": {
+      "title": "Dynamic and Static Routing, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/dynamic_static_routing.html"
+    }
+  },
+  {
+    "id": "system-vms-030",
+    "question": "Apart from being recreated when destroyed, where can system VMs be given a high availability option?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In advanced zones",
+        "why": "The system VM overview lists a high availability option for system VMs in advanced zones."
+      },
+      {
+        "id": "b",
+        "text": "In basic zones only",
+        "why": "inverts the zone type the option is listed for"
+      },
+      {
+        "id": "c",
+        "text": "In every zone, always on",
+        "why": "overstates an option as a default for all zones"
+      },
+      {
+        "id": "d",
+        "text": "Nowhere, being stateless",
+        "why": "treats statelessness as ruling out HA; they are separate properties"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "System VMs are stateless, so a broken one can be destroyed and CloudStack deploys a fresh one with its configuration re-applied. Separately, advanced zones offer a high availability option for them. Statelessness and HA answer different questions, recovery versus keeping a router up, so one does not exclude the other.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "system-vms-031",
+    "question": "A firewall sits between the system VMs and the management servers. Which port must it let the SSVM and CPVM use to reach the management server?",
+    "options": [
+      {
+        "id": "a",
+        "text": "8250",
+        "why": "The SSVM and CPVM open their connection back to the management server on 8250."
+      },
+      {
+        "id": "b",
+        "text": "3922",
+        "why": "the port the management server uses toward the virtual router, the other direction and another VM"
+      },
+      {
+        "id": "c",
+        "text": "9090",
+        "why": "joins management servers to each other, not system VMs to them"
+      },
+      {
+        "id": "d",
+        "text": "8096",
+        "why": "the unauthenticated API port, which nothing should depend on"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "It helps to sort the flows by who starts them. Users come in on 8080 or 8096, management servers talk among themselves on 9090 and 8250, and the management server goes out to the virtual router on 3922. The SSVM and CPVM are different: they connect back to the management server on 8250. Picking 3922 is the common slip, as it is the system VM port people remember, but it carries traffic the other way.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  }
+]

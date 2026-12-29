@@ -1,0 +1,245 @@
+[
+  {
+    "id": "snapshots-001",
+    "question": "Which pair of operations is unavailable for a VM snapshot?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Downloading it, and creating a template from it",
+        "why": "A VM snapshot stays on primary storage, so it can be neither downloaded nor turned into a template."
+      },
+      {
+        "id": "b",
+        "text": "Downloading it, and reverting the instance to it",
+        "why": "selects the primary purpose of a VM snapshot"
+      },
+      {
+        "id": "c",
+        "text": "Creating a template from it, and capturing memory in it",
+        "why": "selects an optional capability that VM snapshots do have"
+      },
+      {
+        "id": "d",
+        "text": "Reverting the instance to it, and capturing memory in it",
+        "why": "picks the two things a VM snapshot is for"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A VM snapshot stays on primary storage, tied to the instance it came from, so it can be neither downloaded nor turned into a template; both of those need a volume snapshot. Reverting is its main purpose, and capturing memory is an option it has and a volume snapshot never does.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  },
+  {
+    "id": "snapshots-002",
+    "question": "How does taking a VM snapshot that captures memory behave differently across hypervisors?",
+    "options": [
+      {
+        "id": "a",
+        "text": "XenServer pauses it, VMware can quiesce it with its tools, and on KVM it depends on the storage",
+        "why": "Each hypervisor captures memory its own way. XenServer pauses the instance, VMware can quiesce it with VMware tools, and on KVM whether VM snapshots are possible depends on the storage type used."
+      },
+      {
+        "id": "b",
+        "text": "All three pause the instance for the whole memory capture, whatever the storage",
+        "why": "generalises the XenServer behaviour to every hypervisor"
+      },
+      {
+        "id": "c",
+        "text": "None pause it, because memory is captured live everywhere and guest tools quiesce only the disks",
+        "why": "assumes live memory capture is universal"
+      },
+      {
+        "id": "d",
+        "text": "Only VMware can capture memory; XenServer and KVM take disk-only VM snapshots",
+        "why": "assumes the capability is exclusive rather than differently implemented"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Three hypervisors, three behaviours, and the KVM case depends on storage rather than on the hypervisor alone. The claim that every hypervisor pauses the instance is close enough to be tempting, since pausing genuinely does happen on XenServer and while KVM dumps the memory of a running instance, but treating it as universal loses the VMware quiesce path.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  },
+  {
+    "id": "snapshots-003",
+    "question": "An instance has a root volume and three data volumes. What is required to snapshot all of its data using volume snapshots?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Four separate volume snapshots, one configured per volume",
+        "why": "A volume snapshot is a backup of a single volume, root or data, and nothing groups volumes together. Four volumes therefore need four snapshots."
+      },
+      {
+        "id": "b",
+        "text": "One volume snapshot, which captures every volume attached to the instance",
+        "why": "assumes the snapshot is scoped to the instance rather than to a volume"
+      },
+      {
+        "id": "c",
+        "text": "One VM snapshot, since volume snapshots cannot cover multiple volumes",
+        "why": "substitutes a different snapshot type with different properties and a different storage location"
+      },
+      {
+        "id": "d",
+        "text": "Two, one for the root volume and one covering all data volumes together",
+        "why": "assumes data volumes are grouped"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A volume snapshot is a volume backup, so the unit is the volume and nothing groups them. Assuming one snapshot covers every attached volume produces incomplete backups discovered only at restore time, which is the worst moment to learn that three of four volumes were never covered.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "Snapshots may be taken for volumes, including both root and data disks"
+  },
+  {
+    "id": "snapshots-004",
+    "question": "A root volume must be recovered from a volume snapshot. Which two approaches are available? Select 2.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create a volume from the snapshot and attach that volume as a data disk to an existing instance",
+        "why": "Creating a volume from the snapshot is one of the two documented restore paths. That new volume, not the snapshot itself, is then attached to an instance so files can be recovered."
+      },
+      {
+        "id": "b",
+        "text": "Create a template from the snapshot and deploy a new instance",
+        "why": "Creating a template from the snapshot of a root disk is the other documented restore path, and a new instance can then be deployed from that template."
+      },
+      {
+        "id": "c",
+        "text": "Boot the original instance directly from the snapshot on secondary storage",
+        "why": "assumes instances can run from secondary storage, when disks have to be on primary storage to be used"
+      },
+      {
+        "id": "d",
+        "text": "Promote the snapshot directly to a root volume on the original instance",
+        "why": "assumes an in-place swap path that does not exist"
+      }
+    ],
+    "correct": [
+      "a",
+      "b"
+    ],
+    "explanation": "Both routes work around the same limitation, a volume snapshot is a backup rather than a restore point, so it becomes usable by being turned into a volume and attached elsewhere, or turned into a template. A snapshot is never attached directly; the volume created from it is. Booting from the snapshot fails because snapshots sit on secondary storage, which instances never run from. Some hypervisor and storage combinations also allow reverting a volume to a snapshot, but that depends on the platform and is not one of the two general paths.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "There are two paths to restoring Snapshots. Users can create a volume from the Snapshot. The volume can then be mounted to an Instance and files recovered as needed. Alternatively, a Template may be created from the Snapshot of a root disk."
+  },
+  {
+    "id": "snapshots-005",
+    "question": "An administrator schedules hourly recurring snapshots on a large volume where each snapshot takes over an hour to complete. What is the concern?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Overlapping snapshot runs, which recurring schedules should avoid",
+        "why": "Each run takes longer than the hourly interval, so the next one is due before the last has finished."
+      },
+      {
+        "id": "b",
+        "text": "Secondary storage capacity, which is the only real limit on how often snapshots can run",
+        "why": "identifies a genuine but secondary concern and misses the scheduling one"
+      },
+      {
+        "id": "c",
+        "text": "Nothing, CloudStack queues overlapping runs automatically",
+        "why": "assumes the platform serialises schedules"
+      },
+      {
+        "id": "d",
+        "text": "The instance will remain paused between runs",
+        "why": "generalises the KVM running-VM pause into a persistent state"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Scheduling faster than the operation completes is a self-inflicted problem; the interval has to be longer than a run takes. Secondary storage capacity is worth naming because it is a real constraint, yet fixing it would not address this failure at all.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  },
+  {
+    "id": "snapshots-006",
+    "question": "On which hypervisors does CloudStack take incremental volume snapshot backups?",
+    "options": [
+      {
+        "id": "a",
+        "text": "KVM and XenServer",
+        "why": "Both XenServer and KVM support incremental snapshot backups."
+      },
+      {
+        "id": "b",
+        "text": "KVM only",
+        "why": "remembers the recent KVM support and forgets that XenServer has long had it"
+      },
+      {
+        "id": "c",
+        "text": "XenServer and VMware",
+        "why": "adds VMware, where every snapshot backup is a full copy"
+      },
+      {
+        "id": "d",
+        "text": "None; every snapshot backup is a full copy",
+        "why": "generalises from VMware, where every backup is full"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "XenServer and KVM both support incremental snapshot backups, and VMware does not. KVM support is the recent addition, which makes it easy to remember KVM and forget that XenServer has long had it.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "| Support incremental backup | No | Yes | Yes |"
+  },
+  {
+    "id": "snapshots-007",
+    "question": "Why can a VM snapshot be used to revert an instance quickly, while a volume snapshot CANNOT?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A VM snapshot stays on primary storage beside the instance; a volume snapshot goes to secondary storage",
+        "why": "A VM snapshot is stored on primary storage alongside the running instance, while a volume snapshot is copied to secondary storage. That location is what makes reverting to a VM snapshot quick."
+      },
+      {
+        "id": "b",
+        "text": "A VM snapshot is smaller, holding only the blocks changed since the instance was deployed",
+        "why": "attributes the speed difference to size rather than to location"
+      },
+      {
+        "id": "c",
+        "text": "A volume snapshot lacks the metadata that ties it to its instance, so it cannot be reattached directly",
+        "why": "invents a metadata limitation"
+      },
+      {
+        "id": "d",
+        "text": "A VM snapshot is held in the hypervisor host's memory, so reverting needs no disk reads",
+        "why": "confuses optionally capturing memory with being stored in memory"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Location explains the whole difference in behaviour between the two types, including why one can be downloaded and the other cannot. The in-memory idea is the confusion worth separating, a VM snapshot may capture memory contents but it is written to storage like anything else.",
+    "link": {
+      "title": "About Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "The Snapshot is stored in CloudStack's primary storage."
+  }
+]

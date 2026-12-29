@@ -1,0 +1,173 @@
+[
+  {
+    "id": "advanced-networking-functionalities-001",
+    "question": "What is a VNF appliance in CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A vendor appliance running as an instance from a VNF template, providing services instead of the virtual router",
+        "why": "A VNF appliance is a vendor image running as an instance on the existing hosts, deployed from a VNF template, and it provides network services in place of the virtual router."
+      },
+      {
+        "id": "b",
+        "text": "A physical network device registered with CloudStack as an external provider, such as a hardware firewall appliance",
+        "why": "confuses VNFs with external hardware providers such as NetScaler; VNFs run as software on the existing hosts"
+      },
+      {
+        "id": "c",
+        "text": "A new kind of system VM that replaces the virtual router in every guest network of the zone",
+        "why": "assumes VNFs are platform-managed system VMs, when they are instances deployed from templates"
+      },
+      {
+        "id": "d",
+        "text": "A plugin that adds vendor features, such as next-generation firewalling, to the existing virtual router",
+        "why": "imagines the virtual router being extended, rather than another appliance taking its role"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A VNF appliance is software. A vendor image (Fortinet, Palo Alto, pfSense, VyOS and others) runs as an instance on the existing hosts, deployed from a template marked as VNF that describes the NICs it needs. It provides network services in place of the virtual router, managed through the same UI and API whatever the vendor. A physical device registered as an external provider is the older external hardware-device model.",
+    "link": {
+      "title": "VNF Templates and Appliances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/vnf_templates_appliances.html"
+    }
+  },
+  {
+    "id": "advanced-networking-functionalities-003",
+    "question": "An isolated network uses ROUTED network mode instead of the default. Which services does its virtual router still provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "DNS, DHCP, user data and the firewall",
+        "why": "In ROUTED mode the virtual router stays but drops its NAT services, and DNS, DHCP, user data and the firewall are the services it still supports for isolated networks."
+      },
+      {
+        "id": "b",
+        "text": "Source NAT, port forwarding and load balancing",
+        "why": "lists the NAT-ed mode services, the ones routed mode removes"
+      },
+      {
+        "id": "c",
+        "text": "Nothing; routed mode removes the virtual router",
+        "why": "confuses routed mode with an L2 network, which has no router at all"
+      },
+      {
+        "id": "d",
+        "text": "Everything it provided before, plus BGP",
+        "why": "treats routed mode as an add-on rather than a different set of services"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Routed mode keeps the router and removes the translation. Source NAT, static NAT, port forwarding, load balancing and VPN go. DNS, DHCP, user data and the firewall stay, with Network ACLs in their place for VPCs. Instances are reached at their own addresses, so the firewall becomes the main control. An L2 network is the model with no router.",
+    "link": {
+      "title": "Dynamic and Static Routing, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/dynamic_static_routing.html"
+    },
+    "quote": "ROUTED. For isolated networks in ROUTED mode, the VR no longer supports Source NAT, Static NAT, Load Balancer, Port Forwarding and VPN. The supported services are DNS, DHCP, User data, Firewall (for isolated networks) and Network ACL (for VPC and VPC networks)."
+  },
+  {
+    "id": "advanced-networking-functionalities-004",
+    "question": "A web server sits on an isolated network in ROUTED mode, and the corporate network must reach it on port 443. What does that take?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A firewall rule allowing 443 to the server's IP, and a route to it upstream",
+        "why": "With no NAT, the server is reached at its own IP. The upstream network must route the network's subnet to the virtual router, and the router's firewall must allow the traffic on 443."
+      },
+      {
+        "id": "b",
+        "text": "A port-forwarding rule from the router's public IP to the server",
+        "why": "applies NAT-ed mode thinking; port forwarding is not available in routed mode"
+      },
+      {
+        "id": "c",
+        "text": "Static NAT between one of the router's public IPs and the server",
+        "why": "reaches for another NAT service that routed mode drops"
+      },
+      {
+        "id": "d",
+        "text": "Nothing can; routed networks are meant for traffic that stays internal",
+        "why": "reads \"no NAT\" as \"no external access\", when routed mode exposes instances directly"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "With no NAT, the server is reached at its own IP, which may be public or private space. Two things make that work. The upstream network must route the network's subnet to the virtual router, through a static route or BGP. And the router's firewall must allow the traffic. Port forwarding and static NAT belong to NAT-ed mode. Treating routed networks as internal only mistakes the absence of NAT for the absence of access.",
+    "link": {
+      "title": "Dynamic and Static Routing, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/dynamic_static_routing.html"
+    }
+  },
+  {
+    "id": "advanced-networking-functionalities-006",
+    "question": "Where is it decided whether an isolated network runs NAT-ed or routed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the network offering it is created from",
+        "why": "The network offering, or the VPC offering, carries the network mode, so each network's mode is fixed by the offering it is created from."
+      },
+      {
+        "id": "b",
+        "text": "In a zone-wide global setting",
+        "why": "assumes one mode per zone, when offerings let both coexist"
+      },
+      {
+        "id": "c",
+        "text": "On each instance's NIC",
+        "why": "pushes a network property down to the instance"
+      },
+      {
+        "id": "d",
+        "text": "On the virtual router, switchable at any time with a restart",
+        "why": "treats the mode as router configuration rather than a property chosen when the network is created"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The network offering (or the VPC offering) carries the network mode and, for routed networks, the routing mode. NAT-ed and routed networks can therefore exist side by side in one zone, each fixed by the offering it came from, rather than one mode being set zone-wide. Neither the NIC nor a router restart changes it.",
+    "link": {
+      "title": "Dynamic and Static Routing, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/dynamic_static_routing.html"
+    }
+  },
+  {
+    "id": "advanced-networking-functionalities-007",
+    "question": "Operators run many isolated networks in routed mode and are tired of adding a static route on the upstream router for each new one. What should they switch to, and what does it take?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Dynamic routing, with BGP configured on the upstream router",
+        "why": "With dynamic routing the guest network routes are advertised automatically over BGP, once the operators configure dynamic BGP on the upstream router."
+      },
+      {
+        "id": "b",
+        "text": "Static routing, which CloudStack then pushes to the upstream router",
+        "why": "static routing is exactly the manual step they want to drop; CloudStack does not edit the upstream router"
+      },
+      {
+        "id": "c",
+        "text": "Dynamic routing, which needs no change outside CloudStack at all",
+        "why": "forgets that the upstream router must speak BGP to learn the routes"
+      },
+      {
+        "id": "d",
+        "text": "NAT-ed mode, since behind NAT the networks need no upstream route",
+        "why": "gives up routed mode, where instances keep their own addresses, to avoid the routing work"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "In routed mode the virtual router routes rather than translates, so the upstream network must learn a route to each guest network. With static routing the operators add those routes by hand; with dynamic routing they configure BGP on the upstream router once and the routes are advertised automatically. Which mode a network uses comes from its network offering.",
+    "link": {
+      "title": "Dynamic and Static Routing, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/dynamic_static_routing.html"
+    }
+  }
+]

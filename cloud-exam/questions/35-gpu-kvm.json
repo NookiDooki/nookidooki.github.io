@@ -1,0 +1,207 @@
+[
+  {
+    "id": "gpu-kvm-001",
+    "question": "On KVM, what separates GPU passthrough from vGPU?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Passthrough dedicates a whole GPU to one instance; vGPU shares one among several",
+        "why": "Passthrough assigns a whole physical GPU exclusively to one instance, while vGPU partitions a physical GPU so several instances can each use a share."
+      },
+      {
+        "id": "b",
+        "text": "Passthrough shares one GPU across instances; vGPU dedicates one to a single instance",
+        "why": "inverts the two models, reading \"virtual\" as the dedicated option"
+      },
+      {
+        "id": "c",
+        "text": "Passthrough is for display only; vGPU is for compute such as AI/ML",
+        "why": "ties each model to one kind of workload, when the difference is dedication versus sharing"
+      },
+      {
+        "id": "d",
+        "text": "They are the same device; vGPU is the name CloudStack uses for passthrough",
+        "why": "treats the two terms as synonyms"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Passthrough hands the whole physical device to one instance, which gives near-native performance and needs IOMMU on the host. vGPU splits a physical GPU into virtual devices so several instances can each use a share, which depends on vendor drivers such as NVIDIA's. Either model can serve graphics or compute. The choice is about dedication versus density.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "gpu-kvm-002",
+    "question": "Twenty virtual desktops each need modest GPU acceleration, and the hosts have two GPU cards in total. Which assignment model fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "vGPU, so that each physical GPU is shared by several desktops",
+        "why": "vGPU shares a single physical GPU among several instances, which suits many light users on few cards."
+      },
+      {
+        "id": "b",
+        "text": "Passthrough, giving each desktop its own GPU",
+        "why": "ignores that passthrough is one physical GPU per instance, so two cards serve at most a couple of desktops"
+      },
+      {
+        "id": "c",
+        "text": "Passthrough for ten desktops and vGPU for the other ten on the same GPUs",
+        "why": "assumes one physical GPU can do both at once; it is either passed through or hosting vGPUs"
+      },
+      {
+        "id": "d",
+        "text": "Neither; GPU offerings are only for AI/ML and HPC workloads",
+        "why": "AI/ML and HPC are common uses, but virtual desktops are just as valid"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Many light users on few cards is what vGPU is for, since each instance gets a slice of a physical GPU. Passthrough dedicates a whole device per instance, which would serve two desktops, not twenty. A single physical GPU is either passed through or hosting vGPUs, never both at once.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "gpu-kvm-003",
+    "question": "What must be in place on a KVM host before a GPU can be passed through to an instance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "IOMMU (VT-d) enabled on the host, with the GPU properly isolated",
+        "why": "Passthrough relies on the host's IOMMU to hand a PCI device to a guest safely, so VT-d must be enabled on the host and the GPU properly isolated."
+      },
+      {
+        "id": "b",
+        "text": "An NVIDIA GRID licence installed in the management server",
+        "why": "mixes the vendor licensing that vGPU depends on with passthrough's hardware requirement, and puts it on the wrong server"
+      },
+      {
+        "id": "c",
+        "text": "A GPU-enabled system VM template in the zone",
+        "why": "assumes system VMs take part in GPU assignment; the host does it"
+      },
+      {
+        "id": "d",
+        "text": "Nothing on the host; CloudStack configures passthrough itself",
+        "why": "expects CloudStack to prepare host firmware and kernel settings, which the operator must do"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Passthrough relies on the host's IOMMU to hand a PCI device to a guest safely, so VT-d or AMD-Vi must be enabled and the GPU isolated. Preparing the host is the operator's job, and CloudStack only discovers and assigns what the host offers. Vendor drivers and licensing matter for vGPU, and they live on the hosts.",
+    "link": {
+      "title": "Adding Hosts, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/hosts.html"
+    },
+    "quote": "For KVM, the user needs to ensure that IOMMU is enabled and the necessary drivers are installed."
+  },
+  {
+    "id": "gpu-kvm-005",
+    "question": "How does a user get a GPU into an instance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "By choosing a compute offering that specifies the GPU",
+        "why": "The GPU is part of the compute offering, and CloudStack then schedules the instance on a host with available GPU resources."
+      },
+      {
+        "id": "b",
+        "text": "By attaching a GPU from the host's device list to the running instance, like a data volume",
+        "why": "treats a GPU as a hot-attachable resource rather than a property of the offering"
+      },
+      {
+        "id": "c",
+        "text": "By tagging the instance so it lands on a host that has GPUs, which it can then use",
+        "why": "confuses placement with assignment; landing on a GPU host does not hand the instance a device"
+      },
+      {
+        "id": "d",
+        "text": "Only by creating a Kubernetes cluster with a GPU-backed offering",
+        "why": "over-reads GPU-backed offerings for Kubernetes clusters as the only route"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The GPU is part of the compute offering: a card, a profile (a vGPU type or passthrough) and, on KVM, a count. The scheduler then chooses a host with matching capacity. An instance gains or loses a GPU by changing its offering, not by attaching a device. Host tags can steer placement but do not assign a device. Kubernetes clusters are one consumer of GPU offerings, not the only one.",
+    "link": {
+      "title": "Service Offerings, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    }
+  },
+  {
+    "id": "gpu-kvm-006",
+    "question": "A domain administrator wants one project to use no more than four GPUs in total, however many instances it runs. What does that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A GPU resource limit on the project",
+        "why": "GPUs are a limitable resource at account, domain and project level, so a project limit caps total GPU use however many instances the project runs."
+      },
+      {
+        "id": "b",
+        "text": "Setting the GPU count to four on the project's compute offering",
+        "why": "confuses a per-instance amount with a cap on total consumption"
+      },
+      {
+        "id": "c",
+        "text": "Dedicating a host with four GPUs to the project",
+        "why": "caps by hardware placement, which also blocks other projects and does not count usage"
+      },
+      {
+        "id": "d",
+        "text": "Nothing; GPU consumption cannot be limited",
+        "why": "does not know GPUs joined the countable resources"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "GPUs are a limitable resource at account, domain and project level, like CPUs or volumes. The offering's GPU count sets how many GPUs one instance gets, so ten instances on it would use forty. Dedicating hardware is a placement tool, not a consumption cap.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "gpu-kvm-008",
+    "question": "Two GPU compute offerings exist: one with \"2x NVIDIA A10-3Q\" as its GPU, the other with \"1x A10, full GPU card\". How do instances from each use the hardware?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The first gets two vGPU slices; the second gets one whole card",
+        "why": "A10-3Q is a vGPU profile, so the first offering takes two shared slices, while the full-card offering passes one A10 through."
+      },
+      {
+        "id": "b",
+        "text": "Both get whole cards; the first offering simply gets two of them",
+        "why": "reads the vGPU profile as a full card"
+      },
+      {
+        "id": "c",
+        "text": "The first gets two full cards; the second shares one card",
+        "why": "swaps which offering shares and which one owns a card"
+      },
+      {
+        "id": "d",
+        "text": "Both share one card; the full-card offering only has priority",
+        "why": "treats passthrough as a scheduling priority instead of exclusive use"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A GPU offering names either a vGPU profile with a count or the whole card. NVIDIA A10-3Q is a profile, a slice of an A10 that other instances can share, so \"2x\" means two slices. The full-card offering is passthrough: one A10 assigned exclusively to one instance. Reading the count as cards, or passthrough as priority, are the two usual mistakes.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  }
+]

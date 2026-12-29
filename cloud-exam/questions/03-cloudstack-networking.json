@@ -1,0 +1,707 @@
+[
+  {
+    "id": "cloudstack-networking-001",
+    "question": "Which three logical networking models does CloudStack provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Basic, Advanced, and Advanced with Security Groups",
+        "why": "The three logical networking models are Basic, Advanced, and Advanced with Security Groups. Security group isolation is supported only in Basic zones or Advanced Zones with Security Groups."
+      },
+      {
+        "id": "b",
+        "text": "Basic, Advanced, and Virtual Private Cloud (VPC)",
+        "why": "treats VPC as a third zone-level model rather than a feature within advanced networking"
+      },
+      {
+        "id": "c",
+        "text": "Basic, Advanced, and Basic with VLAN isolation",
+        "why": "promotes VLAN use inside a basic zone to a model of its own"
+      },
+      {
+        "id": "d",
+        "text": "Shared networks, Isolated networks, and Advanced",
+        "why": "confuses guest network types with the zone-level networking models"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The three models are Basic, Advanced, and Advanced with Security Groups. The answer to watch is the one built from shared and isolated, because those are guest network types that exist within a model rather than being models themselves, and the vocabulary overlaps enough to make the substitution feel right.",
+    "link": {
+      "title": "Overview of Setting Up Networking for Users, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking.html"
+    },
+    "quote": "Network Isolation on shared networks is accomplished by using techniques such as security groups, which is supported only in Basic zones or Advanced Zones with Security Groups."
+  },
+  {
+    "id": "cloudstack-networking-002",
+    "question": "Guest isolation in a basic zone is provided by layer-3 security groups applied by the hypervisor host. On which hypervisors is this available?",
+    "options": [
+      {
+        "id": "a",
+        "text": "XenServer and KVM, but not VMware",
+        "why": "Security group isolation in basic zones depends on the hypervisor host enforcing it, and the hypervisor feature matrix marks that support as present on XenServer and KVM and absent on vSphere."
+      },
+      {
+        "id": "b",
+        "text": "All supported hypervisors, VMware included",
+        "why": "assumes a core isolation mechanism must be universally available"
+      },
+      {
+        "id": "c",
+        "text": "KVM and VMware, but not XenServer",
+        "why": "substitutes the pairing that applies to zone-wide primary storage"
+      },
+      {
+        "id": "d",
+        "text": "KVM only, not XenServer or VMware",
+        "why": "narrows the capability to the one hypervisor most associated with it"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Security group isolation in basic zones depends on the hypervisor host enforcing it, and that support exists on XenServer and KVM. The pairing of KVM and VMware is the most instructive error, because it is a real pairing in CloudStack but it belongs to zone-wide primary storage, not to basic zone isolation. Hypervisor support lists differ per feature and cannot be carried across.",
+    "link": {
+      "title": "Small-Scale Deployment, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/choosing_deployment_architecture.html"
+    },
+    "quote": "| Security groups in zones that use | Yes | No | Yes | Yes | ? | No |"
+  },
+  {
+    "id": "cloudstack-networking-003",
+    "question": "What distinguishes guest isolation in an advanced zone from guest isolation in a basic zone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Advanced zones isolate at layer 2 using VLANs or SDN, basic zones isolate at layer 3 using security groups",
+        "why": "Advanced zones typically use layer-2 isolation such as VLANs, or SDN technologies, while a basic zone provides a flat layer-2 network with guest isolation at layer 3. The layer is the distinction."
+      },
+      {
+        "id": "b",
+        "text": "Advanced zones isolate at layer 3 using security groups, basic zones isolate at layer 2 using VLANs",
+        "why": "inverts the two layers"
+      },
+      {
+        "id": "c",
+        "text": "Both isolate at layer 2, advanced zones simply support more VLANs",
+        "why": "collapses the mechanism difference into a scale difference"
+      },
+      {
+        "id": "d",
+        "text": "Advanced zones provide no tenant isolation, relying on the virtual router for separation",
+        "why": "mistakes the virtual router's routing role for an absence of isolation"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The layer is the distinction. Basic zones filter by IP source at layer 3, advanced zones separate traffic at layer 2. The idea that both isolate at layer 2 is worth ruling out deliberately. VLANs can be used in a basic zone to delimit flat networks, but that is not what provides tenant isolation there.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Basic: Most analogous to AWS-classic style networking. Provides a single flat layer-2 network where guest isolation is provided at layer-3 by the hypervisors bridge device. - Advanced: This typically uses layer-2 isolation such as VLANs, though this category also includes SDN technologies such as Nicira NVP."
+  },
+  {
+    "id": "cloudstack-networking-004",
+    "question": "What does the \"Advanced with Security Groups\" model combine, and why would an operator choose it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Several security-group networks, each on its own VLAN or SDN, for basic-style isolation with advanced separation",
+        "why": "The model stacks two isolation approaches at different layers, security groups handling VM-to-VM filtering while VLAN or SDN separates the networks from each other. That gives a greater range of options for guest isolation than multiple VLANs alone."
+      },
+      {
+        "id": "b",
+        "text": "Advanced zone VLANs with security groups replacing the virtual router and network offerings entirely",
+        "why": "assumes combining the models eliminates the component rather than changing the isolation method"
+      },
+      {
+        "id": "c",
+        "text": "Basic networking with an upgrade path to advanced, used while a cloud migrates between models",
+        "why": "reads the combined model as a transitional state rather than a deployment model in its own right"
+      },
+      {
+        "id": "d",
+        "text": "Security groups on VPC tiers, filtering per tier in place of network ACLs",
+        "why": "relocates the feature into VPC, which is a different construct"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The model stacks the two isolation approaches at different layers, security groups handling VM-to-VM filtering while VLAN or SDN separates the networks from each other. The strongest distractor correctly identifies that something changes about the virtual router's role, then overstates it into removal of the router.",
+    "link": {
+      "title": "Security Groups, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/security_groups.html"
+    },
+    "quote": "CloudStack provides the ability to use security groups to provide isolation between guests on a single shared, zone-wide network in an advanced zone where KVM is the hypervisor. Using security groups in advanced zones rather than multiple VLANs allows a greater range of options for setting up guest isolation in a cloud."
+  },
+  {
+    "id": "cloudstack-networking-005",
+    "question": "How many network traffic types does CloudStack define within a zone, and what are they?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Four, management, guest, public and storage",
+        "why": "CloudStack defines four traffic types within a zone: management, public, guest and storage."
+      },
+      {
+        "id": "b",
+        "text": "Three, management, guest and public",
+        "why": "drops storage because it is optional in many deployments"
+      },
+      {
+        "id": "c",
+        "text": "Five, management, guest, public, storage and console",
+        "why": "promotes console proxy traffic to a traffic type of its own"
+      },
+      {
+        "id": "d",
+        "text": "Four, management, guest, public and primary storage",
+        "why": "assumes the storage traffic type covers primary storage"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "There are four traffic types. Calling the fourth one primary storage is the trap that pays off later. The storage traffic type covers secondary storage traffic and explicitly does not carry primary storage traffic, so that name gets both the label and the scope wrong.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "The traffic types are management, public, guest, and storage traffic."
+  },
+  {
+    "id": "cloudstack-networking-006",
+    "question": "Which two traffic types can a CloudStack deployment be built without? Select 2.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Public",
+        "why": "Public traffic does not exist in a basic zone, where the guest network can be assigned publicly routable IP space instead, so not every deployment has it."
+      },
+      {
+        "id": "b",
+        "text": "Storage",
+        "why": "The storage network is optional. Where it is absent, secondary storage traffic falls back to the management network."
+      },
+      {
+        "id": "c",
+        "text": "Management",
+        "why": "does not recognise management traffic as structurally required"
+      },
+      {
+        "id": "d",
+        "text": "Guest",
+        "why": "treats guest traffic as optional because guest networks vary in number"
+      }
+    ],
+    "correct": [
+      "a",
+      "b"
+    ],
+    "explanation": "Management and guest traffic are structural, a deployment without either has nothing to manage or nothing to run. Public and storage are the two that can be absent, public where no externally routable range is in use and storage where secondary storage traffic falls back to the management network.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Public. Public traffic doesn't exist in the Basic Zone. Instead, the Guest network can be assigned publicly routable IP space in case you want your Instances to be directly exposed to the Internet"
+  },
+  {
+    "id": "cloudstack-networking-007",
+    "question": "On KVM and XenServer, system VMs are assigned link-local addresses in 169.254.0.0/16. What problem does this solve?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It preserves addresses in the management subnet, which would otherwise be consumed by every system VM",
+        "why": "The purpose is address conservation. Without link-local addressing every virtual router, console proxy and secondary storage VM would take an address from the management subnet, while the link-local block offers more than 65,000 addresses."
+      },
+      {
+        "id": "b",
+        "text": "It isolates system VM traffic from the management network, so a compromised system VM cannot reach the management servers",
+        "why": "reads an addressing efficiency measure as a security boundary"
+      },
+      {
+        "id": "c",
+        "text": "It allows system VMs to be reached from outside the zone without needing any public addresses",
+        "why": "inverts the property, link-local addresses are reachable only from the host"
+      },
+      {
+        "id": "d",
+        "text": "It permits system VMs to migrate between hypervisors without re-addressing",
+        "why": "attributes a mobility benefit to an addressing scheme"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The purpose is address conservation. Every virtual router, console proxy and secondary storage VM would otherwise take an address from the management subnet. The claim of external reachability is worth failing on, because link-local is the opposite of externally reachable. It is valid only on the local link, which is why access to these VMs goes through the host they run on.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Citrix XenServer and KVM use link-local addresses, which in theory provide more than 65,000 private IP addresses within the address block. As the pod grows over time, this should be more than enough for any reasonable number of hosts as well as IP addresses for guest virtual routers."
+  },
+  {
+    "id": "cloudstack-networking-008",
+    "question": "An operator is sizing the management network CIDR for a zone backed by VMware. Compared with a KVM-backed zone of the same size, what must change?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It must fit all hosts and all virtual routers, since VMware system VMs get no link-local addresses",
+        "why": "VMware lacks the link-local capability, so every guest virtual router consumes a real management subnet address alongside the hosts. The CIDR has to be sized for all of them or the pod runs out of private IPs as it scales."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, since system VMs use link-local addressing on every hypervisor, VMware included",
+        "why": "generalises the KVM and XenServer behaviour to VMware"
+      },
+      {
+        "id": "c",
+        "text": "It can be smaller, since VMware consolidates a zone's system VMs onto fewer shared addresses",
+        "why": "assumes VMware reduces system VM count rather than increasing address use"
+      },
+      {
+        "id": "d",
+        "text": "A separate storage network becomes mandatory, to offload system VM addressing from the management network",
+        "why": "treats an addressing constraint as solvable by adding a different network"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "VMware lacks the link-local capability, so every virtual router consumes a real management subnet address alongside the hosts. Sizing that assumed KVM behaviour will exhaust the subnet as tenant count grows, and the failure appears later under load rather than at deployment, which is what makes it worth planning for rather than discovering.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "VMWare ESXi, by contrast uses any administrator-specified subnetting scheme, and the typical administrator provides only 255 IPs per pod. Since these are shared by physical machines, the guest virtual router, and other entities, it is possible to run out of private IPs when scaling up a pod whose nodes are running ESXi."
+  },
+  {
+    "id": "cloudstack-networking-009",
+    "question": "How does public IP address assignment differ between a basic zone and an advanced zone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Basic: instances get public addresses directly. Advanced: they go on the virtual router's public interface",
+        "why": "Basic zones have one shared range, so an instance's own address is its public address. In an advanced zone the virtual router carries the public addresses and stands between them and the instances."
+      },
+      {
+        "id": "b",
+        "text": "In both zone types, the virtual router holds the addresses and forwards traffic to instances through static NAT",
+        "why": "assumes the virtual router mediates public addressing in every zone type"
+      },
+      {
+        "id": "c",
+        "text": "Basic: the virtual router holds them. Advanced: instances receive public addresses directly",
+        "why": "inverts the two models"
+      },
+      {
+        "id": "d",
+        "text": "Identically in both; only the isolation mechanism, security groups or VLANs, differs",
+        "why": "assumes the zone types differ only in isolation and not in addressing"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A basic zone has no separate guest range: an instance takes its address straight from the public one. In an advanced zone the virtual router terminates the public side. The subtle distractor claims the zone types differ only in isolation. They differ in both addressing and isolation, and treating one difference as the whole story is how the model gets half learned.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Public. Public traffic doesn't exist in the Basic Zone. Instead, the Guest network can be assigned publicly routable IP space in case you want your Instances to be directly exposed to the Internet"
+  },
+  {
+    "id": "cloudstack-networking-010",
+    "question": "Which set lists the components that have a connection to the public network?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Console proxy VM, secondary storage VM, and virtual routers in advanced zones",
+        "why": "The console proxy and secondary storage VMs serve users and the outside world directly, and virtual routers carry a public interface in advanced zones."
+      },
+      {
+        "id": "b",
+        "text": "Console proxy VM, secondary storage VM, and the MySQL database server",
+        "why": "places a management tier component on the public network"
+      },
+      {
+        "id": "c",
+        "text": "Secondary storage VM, virtual routers, and the primary storage pools",
+        "why": "assumes storage reachable by instances must be publicly connected"
+      },
+      {
+        "id": "d",
+        "text": "Console proxy VM and virtual routers, while the secondary storage VM stays internal",
+        "why": "treats the secondary storage VM as internal plumbing, when it downloads templates and ISOs from outside over its public interface"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "System VMs that face users or the outside world get a public interface: the console proxy serves console sessions, the secondary storage VM fetches templates and ISOs, and virtual routers carry public addresses in advanced zones. The database and primary storage sit behind the management network and are never publicly connected.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Public IPs are assigned to the \"Public\" interface of system VMs, including Virtual Routers."
+  },
+  {
+    "id": "cloudstack-networking-011",
+    "question": "A zone has been deployed without a dedicated storage network. What happens to secondary storage traffic?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It uses the management network, since the storage network is optional",
+        "why": "The storage network is optional, and secondary storage traffic goes over the management traffic network when it is absent."
+      },
+      {
+        "id": "b",
+        "text": "Secondary storage becomes unavailable until a storage network is added",
+        "why": "treats an optional network as a prerequisite"
+      },
+      {
+        "id": "c",
+        "text": "It uses the guest network, as that is where the instances are",
+        "why": "routes infrastructure traffic over the tenant-facing network"
+      },
+      {
+        "id": "d",
+        "text": "It uses the public network via the secondary storage VM",
+        "why": "conflates the SSVM's public connectivity with its storage path"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The storage network is optional and traffic falls back to management when it is absent. The public network answer is the interesting wrong one. The secondary storage VM genuinely does have a public connection, but that serves template downloads from outside rather than carrying storage traffic inside the zone.",
+    "link": {
+      "title": "Basic and Advanced Networking, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    },
+    "quote": "Secondary storage traffic goes over the management traffic network, even if there is a separate Storage Network."
+  },
+  {
+    "id": "cloudstack-networking-012",
+    "question": "An administrator configures a dedicated storage network expecting it to carry traffic between hosts and their primary storage. Why is this expectation wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The storage traffic type covers secondary storage traffic only, primary storage traffic is not carried on it",
+        "why": "While labelled \"storage\", this traffic type is specifically about secondary storage traffic and does not affect traffic for primary storage."
+      },
+      {
+        "id": "b",
+        "text": "The storage network carries primary storage traffic only, secondary storage uses management",
+        "why": "inverts which storage tier the network serves"
+      },
+      {
+        "id": "c",
+        "text": "The storage network carries both tiers, but only when the secondary storage has been configured as zone-wide",
+        "why": "makes the scope conditional rather than fixed"
+      },
+      {
+        "id": "d",
+        "text": "The expectation is correct, primary storage traffic uses the storage network by default",
+        "why": "the base misconception, that a network named \"storage\" carries all storage traffic"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The name is misleading and that is precisely the trap. Primary storage connectivity is a hypervisor-level concern configured outside CloudStack's traffic types, so designing a storage network to relieve primary storage load achieves nothing. This is worth knowing before a capacity plan depends on it rather than after.",
+    "link": {
+      "title": "Network Setup, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Storage. While labeled \"storage\" this is specifically about Secondary Storage traffic, and doesn't affect traffic for primary storage."
+  },
+  {
+    "id": "cloudstack-networking-013",
+    "question": "A storage network has been configured in a zone, so the operator plans to firewall the management server off from the secondary storage pools. What breaks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The management server still needs every secondary pool, for systemvm.iso and storage housekeeping",
+        "why": "A storage network changes where bulk data moves, not the control plane's need to reach the pools. The management server still handles systemvm.iso and secondary storage housekeeping, so it needs a route to the storage network."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, because the storage network replaces the management server's access to secondary storage",
+        "why": "the premise, that a dedicated path removes the management dependency"
+      },
+      {
+        "id": "c",
+        "text": "Guest instances lose templates and ISOs, which they read from secondary storage directly",
+        "why": "assumes instances reach secondary storage directly"
+      },
+      {
+        "id": "d",
+        "text": "The console proxy stops serving consoles, because it fetches screenshots through secondary storage",
+        "why": "connects a secondary storage dependency to console access"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Configuring a storage network changes where bulk data moves, not the control plane's need to reach the pools. The management server still handles the system VM template and housekeeping, and cutting that path produces failures that look like storage problems while actually being management reachability problems.",
+    "link": {
+      "title": "Basic and Advanced Networking, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    },
+    "quote": "If you choose to place secondary storage NFS servers on the Storage Network, you must make sure there is a route from the management traffic network to the Storage Network."
+  },
+  {
+    "id": "cloudstack-networking-014",
+    "question": "From which CloudStack release can security groups be used on shared networks in an advanced zone that was created without security groups?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4.20",
+        "why": "The change log lists shared network firewall with security groups in an advanced zone under 4.20.0.0, which is when advanced zones created without security groups gained it."
+      },
+      {
+        "id": "b",
+        "text": "4.16",
+        "why": "associates the feature with an earlier LTS release"
+      },
+      {
+        "id": "c",
+        "text": "4.22",
+        "why": "assumes the feature arrived in the newest release"
+      },
+      {
+        "id": "d",
+        "text": "Security groups have never been supported on shared networks in advanced zones",
+        "why": "treats security groups as exclusive to basic zones"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Support arrived in 4.20. Choosing 4.22 is the error worth naming: a release contains features from many earlier ones, so finding something in 4.22 does not mean it is new there.",
+    "link": {
+      "title": "Changes in |release| since 4.22.0.0, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/releasenotes/changes.html"
+    },
+    "quote": "| 4.20.0.0 | `#9415`_ | Shared Network Firewall (Security groups) in Advanced zone |"
+  },
+  {
+    "id": "cloudstack-networking-015",
+    "question": "A company is building an internal-only advanced zone with no internet connection. What can it use as the zone's public network range?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A range from its own internal, company-wide private address space",
+        "why": "\"Public\" only means the outside of the virtual routers. A private range that is routed inside the company does the job, so a cloud with no internet connection can use its own address space."
+      },
+      {
+        "id": "b",
+        "text": "Nothing; an internet-routable block must be obtained, because the public network has to face the internet",
+        "why": "reads \"public\" literally, when it means the network outside the tenants' guest networks, whatever its addressing"
+      },
+      {
+        "id": "c",
+        "text": "The guest range, since guest and public ranges are always the same",
+        "why": "carries over the basic-zone arrangement, where guest and public ranges coincide, to an advanced zone where the virtual router sits between them"
+      },
+      {
+        "id": "d",
+        "text": "The link-local range 169.254.0.0/16 used by the system VMs",
+        "why": "confuses the link-local control addresses of system VMs on KVM and XenServer with an addressable public range"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The public network is CloudStack's name for the network on the far side of the virtual routers. It can carry internet-facing addresses or any internal company-wide private range, so an air-gapped private cloud uses the second. Insisting on an internet-routable block takes the word \"public\" literally. Sharing the guest range is true only in a basic zone, where instances take addresses from the public range directly, and the link-local range is never routed beyond the host.",
+    "link": {
+      "title": "CloudStack Concepts and Terminology, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    }
+  },
+  {
+    "id": "cloudstack-networking-016",
+    "question": "How do basic and advanced zones differ in the physical networks they can use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Basic: one physical network for all traffic; advanced: several, each with one or more types",
+        "why": "With basic networking there can be only one physical network in the zone. With advanced networking there can be several, and each can carry one or more traffic types."
+      },
+      {
+        "id": "b",
+        "text": "Both need a separate physical network for every traffic type the zone carries",
+        "why": "treats traffic types as physical networks one to one, when several types can share one physical network"
+      },
+      {
+        "id": "c",
+        "text": "A basic zone can have several physical networks, but an advanced zone has one, trunked with VLANs",
+        "why": "inverts the two models, reasoning that VLAN isolation in advanced zones implies a single trunk"
+      },
+      {
+        "id": "d",
+        "text": "Neither defines physical networks; traffic types are mapped straight to host NICs",
+        "why": "skips the physical network layer that traffic types are assigned to"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A basic zone is one flat physical network, and guest, management and storage traffic all travel on it. An advanced zone can have several physical networks. The operator tells CloudStack which traffic types each one carries, so one network can carry several types, and the advanced model is the more flexible of the two. Traffic types are always assigned to a physical network, which is then labelled onto the host NICs.",
+    "link": {
+      "title": "CloudStack Concepts and Terminology, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "When advanced networking is used, there can be multiple physical networks in the zone. Each physical network can carry one or more traffic types, and you need to let CloudStack know which type of network traffic you want each network to carry."
+  },
+  {
+    "id": "cloudstack-networking-017",
+    "question": "A basic zone is being built with two pods. How must guest IP addresses be provided?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A separate guest range per pod, as each pod is its own broadcast domain",
+        "why": "Each pod in a basic zone is a broadcast domain, so each pod has a different IP range for the guest network, and the administrator must configure the range for each pod."
+      },
+      {
+        "id": "b",
+        "text": "One zone-wide guest range that both pods draw from",
+        "why": "assumes a basic zone is one flat layer-2 network across pods, as a zone-wide shared network in an advanced zone can be"
+      },
+      {
+        "id": "c",
+        "text": "A range on the virtual router, which hands out addresses through NAT",
+        "why": "brings the advanced-zone source NAT model into a basic zone, where instances get directly routed addresses"
+      },
+      {
+        "id": "d",
+        "text": "None; guests in a basic zone use link-local addresses like system VMs do",
+        "why": "confuses system VM link-local control addresses with guest addressing"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "In a basic zone, each pod is a layer-2 broadcast domain, so guest addresses come from the pod's own CIDR. The administrator adds a direct IP range per pod, in the same VLAN as that pod's hosts. A single zone-wide range would need layer 2 to span the pods. NAT through a virtual router is the advanced-zone model. In basic zones, instances get directly addressable IPs and isolation comes from security groups.",
+    "link": {
+      "title": "CloudStack Concepts and Terminology, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Each pod in a basic zone is a broadcast domain, and therefore each pod has a different IP range for the guest network. The administrator must configure the IP range for each pod."
+  },
+  {
+    "id": "cloudstack-networking-018",
+    "question": "A basic zone design document shows each pod's guest network tagged with its own VLAN. A reviewer objects that this turns it into an advanced zone. Who is right?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The design: VLANs may separate flat networks in a basic zone, while security groups still isolate tenants",
+        "why": "VLANs can be used to delimit the flat networks in a basic zone. What makes the zone basic is that tenant isolation still comes from layer-3 security groups, not whether a VLAN tag appears."
+      },
+      {
+        "id": "b",
+        "text": "The reviewer: any VLAN tagging of guest traffic makes a zone advanced by definition, whatever isolates tenants",
+        "why": "equates VLANs with the advanced model because advanced zones isolate tenants with them"
+      },
+      {
+        "id": "c",
+        "text": "The design, and each tenant then gets its own VLAN, which replaces security groups for isolation",
+        "why": "reads VLAN use as per-tenant layer-2 isolation, which is the advanced zone's mechanism, not the basic zone's"
+      },
+      {
+        "id": "d",
+        "text": "Neither: a basic zone cannot carry VLAN tags at all, so the design is invalid either way",
+        "why": "over-reads \"flat network\" as forbidding VLANs entirely"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "What makes a zone basic is how tenants are isolated, at layer 3 by security groups on the hypervisor, not whether a VLAN tag appears. A VLAN can mark out the flat network a pod uses. The reviewer's objection and the per-tenant VLAN reading both carry the advanced zone's idea of VLAN-per-tenant isolation across, one as a definition and one as a mechanism, and banning VLAN tags outright turns \"flat\" into a rule that does not exist.",
+    "link": {
+      "title": "Network Setup, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    }
+  },
+  {
+    "id": "cloudstack-networking-019",
+    "question": "Which three of these flows are management traffic? Select 3.",
+    "options": [
+      {
+        "id": "a",
+        "text": "The management server configuring a virtual router",
+        "why": "The management server communicating with a system VM such as the virtual router is CloudStack's internal resources talking to each other, which is management traffic."
+      },
+      {
+        "id": "b",
+        "text": "The management server talking to vCenter",
+        "why": "vCenter is a component the management server drives directly, so their conversation is management traffic."
+      },
+      {
+        "id": "c",
+        "text": "A hypervisor host agent reporting to the management server",
+        "why": "Communication between hosts and the management server is internal CloudStack traffic, which is what management traffic means."
+      },
+      {
+        "id": "d",
+        "text": "An instance fetching its user data from the virtual router",
+        "why": "sees the virtual router as a CloudStack component and assumes any traffic to it is management, when instance-to-router traffic is guest traffic"
+      },
+      {
+        "id": "e",
+        "text": "A user opening the UI on the management server",
+        "why": "assumes anything that reaches the management server is management traffic, but end users arrive from outside the cloud's internal network"
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c"
+    ],
+    "explanation": "Management traffic is CloudStack's internal resources talking to each other: the management server with hosts, with system VMs and with other components it drives directly, which includes vCenter. An instance fetching user data is guest traffic even though one end is a system VM, because it is the instance that is talking. A user opening the UI reaches the management server from outside, which is user access, not internal management traffic.",
+    "link": {
+      "title": "Concepts and Terminology, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "When CloudStack's internal resources communicate with each other, they generate management traffic. This includes communication between hosts, system VMs (VMs used by CloudStack to perform various tasks in the cloud), and any other component that communicates directly with the CloudStack Management Server."
+  },
+  {
+    "id": "cloudstack-networking-020",
+    "question": "In an advanced zone, a tenant puts a web server on an isolated guest network and expects it to be reachable from the internet at once. What stops this, and what is needed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The public address sits on the virtual router, so the tenant adds static NAT or port forwarding",
+        "why": "In an advanced zone the public address is assigned to the virtual router's public interface and the instance sits on a private guest range behind it. Inbound access needs a translation on the router, static NAT or port forwarding, plus a firewall rule."
+      },
+      {
+        "id": "b",
+        "text": "The instance gets a public address, but the default security group blocks inbound traffic",
+        "why": "applies the basic zone model, where instances take addresses from the public range and security groups filter them"
+      },
+      {
+        "id": "c",
+        "text": "The public network is optional in advanced zones, so the operator must add one first",
+        "why": "mixes up the storage network, which is optional, with the public network the virtual router depends on"
+      },
+      {
+        "id": "d",
+        "text": "The instance needs a second NIC on the public network to get its own routable address",
+        "why": "assumes reachability needs the instance itself on the public network rather than a translation on the router"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "In an advanced zone, public addresses are placed on the virtual router's public interface and the instance sits on a private guest range behind it, so inbound access means a translation on the router: static NAT or port forwarding, plus a firewall rule. An instance receiving a public address on deployment is how a basic zone works. The network that is optional is the storage network, not the public one, and a second public NIC on the instance avoids the router instead of using it.",
+    "link": {
+      "title": "Network Setup, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    }
+  }
+]

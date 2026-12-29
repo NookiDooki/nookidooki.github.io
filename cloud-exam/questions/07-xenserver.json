@@ -1,0 +1,346 @@
+[
+  {
+    "id": "xenserver-001",
+    "question": "How does the CloudStack management server communicate with a XenServer cluster?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Directly with the pool master, which coordinates the other hosts",
+        "why": "CloudStack talks to the pool master and lets it reach the other hosts, which is why adding one host to CloudStack brings the whole pool in."
+      },
+      {
+        "id": "b",
+        "text": "Directly with every host in the cluster, in parallel",
+        "why": "assumes the agent-per-host model that applies to KVM"
+      },
+      {
+        "id": "c",
+        "text": "Through an agent installed on each XenServer host",
+        "why": "carries the KVM integration model onto XenServer"
+      },
+      {
+        "id": "d",
+        "text": "Through the secondary storage VM, which proxies management commands",
+        "why": "gives a storage system VM a control plane role"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "XenServer integration works through the pool master rather than per host, which is why adding one host to CloudStack brings the whole pool in. An agent on each host is the most instructive error, because that is exactly how KVM works, and assuming the integration model is the same across hypervisors is the trap here.",
+    "link": {
+      "title": "Citrix XenServer Installation for CloudStack, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    }
+  },
+  {
+    "id": "xenserver-002",
+    "question": "An engineer configures NIC bonds on the nominal master host before building the pool. What must the bond names correspond to?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The XenServer traffic label settings used in CloudStack's physical networking configuration",
+        "why": "Physical networking on XenServer is mapped by network label, and the name-label of the XenServer network must match the XenServer traffic label specified when creating the CloudStack network."
+      },
+      {
+        "id": "b",
+        "text": "The names of the CloudStack physical networks, which must match the bond names exactly",
+        "why": "targets the right concept at the wrong object, networks rather than labels"
+      },
+      {
+        "id": "c",
+        "text": "Nothing in particular, because CloudStack discovers the bonds automatically when the host is added",
+        "why": "assumes discovery removes the naming requirement"
+      },
+      {
+        "id": "d",
+        "text": "The Linux bridge names used on the hosts, as with KVM",
+        "why": "applies the KVM convention, where bridges rather than labels do the mapping"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Physical networking on XenServer is mapped by network label, so the bonds must be named to match the traffic labels CloudStack expects. Matching Linux bridge names is the KVM equivalent, where the mapping is by bridge name instead, and mixing the two produces a deployment that looks correct and does not pass traffic.",
+    "link": {
+      "title": "Host Citrix XenServer Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    },
+    "quote": "The name-label of the XenServer network must match the XenServer traffic label specified while creating the CloudStack network."
+  },
+  {
+    "id": "xenserver-003",
+    "question": "A XenServer pool of eight hosts is being added to CloudStack. How many hosts must be added through the UI or API?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One, the remaining hosts are added automatically",
+        "why": "Adding the first host through the UI or API brings in the rest of the pool automatically, because CloudStack communicates with the pool master rather than with individual hosts."
+      },
+      {
+        "id": "b",
+        "text": "All eight, each host must be registered individually",
+        "why": "assumes per-host registration, as required for KVM"
+      },
+      {
+        "id": "c",
+        "text": "Two, the pool master and one member for redundancy",
+        "why": "invents a redundancy requirement in the registration process"
+      },
+      {
+        "id": "d",
+        "text": "None, CloudStack discovers pools automatically once the network is configured",
+        "why": "over-extends automatic pool discovery to the initial registration"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Adding the first host brings in the rest of the pool, which follows directly from CloudStack communicating with the pool master rather than with individual hosts. Registering every host individually is what the same task requires on KVM, and carrying that habit across is the error worth catching.",
+    "link": {
+      "title": "Citrix XenServer Installation for CloudStack, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    }
+  },
+  {
+    "id": "xenserver-004",
+    "question": "A XenServer host loses connectivity to a primary storage pool. What does CloudStack do, and what is the consequence for instances on that host?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It triggers a forced reboot of the host, so instances on it go down abruptly rather than being migrated",
+        "why": "Losing storage makes CloudStack force the host to reboot. A host that cannot reach its storage cannot cleanly move anything off itself, so its instances go down instead of migrating."
+      },
+      {
+        "id": "b",
+        "text": "It live migrates the instances to another host in the cluster that still has working access to the storage",
+        "why": "assumes graceful handling, since live migration exists for planned moves"
+      },
+      {
+        "id": "c",
+        "text": "It puts the host into maintenance mode and stops scheduling new instances there until storage returns",
+        "why": "assumes a drain rather than a fence"
+      },
+      {
+        "id": "d",
+        "text": "It takes no action, since storage connectivity is left to the hypervisor's own multipathing",
+        "why": "assumes CloudStack does not intervene in host-level storage failures"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The behaviour is a fence, not a drain. A host that cannot reach its storage cannot cleanly move anything off itself, so the response is to reboot it. Live migration is the comfortable assumption and the wrong one, because migration requires working storage access, which is precisely what has failed.",
+    "link": {
+      "title": "Citrix XenServer Installation for CloudStack, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    }
+  },
+  {
+    "id": "xenserver-005",
+    "question": "A user shuts down an HA-enabled instance from inside the guest operating system on XenServer. What happens, and what should they have done?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It restarts, because HA treats the shutdown as a failure; it should be stopped through CloudStack",
+        "why": "HA cannot tell a deliberate in-guest shutdown from a crash, so CloudStack restarts the instance. To shut down an HA-enabled instance, you must go through the CloudStack UI or API."
+      },
+      {
+        "id": "b",
+        "text": "It stays down, because HA covers only host failures and respects any shutdown started from inside the guest",
+        "why": "assumes HA distinguishes intentional shutdowns from failures"
+      },
+      {
+        "id": "c",
+        "text": "It restarts, and HA must then be disabled in its offering before it can be stopped at all",
+        "why": "correct on the restart, wrong on the remedy"
+      },
+      {
+        "id": "d",
+        "text": "The hypervisor blocks the shutdown while HA is enabled for the instance",
+        "why": "assumes HA prevents the action rather than reversing it"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "HA cannot tell a deliberate in-guest shutdown from a crash, so it does what it exists to do and brings the instance back. Stopping it through CloudStack signals intent. Disabling HA first gets the symptom right and overshoots the fix, since it is unnecessary when the correct action is simply to use the right control path.",
+    "link": {
+      "title": "About Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "If an HA-enabled Instance is shut down from inside the Instance, CloudStack will restart it. To shut down an HA-enabled Instance, you must go through the CloudStack UI or API."
+  },
+  {
+    "id": "xenserver-006",
+    "question": "What is required for a XenServer pool to recover from a pool master failure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "HA must be enabled on the XenServer pool by the operator",
+        "why": "The compatibility matrix states that HA must be enabled on the XenServer pool to recover from a pool master failure. The protection exists but has to be turned on at the pool level."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, the pool master role is protected automatically by XenServer",
+        "why": "assumes built-in protection is active by default rather than configured"
+      },
+      {
+        "id": "c",
+        "text": "CloudStack promotes a new pool master when it detects the failure",
+        "why": "assigns the recovery responsibility to CloudStack rather than to XenServer"
+      },
+      {
+        "id": "d",
+        "text": "The pool must be rebuilt and re-added to CloudStack",
+        "why": "assumes pool master failure is unrecoverable"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The protection exists but is not automatic, it has to be turned on at the pool level. Believing the pool master is protected by default is worth correcting because it feels safe and leaves a deployment exposed. Someone who assumes the mechanism is already active never checks whether it is.",
+    "link": {
+      "title": "Compatibility Matrix, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/releasenotes/compat.html"
+    },
+    "quote": "It is now required to enable HA on the XenServer pool in order to recover from a pool-master failure."
+  },
+  {
+    "id": "xenserver-007",
+    "question": "In a XenServer-backed zone, which component performs secondary storage copy jobs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The XenServer hosts",
+        "why": "On XenServer the hosts themselves carry out the copying to and from secondary storage."
+      },
+      {
+        "id": "b",
+        "text": "The secondary storage VM exclusively",
+        "why": "assumes the SSVM performs every operation touching secondary storage"
+      },
+      {
+        "id": "c",
+        "text": "The management server",
+        "why": "puts the control plane in the data path"
+      },
+      {
+        "id": "d",
+        "text": "The pool master, on behalf of all hosts in the pool",
+        "why": "extends the pool master's control role into data movement"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The hosts do the copying. The pool master is the strongest distractor because it genuinely does act on behalf of the pool for management traffic, and extending that to data movement is a reasonable but incorrect inference.",
+    "link": {
+      "title": "Citrix XenServer Installation for CloudStack, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    }
+  },
+  {
+    "id": "xenserver-009",
+    "question": "XenServer hosts keep rebooting after short storage network outages, and the operator would rather ride these out. What changes the behaviour?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Editing xenheartbeat.sh on the hosts to drop the forced reboot",
+        "why": "The reboot comes from the heartbeat script at /opt/xensource/bin/xenheartbeat.sh. With its sysrq line commented out, the host no longer resets itself when storage drops."
+      },
+      {
+        "id": "b",
+        "text": "A global setting in CloudStack that sets the storage timeout",
+        "why": "assumes the reboot is a CloudStack policy, when it comes from a heartbeat script on the host"
+      },
+      {
+        "id": "c",
+        "text": "Disabling HA on the XenServer pool",
+        "why": "confuses the pool master's HA protection with the storage heartbeat that fences hosts"
+      },
+      {
+        "id": "d",
+        "text": "Nothing; the reboot is built into XenServer and cannot change",
+        "why": "takes the default for a fixed rule"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The forced reboot on lost storage comes from a heartbeat script on each XenServer host. Commenting out its \"echo b > /proc/sysrq-trigger\" line in /opt/xensource/bin/xenheartbeat.sh stops it. That trades the fence for the risk of a host carrying on with storage it cannot reach, which is why it is the default. Pool HA and CloudStack's global settings are different mechanisms.",
+    "link": {
+      "title": "Host Citrix XenServer Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    }
+  },
+  {
+    "id": "xenserver-010",
+    "question": "NIC bonds are configured on the nominal master before the pool is built. What happens to the bonds on the hosts added to the pool afterwards?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are created automatically as each host joins the pool",
+        "why": "Bonds are configured on the nominal master, and when the remaining hosts are added to the pool with XenCenter the bonds are created automatically."
+      },
+      {
+        "id": "b",
+        "text": "They have to be configured by hand on each host, matching the master",
+        "why": "misses that joining the pool copies the master's networking"
+      },
+      {
+        "id": "c",
+        "text": "CloudStack creates them when each host is added to CloudStack",
+        "why": "gives a XenServer pool job to CloudStack, which only adds the first host"
+      },
+      {
+        "id": "d",
+        "text": "They are not needed; only the pool master carries guest traffic",
+        "why": "confuses the pool master's management role with where traffic flows"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The method is to configure and name the bonds on the nominal master to match the XenServer traffic labels, then build the pool in XenCenter. The other hosts take the bonds automatically as they join. CloudStack's part comes after: adding the first host brings in the whole pool. The master coordinates the pool, but every host carries traffic.",
+    "link": {
+      "title": "Host Citrix XenServer Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    }
+  },
+  {
+    "id": "xenserver-011",
+    "question": "A XenServer pool is to use a Fibre Channel SAN as primary storage. How does it get into CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create the SR on the pool master first, then add it as PreSetup",
+        "why": "For storage CloudStack does not support natively, such as Fibre Channel, the SR is set up on XenServer first and then added with the PreSetup protocol by its name-label."
+      },
+      {
+        "id": "b",
+        "text": "Add the SAN's WWN in CloudStack, which creates the SR itself",
+        "why": "assumes CloudStack manages Fibre Channel connections as it does NFS and iSCSI"
+      },
+      {
+        "id": "c",
+        "text": "Add it with the iSCSI protocol, which also covers Fibre Channel",
+        "why": "treats any block protocol as iSCSI, which CloudStack connects itself"
+      },
+      {
+        "id": "d",
+        "text": "Mount it at the same path on every host and use SharedMountPoint",
+        "why": "carries the KVM mechanism for clustered file systems over to XenServer"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack itself connects NFS, iSCSI and local storage on XenServer. For anything else, Fibre Channel included, the storage repository is created on XenServer, on the pool master for a pool, and added to CloudStack as PreSetup using the SR's name-label. SharedMountPoint is the KVM equivalent, and CloudStack does no SAN zoning.",
+    "link": {
+      "title": "Host Citrix XenServer Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    },
+    "quote": "In the Add Primary Storage dialog, in Protocol, you will choose PreSetup."
+  }
+]

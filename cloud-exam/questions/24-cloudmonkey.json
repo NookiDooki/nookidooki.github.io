@@ -1,0 +1,209 @@
+[
+  {
+    "id": "cloudmonkey-001",
+    "question": "What is CloudMonkey?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A command line interface for CloudStack, usable as an interactive shell or as a single-command tool",
+        "why": "CloudMonkey is a command line client that can use any of the CloudStack API methods, either as an interactive shell you stay inside or as a single command called from a script."
+      },
+      {
+        "id": "b",
+        "text": "A monitoring agent installed on hypervisor hosts that reports their health to the management server",
+        "why": "reads the name as suggesting a monitoring tool"
+      },
+      {
+        "id": "c",
+        "text": "A web-based alternative to the CloudStack UI, aimed at administrators",
+        "why": "assumes a graphical client rather than a CLI"
+      },
+      {
+        "id": "d",
+        "text": "A configuration management module, run from a workstation, that deploys and upgrades CloudStack itself",
+        "why": "confuses a client for the API with a deployment tool"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "It is a client for the CloudStack API, and it works both as a shell you stay inside and as a command you call from a script. The idea that it is a deployment tool is worth eliminating, because CloudMonkey talks to a running CloudStack rather than building one.",
+    "link": {
+      "title": "CloudStack Installation from GIT repo for Developers, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/developer_guide.html"
+    },
+    "quote": "CloudMonkey is a sub-project of Apache CloudStack and gives operators/developers the ability to use any of the API methods."
+  },
+  {
+    "id": "cloudmonkey-004",
+    "question": "In CloudMonkey, what is the correct form of a command listing all virtual machines including those of other accounts?",
+    "options": [
+      {
+        "id": "a",
+        "text": "list virtualmachines listall=true",
+        "why": "CloudMonkey takes a lowercase verb, then a lowercase noun, then parameters as key=value pairs, so listall=true follows list virtualmachines."
+      },
+      {
+        "id": "b",
+        "text": "listVirtualMachines listall=true",
+        "why": "uses the API command name directly, missing that CloudMonkey splits it into verb and noun in lowercase"
+      },
+      {
+        "id": "c",
+        "text": "list virtualmachines --listall",
+        "why": "applies conventional command line flag syntax rather than key=value"
+      },
+      {
+        "id": "d",
+        "text": "virtualmachines list listall=true",
+        "why": "reverses the verb and the noun"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudMonkey uses a verb then noun form in lowercase, with parameters passed as key=value. The most instructive error is typing the raw API command name, listVirtualMachines, because CloudMonkey deliberately simplifies those into lowercase pairs.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "ROOTDOMAIN=`cloudmonkey -d json list domains name=ROOT filter=id | jq .domain[0].id`"
+  },
+  {
+    "id": "cloudmonkey-005",
+    "question": "Which output formats can CloudMonkey optionally produce?",
+    "options": [
+      {
+        "id": "a",
+        "text": "JSON, tabular and CSV",
+        "why": "CloudMonkey offers optional JSON, tabular and CSV output."
+      },
+      {
+        "id": "b",
+        "text": "JSON, XML and CSV",
+        "why": "adds a format the API itself returns but which CloudMonkey does not list among its output options"
+      },
+      {
+        "id": "c",
+        "text": "JSON, tabular and YAML",
+        "why": "adds a plausible modern format that is not offered"
+      },
+      {
+        "id": "d",
+        "text": "JSON and XML, as the API returns them",
+        "why": "assumes CloudMonkey only passes on the API's own response formats"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudMonkey can print JSON, tabular or CSV output. The API itself returns XML or JSON, so XML is a real CloudStack response format and still not one of CloudMonkey's choices: the tool's options and the API's are different lists.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "cloudmonkey-006",
+    "question": "How does CloudMonkey handle asynchronous jobs?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It can move straight on to the next job without waiting for the previous one to finish",
+        "why": "With asynchronous jobs, CloudMonkey can progress straight onto the next job without waiting, so a script deploying many instances does not serialise on each one."
+      },
+      {
+        "id": "b",
+        "text": "It blocks until each job completes before accepting the next command",
+        "why": "assumes the CLI serialises operations, which would remove the benefit of asynchronous commands"
+      },
+      {
+        "id": "c",
+        "text": "It converts asynchronous commands into synchronous ones by polling internally",
+        "why": "assumes the tool hides asynchrony rather than exposing it"
+      },
+      {
+        "id": "d",
+        "text": "It cannot invoke asynchronous commands, which require the raw API",
+        "why": "assumes a capability gap, when raw API access is itself a CloudMonkey feature"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Not waiting is the point, since a script that deploys twenty instances should not serialise on each one. Polling internally to make commands synchronous is something a convenience tool might reasonably do, but CloudMonkey exposes the asynchronous behaviour instead of concealing it.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "cloudmonkey-007",
+    "question": "A shell script needs the ID of the ROOT domain from CloudMonkey, extracted with jq. What makes CloudMonkey's output usable by jq?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Running it with JSON output, as in cloudmonkey -d json list domains",
+        "why": "jq parses JSON, and the docs' own scripts call cloudmonkey -d json and pipe the result into jq."
+      },
+      {
+        "id": "b",
+        "text": "Nothing; CloudMonkey's default table output is JSON underneath",
+        "why": "assumes the display format does not matter to a parser"
+      },
+      {
+        "id": "c",
+        "text": "Calling the raw API with curl instead, since CloudMonkey cannot pipe",
+        "why": "misses that text processing through pipes is a listed CloudMonkey feature"
+      },
+      {
+        "id": "d",
+        "text": "Switching to CSV output, which jq reads as well",
+        "why": "knows CSV is an output option but not that jq only reads JSON"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudMonkey can print JSON, tables or CSV, and is built for text processing through pipes. jq reads JSON, so the script asks for JSON output, as the docs' LDAP example does with cloudmonkey -d json list domains name=ROOT filter=id | jq .domain[0].id. Tables and CSV suit people and spreadsheets, not jq.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "ROOTDOMAIN=`cloudmonkey -d json list domains name=ROOT filter=id | jq .domain[0].id`"
+  },
+  {
+    "id": "cloudmonkey-008",
+    "question": "In the CloudMonkey shell, a user types deploy virtualmachine templateid= and presses Tab. What does CloudMonkey offer, and why does it help?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Matching template UUIDs, so IDs need not be looked up separately",
+        "why": "CloudMonkey completes parameters and UUIDs, which saves a separate list call or a trip to the UI to find an ID."
+      },
+      {
+        "id": "b",
+        "text": "The names of templates, which it converts to IDs when sent",
+        "why": "assumes the API accepts names in ID parameters, when it needs UUIDs"
+      },
+      {
+        "id": "c",
+        "text": "Nothing; completion covers command names, not parameter values",
+        "why": "knows command completion and misses parameter and UUID completion"
+      },
+      {
+        "id": "d",
+        "text": "The help text for templateid, taken from the API docs",
+        "why": "confuses completion with built-in help"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudMonkey completes commands, parameters and the UUIDs that go into them, so templateid= can be filled from a list of real templates without a separate list call or copying an ID from the UI. The API still takes the UUID itself; completion just finds it for you.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  }
+]

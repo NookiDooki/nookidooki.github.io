@@ -1,0 +1,251 @@
+[
+  {
+    "id": "kvm-001",
+    "question": "How does the CloudStack management server reach KVM hosts, and what underlying technologies does the integration rely on?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A CloudStack agent installed on each host, with the integration relying on QEMU and libvirt",
+        "why": "CloudStack manages KVM instances through an agent on each host that communicates with the management server, and the main host requirements are libvirt and QEMU."
+      },
+      {
+        "id": "b",
+        "text": "Directly with a designated master host in each cluster, which relays commands to the other hosts",
+        "why": "applies the XenServer pool master model to KVM"
+      },
+      {
+        "id": "c",
+        "text": "Through libvirt only, over its remote TLS socket, with no CloudStack software installed on the host",
+        "why": "assumes the standard virtualisation API removes the need for an agent"
+      },
+      {
+        "id": "d",
+        "text": "Through the secondary storage VM, which acts as a proxy for the hosts in its zone",
+        "why": "gives a storage system VM a control plane role"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "KVM integration is agent-based and every host runs one, which is the opposite arrangement to XenServer, where the management server talks to a pool master. The libvirt-only reading is the interesting miss. Libvirt is genuinely central to the integration, but CloudStack still needs its own agent on each host to drive it.",
+    "link": {
+      "title": "Host KVM Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/kvm.html"
+    },
+    "quote": "To manage KVM Instances on the host CloudStack uses a Agent. This Agent communicates with the Management server and controls all the Instances on the host."
+  },
+  {
+    "id": "kvm-002",
+    "question": "An engineer is mapping CloudStack physical networks onto KVM hosts. What must be configured on the hosts for the mapping to work?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Network bridges, whose names CloudStack uses for the mapping",
+        "why": "CloudStack uses network bridges with KVM to connect guest instances and system VMs, and maps physical networks by bridge name. The bridges are created by the operator during host preparation."
+      },
+      {
+        "id": "b",
+        "text": "Network labels applied to bonded interfaces",
+        "why": "applies the XenServer traffic label mechanism to KVM"
+      },
+      {
+        "id": "c",
+        "text": "Nothing, CloudStack creates the bridges when the host is added",
+        "why": "assumes the agent provisions host networking"
+      },
+      {
+        "id": "d",
+        "text": "VLAN interfaces named after the CloudStack zone",
+        "why": "invents a naming convention tied to the zone rather than the bridge"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "KVM maps physical networking by bridge name and the bridges must exist before the host is useful. Network labels on bonds are the XenServer answer, and the two hypervisors using different mapping mechanisms for the same purpose is exactly the kind of detail that gets fused into one wrong memory if the areas are studied separately.",
+    "link": {
+      "title": "Host KVM Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/kvm.html"
+    },
+    "quote": "CloudStack uses the network bridges in conjunction with KVM to connect the Guest Instances to each other and the outside world. They also are used to connect the System VMs to your infrastructure."
+  },
+  {
+    "id": "kvm-004",
+    "question": "Which disk formats does CloudStack use for volumes on KVM?",
+    "options": [
+      {
+        "id": "a",
+        "text": "QCOW2 and RAW",
+        "why": "QCOW2 is used on NFS and local storage, and RAW on Ceph."
+      },
+      {
+        "id": "b",
+        "text": "QCOW2 and VHD",
+        "why": "adds VHD, the XenServer format, carried across"
+      },
+      {
+        "id": "c",
+        "text": "RAW and VMDK",
+        "why": "adds VMDK, the VMware format, carried across"
+      },
+      {
+        "id": "d",
+        "text": "QCOW2 only",
+        "why": "knows the common NFS case and misses RAW, which KVM uses on Ceph"
+      },
+      {
+        "id": "e",
+        "text": "QCOW2 and OVA",
+        "why": "confuses a packaging format for templates with a disk format"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "KVM volumes are QCOW2 on NFS and local storage and RAW on Ceph. VHD and VMDK are each correct for a different hypervisor, and OVA packages templates rather than being a disk format, so the question is about keeping three sets of formats apart.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "The format of the volume must be QCOW2 on NFS/Local storage, and RAW on Ceph storage."
+  },
+  {
+    "id": "kvm-005",
+    "question": "What does SharedMountPoint primary storage require of the KVM hosts in a cluster?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A clustered filesystem such as OCFS2, CLVM or GFS2, mounted at the same path on every host",
+        "why": "A shared mountpoint is a file system path local to each host that must be the same across all hosts in the cluster, and it is assumed to be a clustered filesystem such as OCFS2."
+      },
+      {
+        "id": "b",
+        "text": "An NFS export, which each host may mount at any convenient path of its own choosing",
+        "why": "confuses SharedMountPoint with the separate NFS option"
+      },
+      {
+        "id": "c",
+        "text": "Local storage on each host, presented under a common name so that it looks shared",
+        "why": "reads \"shared\" as a naming convention over unshared disks"
+      },
+      {
+        "id": "d",
+        "text": "A CloudStack-managed iSCSI target per host, which CloudStack logs into when the host is added",
+        "why": "assumes CloudStack manages the storage connection, which is what SharedMountPoint avoids"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The path has to match across hosts because CloudStack addresses the storage by mount point rather than by managing the connection itself. That is what lets Fibre Channel and clustered filesystems be used without CloudStack understanding the underlying transport. The NFS reading is the distinction worth holding, because NFS is listed separately for exactly that reason.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "KVM supports \"Shared Mountpoint\" storage. A shared mountpoint is a file system path local to each server in a given cluster. The path must be the same across all Hosts in the cluster, for example /mnt/primary1. This shared mountpoint is assumed to be a clustered filesystem such as OCFS2."
+  },
+  {
+    "id": "kvm-008",
+    "question": "Can Open vSwitch bridges be used with KVM in CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They are supported, but sensitive to hardware type and drivers",
+        "why": "Open vSwitch is an alternative to the default Linux bridge. How well it behaves depends on the network hardware and its drivers."
+      },
+      {
+        "id": "b",
+        "text": "They are not supported, Linux Bridge is required",
+        "why": "applies the XenServer security group constraint to KVM generally"
+      },
+      {
+        "id": "c",
+        "text": "They are required for advanced zone networking",
+        "why": "promotes an option to a requirement"
+      },
+      {
+        "id": "d",
+        "text": "They are supported only when using SharedMountPoint storage",
+        "why": "invents a dependency between the network and storage choices"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Supported with a caveat is the accurate answer, and the caveat is about the hardware underneath rather than about CloudStack. Requiring Linux Bridge is the XenServer rule, where Linux Bridge specifically is required for security groups, and it does not generalise to KVM.",
+    "link": {
+      "title": "Host KVM Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/kvm.html"
+    },
+    "quote": "The default bridge in CloudStack is the Linux native bridge implementation (bridge module). CloudStack includes an option to work with OpenVswitch"
+  },
+  {
+    "id": "kvm-009",
+    "question": "On a CloudStack 4.22 cloud with default settings, a user tries to take a volume snapshot of a running KVM instance. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No snapshot is taken: this is off until kvm.snapshot.enabled is True",
+        "why": "The setting is off by default, because snapshotting a volume in use can corrupt it in certain cases."
+      },
+      {
+        "id": "b",
+        "text": "The snapshot is taken from a copy that qemu-img makes of the volume",
+        "why": "describes a stopped instance, whose volume is converted with qemu-img"
+      },
+      {
+        "id": "c",
+        "text": "The instance is stopped first and has to be started again by hand",
+        "why": "invents a shutdown; taking a snapshot does not stop the instance"
+      },
+      {
+        "id": "d",
+        "text": "The instance is live migrated to another host, which frees its disk",
+        "why": "invents a migration step that is not part of taking a snapshot"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Volume snapshots of running KVM instances are switched off by default, since they can corrupt the volume in certain cases. An administrator can allow them by setting kvm.snapshot.enabled to True. CloudStack then takes a disk-only snapshot of that one volume. When the instance is stopped, none of this applies and the volume is simply converted with qemu-img.",
+    "link": {
+      "title": "Working with Storage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "In recent CloudStack versions, by default, creating a Volume Snapshot for a running Instance is disabled due to a possible volume corruption in certain cases."
+  },
+  {
+    "id": "kvm-010",
+    "question": "A KVM cluster keeps growing. What limit does CloudStack itself place on the number of hosts in it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "None; CloudStack does not limit hosts per KVM cluster",
+        "why": "CloudStack sets no maximum for KVM clusters."
+      },
+      {
+        "id": "b",
+        "text": "16 hosts, the same as a XenServer 7.4 resource pool",
+        "why": "carries the XenServer pool limit, which XenServer sets, over to KVM"
+      },
+      {
+        "id": "c",
+        "text": "64 hosts, the same as a XenServer 7.5 resource pool",
+        "why": "carries the later XenServer pool limit over to KVM"
+      },
+      {
+        "id": "d",
+        "text": "As many hosts as can mount one primary storage pool",
+        "why": "ties cluster size to storage, but CloudStack sets no such limit"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "For KVM, CloudStack sets no maximum number of hosts per cluster. The numbers that come to mind, 16 and 64, are XenServer's own pool limits for 7.4 and 7.5, and they belong to XenServer rather than to CloudStack. Practical sizing advice in the documentation is a recommendation, not a limit CloudStack enforces.",
+    "link": {
+      "title": "Configuration, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    }
+  }
+]

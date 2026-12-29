@@ -1,0 +1,884 @@
+[
+  {
+    "id": "vm-allocation-001",
+    "question": "Three components run in sequence when an instance is deployed. What does each select?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The deployment planner selects a cluster, the host allocator selects a host, the volume allocator selects storage",
+        "why": "The planner builds an ordered list of candidate clusters, the host allocator then picks a host following that order, and the volume allocator picks the storage pools."
+      },
+      {
+        "id": "b",
+        "text": "The deployment planner selects a host, the host allocator selects a cluster, the volume allocator selects storage",
+        "why": "swaps the first two, assuming the planner works at the finest granularity because it is named first"
+      },
+      {
+        "id": "c",
+        "text": "The deployment planner selects a pod, the host allocator selects a cluster, the volume allocator selects a host",
+        "why": "shifts every stage one level up the hierarchy"
+      },
+      {
+        "id": "d",
+        "text": "All three run in parallel and the management server reconciles their choices",
+        "why": "assumes independent selection rather than a narrowing sequence"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Placement narrows from cluster to host to storage, each stage constrained by the one before it. The idea that all three run in parallel matters because the sequence is what makes the outcome predictable: a host cannot be chosen before the cluster that contains it has been.",
+    "link": {
+      "title": "Deployment Planners, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/deployment_planners.html"
+    },
+    "quote": "A planner builds and orders a *list of candidate clusters* based on a placement strategy such as available capacity, user dispersion, or pod concentration. This ordered list is then passed to the *host allocator*, which attempts to deploy the instance following the planner’s priority order."
+  },
+  {
+    "id": "vm-allocation-002",
+    "question": "Which global configuration setting selects the deployment planner?",
+    "options": [
+      {
+        "id": "a",
+        "text": "vm.deployment.planner",
+        "why": "The global setting vm.deployment.planner defines the default deployment planner for the environment."
+      },
+      {
+        "id": "b",
+        "text": "vm.allocation.algorithm",
+        "why": "selects the setting that governs the allocator stage rather than the planner stage"
+      },
+      {
+        "id": "c",
+        "text": "volume.allocation.algorithm",
+        "why": "selects the volume allocator setting"
+      },
+      {
+        "id": "d",
+        "text": "vm.user.dispersion.weight",
+        "why": "selects a setting that tunes one planner rather than choosing between them"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Three similarly named settings govern three different stages, and vm.allocation.algorithm is the one most often confused with the planner setting because both concern where an instance lands. The planner setting chooses a cluster strategy, the allocation algorithm chooses a host within it.",
+    "link": {
+      "title": "Deployment Planners, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/deployment_planners.html"
+    },
+    "quote": "Administrators can configure the global setting ``vm.deployment.planner`` to define the default deployment planner for the environment."
+  },
+  {
+    "id": "vm-allocation-003",
+    "question": "How does FirstFitPlanner order clusters when selecting a deployment destination?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Descending by total available CPU and memory, so clusters with the most free capacity are checked first",
+        "why": "FirstFitPlanner ranks the clusters in a zone by available free capacity, putting those with the most available resources at the top of the list."
+      },
+      {
+        "id": "b",
+        "text": "Ascending by available capacity, so the most loaded clusters are filled up before any emptier one is used",
+        "why": "assumes bin-packing, which is a common placement strategy but not this one"
+      },
+      {
+        "id": "c",
+        "text": "By the number of instances already running in each cluster, regardless of capacity",
+        "why": "applies the dispersing planner's criterion"
+      },
+      {
+        "id": "d",
+        "text": "In the order the clusters were added to the zone, oldest first",
+        "why": "reads \"first fit\" as meaning first in creation order"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "It is capacity-oriented and sorts descending, so the emptiest cluster wins. Creation order is the trap in the name: first fit means taking the first cluster that fits from a sorted list, and the sorting is what the name leaves out.",
+    "link": {
+      "title": "Deployment Planners, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/deployment_planners.html"
+    },
+    "quote": "The ``FirstFitPlanner`` ranks all clusters in a zone by their *available (free) capacity*, placing clusters with the most available resources at the top of the list."
+  },
+  {
+    "id": "vm-allocation-004",
+    "question": "An operator wants a tenant's instances spread across clusters so that a single cluster failure affects as few of that tenant's workloads as possible. Which planner, and what tunes it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "UserDispersingPlanner, tuned by vm.user.dispersion.weight, where a value below 1 gives capacity more priority",
+        "why": "UserDispersingPlanner spreads an account's instances across clusters, and vm.user.dispersion.weight tunes it. At its default of 1 the ranking is based entirely on dispersion, and below 1 available capacity gains more influence."
+      },
+      {
+        "id": "b",
+        "text": "UserDispersingPlanner, tuned by vm.user.dispersion.weight, where a value below 1 gives dispersion more priority",
+        "why": "inverts the direction of the weight"
+      },
+      {
+        "id": "c",
+        "text": "UserconcentratedPodPlanner, which distributes across pods",
+        "why": "selects the planner whose name suggests placement by user but which concentrates rather than disperses"
+      },
+      {
+        "id": "d",
+        "text": "FirstFitPlanner, since spreading by capacity achieves the same result",
+        "why": "assumes capacity balancing incidentally produces tenant dispersion"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The weight defaults to 1, and lowering it shifts priority towards capacity rather than towards dispersion. FirstFitPlanner is worth eliminating because capacity balancing and tenant dispersion coincide only by accident: a tenant deploying into an empty cluster gets everything in one place.",
+    "link": {
+      "title": "Deployment Planners, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/deployment_planners.html"
+    },
+    "quote": "The global setting ``vm.user.dispersion.weight`` (default: ``1``) controls how strongly dispersion affects ordering: * ``1``: Ranking is based entirely on dispersion. * ``< 1``: Available capacity has more influence in placement decisions."
+  },
+  {
+    "id": "vm-allocation-005",
+    "question": "What does UserconcentratedPodPlanner optimise for, and at which level does it sort?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Locality, sorting at the pod level and preferring pods where the account is already active",
+        "why": "UserConcentratedPodPlanner works at pod level and prefers pods where the account already has active instances, which keeps the account's workloads together rather than sorting on capacity."
+      },
+      {
+        "id": "b",
+        "text": "Locality, sorting at the cluster level by the available capacity of each cluster",
+        "why": "applies the FirstFit sorting criterion to a planner that does not sort on capacity"
+      },
+      {
+        "id": "c",
+        "text": "Resilience, sorting at the pod level so that each account's instances are spread across different pods",
+        "why": "reads \"concentrated\" as the opposite of what it means"
+      },
+      {
+        "id": "d",
+        "text": "Capacity efficiency, sorting at the zone level so that the fullest zone is used first",
+        "why": "selects the wrong goal and the wrong level together"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "It concentrates rather than disperses, and it deliberately does not sort on capacity. Reading it as a resilience planner is the inversion to watch: this planner and UserDispersingPlanner are both account-aware and pull in opposite directions, which is the whole reason both exist.",
+    "link": {
+      "title": "Deployment Planners, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/deployment_planners.html"
+    },
+    "quote": "The ``UserConcentratedPodPlanner`` focuses on *pod-level affinity*, preferring pods where the user already has active instances."
+  },
+  {
+    "id": "vm-allocation-006",
+    "question": "Which setting controls the VM allocation algorithm, and what is its default?",
+    "options": [
+      {
+        "id": "a",
+        "text": "vm.allocation.algorithm, defaulting to Random",
+        "why": "vm.allocation.algorithm specifies the algorithm the allocator uses, and by default it is set to random."
+      },
+      {
+        "id": "b",
+        "text": "vm.allocation.algorithm, defaulting to FirstFit",
+        "why": "assumes the deterministic option is the default because it is the most commonly described"
+      },
+      {
+        "id": "c",
+        "text": "vm.deployment.planner, defaulting to Random",
+        "why": "pairs the correct default with the wrong setting"
+      },
+      {
+        "id": "d",
+        "text": "vm.allocation.algorithm, defaulting to Firstfitleastconsumed",
+        "why": "assumes the most sophisticated option is the default"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Random is the default, which surprises people who expect a capacity-aware choice out of the box. FirstFit and Firstfitleastconsumed are both reasonable guesses if you assume defaults are chosen for optimality rather than for even distribution without computation.",
+    "link": {
+      "title": "VM and Volume Allocators, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/vm_volume_allocators.html"
+    },
+    "quote": "**vm.allocation.algorithm** to specify the algorithm that the Allocator must use. By default it is configured to use \"random\" algorithm."
+  },
+  {
+    "id": "vm-allocation-007",
+    "question": "Which of the following are valid values for the global setting vm.allocation.algorithm? Select 4.",
+    "options": [
+      {
+        "id": "a",
+        "text": "random",
+        "why": "random is a host allocator value: it selects a host in the cluster at random, and it is the default."
+      },
+      {
+        "id": "b",
+        "text": "firstfit",
+        "why": "firstfit is a host allocator value that selects the first available host in the cluster."
+      },
+      {
+        "id": "c",
+        "text": "userdispersing",
+        "why": "userdispersing is a host allocator value that selects the host running the fewest instances for the account, to spread that account's instances out."
+      },
+      {
+        "id": "d",
+        "text": "firstfitleastconsumed",
+        "why": "firstfitleastconsumed is a host allocator value that sorts the eligible hosts by least allocated resources and then selects the first."
+      },
+      {
+        "id": "e",
+        "text": "UserDispersingPlanner",
+        "why": "confuses the host allocator with the deployment planner, because the dispersing strategy exists at both stages under almost the same name"
+      }
+    ],
+    "correct": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "explanation": "vm.allocation.algorithm configures the host allocator, the stage that picks a host inside a cluster. UserDispersingPlanner is a value for a different setting, vm.deployment.planner, which orders clusters before the allocator runs. The dispersing idea appears at both stages, which is why the planner name looks right: userdispersing is the allocator value, UserDispersingPlanner the planner value. The default is random. Two more values exist, userconcentratedpod_random and userconcentratedpod_firstfit, which behave the same as random and firstfit.",
+    "link": {
+      "title": "VM and Volume Allocators, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/vm_volume_allocators.html"
+    },
+    "quote": "random Selects a host in the cluster randomly. firstfit Selects the first available host in the cluster. userdispersing Selects the host running least instances for the account, aims to spread out the instances belonging to a single user account. userconcentratedpod_random Behaves same as random algorithm. userconcentratedpod_firstfit Behaves same as firstfit algorithm. firstfitleastconsumed Selects the first host after sorting eligible hosts by least allocated resources (such as CPU or RAM)."
+  },
+  {
+    "id": "vm-allocation-008",
+    "question": "What distinguishes the firstfit allocation algorithm from firstfitleastconsumed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "firstfit takes the first suitable host as listed; firstfitleastconsumed first sorts by least allocated resources",
+        "why": "firstfit selects the first available host, while firstfitleastconsumed first sorts the eligible hosts by least allocated CPU or RAM and then takes the first, which evens out utilisation."
+      },
+      {
+        "id": "b",
+        "text": "firstfit sorts suitable hosts by free capacity; firstfitleastconsumed takes them in listed order",
+        "why": "inverts which algorithm sorts, assuming the shorter name is the more capable one"
+      },
+      {
+        "id": "c",
+        "text": "firstfitleastconsumed only picks storage pools for volumes; firstfit only picks hosts for instances",
+        "why": "splits the two across the allocator stages, when both exist for hosts and for storage pools"
+      },
+      {
+        "id": "d",
+        "text": "firstfit honours the offering's host tags; firstfitleastconsumed ignores them to spread load",
+        "why": "attaches tag handling to one algorithm rather than to the matching step that filters candidates for all of them"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both end by taking the first host from a list. The difference is whether that list is sorted first: firstfit takes the first available host, firstfitleastconsumed sorts the eligible hosts by least allocated CPU or RAM and then takes the first, which gives even utilisation. Saying firstfit is the one that sorts inverts this. Splitting them between volumes and hosts fails because both algorithms appear for the VM allocator and for the volume allocator. Tag handling is not a difference either, because tags filter which hosts are eligible before any algorithm picks one.",
+    "link": {
+      "title": "VM and Volume Allocators, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/vm_volume_allocators.html"
+    },
+    "quote": "firstfit Selects the first available host in the cluster. userdispersing Selects the host running least instances for the account, aims to spread out the instances belonging to a single user account. userconcentratedpod_random Behaves same as random algorithm. userconcentratedpod_firstfit Behaves same as firstfit algorithm. firstfitleastconsumed Selects the first host after sorting eligible hosts by least allocated resources (such as CPU or RAM)."
+  },
+  {
+    "id": "vm-allocation-009",
+    "question": "Where must a tag set on a compute or disk offering be matched?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On hypervisor hosts or primary storage pools respectively",
+        "why": "A compute offering's tags are matched against host tags on hypervisor hosts, and a disk offering's tags against storage tags on primary storage pools."
+      },
+      {
+        "id": "b",
+        "text": "On the guest network the instance will attach to",
+        "why": "confuses placement tags with network selection"
+      },
+      {
+        "id": "c",
+        "text": "On the template used to deploy the instance",
+        "why": "assumes tags bind the offering to an image rather than to infrastructure"
+      },
+      {
+        "id": "d",
+        "text": "On the cluster, which then propagates the tag to its hosts",
+        "why": "assumes tags are inherited down the hierarchy rather than set directly"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Offering tags match host tags for compute and storage pool tags for disk. Tagging the cluster and expecting it to propagate to its hosts is the plausible operational assumption and it is wrong, which matters because it would lead someone to tag at the wrong level and then wonder why placement fails.",
+    "link": {
+      "title": "Host and Storage Tags, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/host_and_storage_tags.html"
+    },
+    "quote": "Host tags are responsible for directing VMs to compatible hosts. They are validated with the host tags informed in the compute offerings or in the system offerings."
+  },
+  {
+    "id": "vm-allocation-010",
+    "question": "A compute offering carries a tag that matches no host in the zone. What happens when a user deploys an instance from it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The instance will not start, and untagged hosts are not considered as a fallback",
+        "why": "Tag matching is a hard constraint: with no host carrying a compatible tag the instance cannot be deployed, and untagged hosts are not used as a fallback."
+      },
+      {
+        "id": "b",
+        "text": "It starts on any host with capacity, since the tag is only a preference",
+        "why": "treats a tag as a soft preference, which is how host OS preference behaves but not how tags behave"
+      },
+      {
+        "id": "c",
+        "text": "It starts on an untagged host and CloudStack logs a warning",
+        "why": "assumes graceful degradation with notification"
+      },
+      {
+        "id": "d",
+        "text": "Deployment is blocked at creation time before any placement is attempted",
+        "why": "assumes validation rather than failed placement"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Tag matching is a hard constraint, not a hint, and untagged hosts are excluded entirely once the offering carries a tag. Treating the tag as a mere preference is the dangerous belief, because CloudStack does have a genuinely soft preference elsewhere, host OS preference, where an unsuitable host is used if no preferred host is available. The two behave differently.",
+    "link": {
+      "title": "Host and Storage Tags, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/host_and_storage_tags.html"
+    },
+    "quote": "None of the hosts have compatible tags and it will not be possible to deploy a VM with the offering. However, CloudStack ignores this behavior when a host is manually selected."
+  },
+  {
+    "id": "vm-allocation-011",
+    "question": "An offering carries no tag at all. Which hosts and storage pools can it use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Any of them, tagged or untagged, since matching is performed only when the offering is tagged",
+        "why": "Matching only applies when the offering has tags, so an offering without tags can be deployed on any host and any storage pool, whether tagged or not."
+      },
+      {
+        "id": "b",
+        "text": "Untagged hosts and untagged storage pools only, since an untagged offering matches untagged resources",
+        "why": "assumes symmetry, that untagged offerings match untagged resources"
+      },
+      {
+        "id": "c",
+        "text": "None of them until a tag is added, because tagging is mandatory for placement",
+        "why": "assumes tags are required rather than optional"
+      },
+      {
+        "id": "d",
+        "text": "Any host, tagged or not, but only storage pools that carry no tag",
+        "why": "applies the rule asymmetrically across the two resource types"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Tagging is one-directional. An untagged offering is unconstrained, a tagged one is constrained to matching resources. Expecting untagged offerings to match only untagged resources is the intuitive symmetry and it is wrong, and the asymmetry is what makes tagged hosts usable by general workloads while reserved for tagged ones.",
+    "link": {
+      "title": "Host and Storage Tags, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/host_and_storage_tags.html"
+    },
+    "quote": "When the offering does not have tags, it will be possible to deploy the VM on any host."
+  },
+  {
+    "id": "vm-allocation-012",
+    "question": "A zone has ample free CPU and memory across its clusters, yet instances from one particular compute offering fail to start. What is the most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The offering is tagged and its matching hosts are low on resources; untagged free hosts are not considered",
+        "why": "Tags narrow the candidate hosts before capacity is considered, so a tagged offering can fail to place when its matching hosts are full, even though untagged hosts elsewhere have plenty of room."
+      },
+      {
+        "id": "b",
+        "text": "FirstFitPlanner has exhausted the largest cluster and does not move on to the others",
+        "why": "blames the planner, when a capacity-oriented planner would find the free capacity"
+      },
+      {
+        "id": "c",
+        "text": "The random allocation algorithm keeps choosing hosts that are already full for this offering",
+        "why": "assumes random selection ignores capacity, when capacity filtering precedes algorithm selection"
+      },
+      {
+        "id": "d",
+        "text": "Zone-wide primary storage is not enabled, so the volumes cannot be placed beside the free hosts",
+        "why": "attributes a compute placement failure to a storage scoping feature"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The symptom is the giveaway, plenty of capacity overall and failure for one offering specifically. Tags narrow the candidate set before capacity is considered, so aggregate free capacity tells you nothing about whether a tagged offering can place. Blaming the Random algorithm misreads it, because Random selects among hosts that already passed capacity filtering.",
+    "link": {
+      "title": "Host and Storage Tags, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/host_and_storage_tags.html"
+    },
+    "quote": "None of the hosts have compatible tags and it will not be possible to deploy a VM with the offering. However, CloudStack ignores this behavior when a host is manually selected."
+  },
+  {
+    "id": "vm-allocation-013",
+    "question": "DRS is enabled on a cluster so that instances are rebalanced across its hosts. Which component chooses the host a new instance first lands on?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CloudStack's own placement; DRS may move the instance afterwards",
+        "why": "DRS rebalances after placement rather than doing the initial placement, and the deployment planner does not consider DRS when deploying, so CloudStack's own placement picks the first host."
+      },
+      {
+        "id": "b",
+        "text": "DRS, CloudStack selects only the cluster",
+        "why": "assumes DRS subsumes host selection entirely because it manages placement thereafter"
+      },
+      {
+        "id": "c",
+        "text": "DRS, and CloudStack's host allocator is bypassed in DRS-enabled clusters",
+        "why": "assumes a rebalancing scheduler replaces the allocator stage"
+      },
+      {
+        "id": "d",
+        "text": "Neither, the host is chosen by the volume allocator based on storage locality",
+        "why": "inverts the sequence so that storage drives host selection"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "DRS rebalances after placement; it does not do the initial placement. That holds for VMware DRS and for CloudStack's own cluster DRS: the deployment planner does not consider DRS when deploying. Believing DRS picks the host while CloudStack picks only the cluster is the tempting error, and it matters operationally, because CloudStack's planner, allocator and tags still govern where an instance starts, and later DRS moves can make the two views of placement diverge.",
+    "link": {
+      "title": "CloudStack DRS, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/clusters.html"
+    },
+    "quote": "Deployment planner will not consider DRS while deploying instances."
+  },
+  {
+    "id": "vm-allocation-014",
+    "question": "Host OS preference is set to Windows on some hosts, and none of them has capacity when a Windows instance is deployed. What happens, and how does this differ from a tag?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A non-preferred host is chosen on capacity, since a preference is soft and a tag is hard",
+        "why": "The allocator tries preferred hosts first and, if none is available, places the instance wherever there is sufficient capacity. A tag, by contrast, blocks deployment when nothing matches."
+      },
+      {
+        "id": "b",
+        "text": "It fails to start, just as with an unmatched tag, until a preferred host frees up",
+        "why": "treats preference and tagging as the same mechanism"
+      },
+      {
+        "id": "c",
+        "text": "It is queued until a preferred host frees up, since preference outranks every capacity metric",
+        "why": "assumes deferred placement rather than fallback"
+      },
+      {
+        "id": "d",
+        "text": "CloudStack relabels a non-preferred host as Windows and then places the instance on it",
+        "why": "assumes the platform mutates infrastructure metadata to satisfy placement"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Two mechanisms influence placement and only one of them can block it. Preference degrades gracefully, tags do not, and knowing which is which determines whether an exhausted group of hosts causes a slowdown or an outage.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "should have a preference to run Windows guests. The default host allocator will attempt to place guests of that OS type on such hosts first. If no such host is available, the allocator will place the Instance wherever there is sufficient physical capacity."
+  },
+  {
+    "id": "vm-allocation-015",
+    "question": "One compute offering hosts a tenant's clustered database nodes, which should land in different clusters. Every other offering should keep the zone's normal capacity-driven placement. What is the narrowest way to get that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set UserDispersingPlanner as the deployment planner on that compute offering and leave the global planner setting alone",
+        "why": "vm.deployment.planner only sets the default planner, and a compute offering can override it, so dispersion applies to the database offering alone while every other offering keeps the zone's placement."
+      },
+      {
+        "id": "b",
+        "text": "Change vm.deployment.planner to UserDispersingPlanner, since the planner is chosen once for the whole environment",
+        "why": "does not know the planner can be overridden per compute offering, so reaches for the global setting and changes placement for every offering"
+      },
+      {
+        "id": "c",
+        "text": "Set vm.allocation.algorithm to userdispersing",
+        "why": "confuses the host allocator stage with the planner stage; the allocator picks a host inside an already chosen cluster and the setting is global"
+      },
+      {
+        "id": "d",
+        "text": "Tag one cluster per database node and give the offering all the tags",
+        "why": "treats tags as a spreading mechanism; tags restrict where an offering may land, they do not distribute instances across what matches"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "vm.deployment.planner sets the default planner, and a compute offering can override it. That confines dispersion to the one offering that needs it. Changing the global setting would also do the job, but it changes placement for every other offering, which is what the question rules out. The allocation algorithm acts one stage later, choosing a host inside the cluster the planner already picked, so it cannot spread instances across clusters. Tags narrow the candidate hosts; they do not distribute instances over them.",
+    "link": {
+      "title": "Deployment Planners, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/deployment_planners.html"
+    },
+    "quote": "Administrators can configure the global setting ``vm.deployment.planner`` to define the default deployment planner for the environment. This can also be overridden per *Compute Offering*, allowing flexible control over how instances are distributed across the infrastructure."
+  },
+  {
+    "id": "vm-allocation-017",
+    "question": "On a 4.22 cloud, an operator sets vm.allocation.algorithm to userdispersing. Instances of each account now spread across hosts, but their volumes still land on primary storage pools in no particular order. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Volume placement has its own setting, volume.allocation.algorithm, which still has its default of random",
+        "why": "Since 4.21 volume allocation has its own setting, volume.allocation.algorithm, which defaults to random, so changing vm.allocation.algorithm alone no longer affects volumes."
+      },
+      {
+        "id": "b",
+        "text": "userdispersing is not a valid volume algorithm, so the volume allocator falls back to random",
+        "why": "does not know the volume allocator supports the same algorithm names as the host allocator"
+      },
+      {
+        "id": "c",
+        "text": "vm.allocation.algorithm only takes effect after the management server restarts",
+        "why": "reaches for a restart explanation; the host-side change already working rules that out"
+      },
+      {
+        "id": "d",
+        "text": "Volumes always follow the deployment planner, so the planner needs changing instead",
+        "why": "places storage selection in the planner, which picks clusters, rather than in the volume allocator"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Before 4.21 the single vm.allocation.algorithm setting drove both allocators, so a guide written for older releases sets only that one. Since 4.21 volumes have their own setting, which defaults to random. The volume allocator does accept the same algorithm names, userdispersing included, so there is no fallback at work. The host-side change already took effect, which rules out a pending restart. The planner chooses the cluster, not the pool.",
+    "link": {
+      "title": "VM and Volume Allocators, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/vm_volume_allocators.html"
+    },
+    "quote": "Since 4.21.0, dedicated named configuration is provided for admin to configure volume allocation algorithm. **volume.allocation.algorithm**: random (default) Before 4.21.0, **vm.allocation.algorithm** was used for both VM as well as Volume allocation."
+  },
+  {
+    "id": "vm-allocation-018",
+    "question": "Three hosts in the chosen cluster are all suitable for the instance. The account runs three instances on H1, none on H2 and two on H3; H1 has the most free memory. With vm.allocation.algorithm set to userdispersing, which host is tried first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "H2",
+        "why": "userdispersing prefers the host running the fewest instances for the account, and the account runs none on H2."
+      },
+      {
+        "id": "b",
+        "text": "H1",
+        "why": "orders by free capacity, which is what firstfitleastconsumed does, not userdispersing"
+      },
+      {
+        "id": "c",
+        "text": "Whichever is listed first, as per-account instance counts only matter when choosing a cluster",
+        "why": "knows the dispersing planner counts an account's instances per cluster and assumes the allocator of the same name cannot count them per host"
+      },
+      {
+        "id": "d",
+        "text": "Any of the three at random, since all three are equally suitable",
+        "why": "treats suitability as the whole decision; once hosts pass the checks, the algorithm still orders them, and userdispersing orders by count"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The userdispersing allocator prefers the host where the account runs the fewest instances, so H2 comes first. Free memory is the ordering key for firstfitleastconsumed, not for this algorithm. Thinking instance counts only matter for cluster choice confuses the two layers: a dispersing planner counts the account's instances per cluster, and the dispersing allocator counts them per host inside the chosen cluster. Treating all three as equal stops at suitability, but passing the checks only makes a host a candidate. The algorithm then decides the order.",
+    "link": {
+      "title": "VM and Volume Allocators, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/vm_volume_allocators.html"
+    },
+    "quote": "Selects the host running least instances for the account, aims to spread out the instances belonging to a single user account."
+  },
+  {
+    "id": "vm-allocation-019",
+    "question": "A lab team wants instances in one cluster to land on hosts in a repeatable order, so that a placement problem can be reproduced by deploying again. Which allocation algorithm fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "firstfit",
+        "why": "firstfit walks the host list from the top and takes the first suitable one, so hosts are tried in the same order on every deployment."
+      },
+      {
+        "id": "b",
+        "text": "random",
+        "why": "values random's even spread over predictability; random gives no ordering at all, so the next deployment can land anywhere"
+      },
+      {
+        "id": "c",
+        "text": "firstfitleastconsumed",
+        "why": "reads \"first fit\" in the name as a fixed order; the list is re-sorted by allocated resources, so it shifts as each deployment consumes capacity"
+      },
+      {
+        "id": "d",
+        "text": "userdispersing",
+        "why": "misses that the order depends on how many instances the account already runs on each host, which changes with every deployment"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "firstfit takes the first suitable host in list order, which makes it easy to predict. Every other algorithm reorders the list using something that changes. random shuffles it on every deployment. firstfitleastconsumed sorts by allocated resources, so each placement changes the next order. userdispersing sorts by the account's instance count per host, which also changes as instances land.",
+    "link": {
+      "title": "VM and Volume Allocators, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/vm_volume_allocators.html"
+    }
+  },
+  {
+    "id": "vm-allocation-020",
+    "question": "vm.deployment.planner is UserDispersingPlanner and vm.allocation.algorithm is random. The planner picks cluster C2. Inside C2 the account already runs three instances on H5 and none on H6, and both hosts have capacity. Can the new instance land on H5?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes. Dispersal applied to clusters; inside C2, random may pick either host",
+        "why": "The dispersing planner only orders clusters. Once C2 is chosen the host allocator picks the host, and random may pick any suitable host in the cluster, H5 included."
+      },
+      {
+        "id": "b",
+        "text": "No. The dispersing planner's preference carries down to the host, so H6 is chosen",
+        "why": "assumes one setting governs every stage, when the planner's output is a cluster list and host choice belongs to the allocator"
+      },
+      {
+        "id": "c",
+        "text": "No. random avoids hosts where the account already has instances, to keep distribution even",
+        "why": "reads random's even spread on average as a guarantee per account"
+      },
+      {
+        "id": "d",
+        "text": "Only if H6 is in maintenance, because random falls back to dispersal when hosts are equal",
+        "why": "invents a tie-break rule; random applies no ordering criteria at all"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Each stage decides only its own level. UserDispersingPlanner orders clusters by how many of the account's instances each holds. Once C2 is chosen, the host allocator picks the host, and random picks any suitable host in the cluster at random. To spread the account across hosts too, vm.allocation.algorithm would need to be userdispersing. The answers that send the instance to H6 both assume dispersal leaks into a stage that was never configured for it.",
+    "link": {
+      "title": "VM and Volume Allocators, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/vm_volume_allocators.html"
+    },
+    "quote": "VM allocator returns suitable hosts in the cluster where you can deploy the given instance."
+  },
+  {
+    "id": "vm-allocation-021",
+    "question": "Under UserConcentratedPodPlanner, an account runs all its instances in pod 2. Pod 1 has far more free capacity. Where does the planner look first for the account's next instance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The clusters of pod 2, in their existing order",
+        "why": "The planner ranks pods by the account's running instances, most first, so pod 2's clusters head the list, and clusters within a pod are not sorted further."
+      },
+      {
+        "id": "b",
+        "text": "The clusters of pod 1, because they have the most free capacity",
+        "why": "applies FirstFitPlanner's capacity ordering; this planner does not sort by capacity"
+      },
+      {
+        "id": "c",
+        "text": "Pod 1, so that a pod failure cannot take out all of the account's instances",
+        "why": "inverts the goal, applying UserDispersingPlanner's resilience aim to the concentrating planner"
+      },
+      {
+        "id": "d",
+        "text": "The clusters of pod 2, sorted so the one with most free capacity comes first",
+        "why": "right pod, but assumes clusters inside it are then sorted by capacity; they are not sorted further"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The planner ranks pods by how many of the account's running instances they hold, most first, and puts their clusters at the top of the list. Capacity plays no part in that ordering, so pod 1's headroom does not count, and clusters inside pod 2 are not re-sorted. Spreading for resilience is what UserDispersingPlanner is for. This planner exists to keep an account's workloads close together.",
+    "link": {
+      "title": "Deployment Planners, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/deployment_planners.html"
+    },
+    "quote": "Pods are sorted in **descending order** by the number of user instances — pods with more user instances come first."
+  },
+  {
+    "id": "vm-allocation-022",
+    "question": "vm.allocation.algorithm is firstfitleastconsumed. Three suitable hosts in the chosen cluster have 52 GHz, 64 GHz and 54 GHz of CPU already allocated. In which order are they tried?",
+    "options": [
+      {
+        "id": "a",
+        "text": "52 GHz, then 54 GHz, then 64 GHz",
+        "why": "firstfitleastconsumed sorts the eligible hosts by least allocated resources, so the host with 52 GHz allocated is tried first and the one with 64 GHz last."
+      },
+      {
+        "id": "b",
+        "text": "64 GHz, then 54 GHz, then 52 GHz",
+        "why": "reads the figures as free capacity and puts the roomiest host first, when they are what is already allocated"
+      },
+      {
+        "id": "c",
+        "text": "In the order the hosts are listed in the cluster",
+        "why": "describes plain firstfit, which takes hosts in list order without sorting"
+      },
+      {
+        "id": "d",
+        "text": "A random order, reshuffled for each deployment",
+        "why": "describes the random algorithm, the default"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "firstfitleastconsumed sorts the suitable hosts by how much is already allocated on them, least first, then takes the first that fits. The 52 GHz host leads and the 64 GHz host comes last, so load evens out across the cluster. Putting 64 GHz first is the same sort read the wrong way round: it treats allocated capacity as free capacity. List order and a random shuffle describe firstfit and random, which do not sort by load at all.",
+    "link": {
+      "title": "VM and Volume Allocators, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/vm_volume_allocators.html"
+    },
+    "quote": "Selects the first host after sorting eligible hosts by least allocated resources (such as CPU or RAM)."
+  },
+  {
+    "id": "vm-allocation-023",
+    "question": "GPU hosts carry the host tag \"gpu\" and the GPU compute offering carries the same tag. Instances from ordinary, untagged offerings still keep landing on the GPU hosts. What makes those hosts exclusive?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A flexible tag on the GPU hosts that only correctly tagged offerings satisfy",
+        "why": "Flexible tags invert ordinary tagging: the host carries a rule that the offering's tags must satisfy, so an offering without tags cannot be placed on those hosts."
+      },
+      {
+        "id": "b",
+        "text": "Adding gpu to vm.strict.host.tags, so the tag is enforced for every deployment",
+        "why": "strict host tags enforce tags during offering changes and moves to a chosen host, they do not stop untagged offerings at deployment"
+      },
+      {
+        "id": "c",
+        "text": "Tagging every other host too, so untagged offerings have somewhere tagged to go",
+        "why": "assumes untagged offerings prefer tagged hosts, when they match any host whether tagged or not"
+      },
+      {
+        "id": "d",
+        "text": "Nothing more; the offering's tag already reserves the matching hosts for it alone",
+        "why": "reads a tag as a reservation, when it only constrains the offering that carries it"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Ordinary tags constrain the offering, not the host: a tagged offering must find its tag, but an untagged offering may go anywhere. Flexible tags turn this round. The host carries a JavaScript rule that the offering's tags must satisfy, so an offering without tags cannot be placed there. Strict host tags are a different feature, tagging every other host misreads how untagged offerings choose, and relying on the GPU offering's tag alone is the assumption that caused the problem.",
+    "link": {
+      "title": "Host and Storage Tags, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/host_and_storage_tags.html"
+    },
+    "quote": "This inversion means that offerings without tags cannot be directed to any resource."
+  },
+  {
+    "id": "vm-allocation-024",
+    "question": "A disk offering carries the storage tags ssd,replicated. Pool P1 is tagged ssd, pool P2 is tagged ssd,replicated,nvme and pool P3 has no tags. Where can a volume from this offering be created?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only on P2",
+        "why": "When the offering has tags, the pool must carry all of them. Only P2 has both ssd and replicated, and its extra nvme tag does not matter."
+      },
+      {
+        "id": "b",
+        "text": "On P1 or P2, because each has at least one of the offering's tags",
+        "why": "treats the offering's tag list as \"any of\", when every listed tag must be present on the pool"
+      },
+      {
+        "id": "c",
+        "text": "On P2 or P3, because untagged pools accept any offering",
+        "why": "inverts the untagged rule, it is the untagged offering that fits any pool, not the untagged pool that fits any offering"
+      },
+      {
+        "id": "d",
+        "text": "Nowhere, because P2 carries an extra tag the offering does not ask for",
+        "why": "expects an exact match, when the pool may carry more tags than the offering requires"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "When an offering has tags, the pool must carry all of them, and extra tags on the pool do not matter. P2 has both, P1 lacks replicated and P3 has none. Accepting P1 uses \"any\" instead of \"all\", accepting P3 turns the rule about untagged offerings into one about untagged pools, and ruling out P2 demands an exact match that the documentation rules out.",
+    "link": {
+      "title": "Host and Storage Tags, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/host_and_storage_tags.html"
+    },
+    "quote": "In short, if the offering has tags, the storage will need to have all the tags for the volume to be allocated. If the offering does not have tags, the volume can be allocated, regardless of whether the storage has a tag or not."
+  },
+  {
+    "id": "vm-allocation-026",
+    "question": "Ten instances of one account are deployed in quick succession, most still starting when the next is placed. On 4.22, how do UserDispersingPlanner and UserConcentratedPodPlanner treat the starting ones?",
+    "options": [
+      {
+        "id": "a",
+        "text": "UserDispersingPlanner counts starting and running ones; UserConcentratedPodPlanner only running",
+        "why": "Since 4.20.2 UserDispersingPlanner counts the account's instances in the Running or Starting state, while UserConcentratedPodPlanner still counts only running instances."
+      },
+      {
+        "id": "b",
+        "text": "Both count only running instances, so a fast burst of deployments can pile up in one cluster under either",
+        "why": "describes the behaviour before 4.20.2, when starting instances were not counted"
+      },
+      {
+        "id": "c",
+        "text": "Both count running and starting instances, because the two planners share the counting code",
+        "why": "assumes the two account-aware planners were changed together"
+      },
+      {
+        "id": "d",
+        "text": "Neither counts instances; both order clusters by free capacity, like FirstFitPlanner",
+        "why": "describes FirstFitPlanner and applies it to the account-aware planners"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "UserDispersingPlanner orders clusters by how many of the account's instances are running or starting in each, and counting starting ones is what keeps a burst from landing in one cluster. That came in 4.20.2. UserConcentratedPodPlanner looks at pods with running instances only. Counting only running instances under both planners is the pre-4.20.2 picture, counting both states under both assumes a symmetry that is not there, and ordering by free capacity is FirstFitPlanner.",
+    "link": {
+      "title": "Deployment Planners, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/deployment_planners.html"
+    },
+    "quote": "The planner counts the number of instances in the *Running* or *Starting* state for the user’s account in each cluster."
+  },
+  {
+    "id": "vm-allocation-027",
+    "question": "An operator wants virtual routers to run only on a set of hosts with fast network cards, which carry the host tag \"netfast\". Where does the matching tag go?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On the system offering the virtual routers use, since host tags are matched against system offerings too",
+        "why": "Host tags are validated against system offerings as well as compute offerings, so putting netfast on the virtual routers' system offering steers the routers to those hosts."
+      },
+      {
+        "id": "b",
+        "text": "On every guest compute offering, so the routers follow the instances onto those hosts when they are deployed",
+        "why": "assumes routers inherit placement from the instances they serve, when they have offerings of their own"
+      },
+      {
+        "id": "c",
+        "text": "On the network offering, which decides where the router runs",
+        "why": "the network offering decides which services the router provides, not which host it lands on"
+      },
+      {
+        "id": "d",
+        "text": "Nowhere, because system VMs ignore host tags and are placed by capacity alone",
+        "why": "assumes system VMs bypass tagging, when system offerings take part in it"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Host tags are checked against compute offerings and against system offerings, so tagging the router's system offering steers routers to the tagged hosts. Tagging the guest compute offerings tags the wrong offerings, the network offering controls which services the router provides rather than where it runs, and system VMs are not exempt from tagging.",
+    "link": {
+      "title": "Host and Storage Tags, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/host_and_storage_tags.html"
+    },
+    "quote": "Host tags are responsible for directing VMs to compatible hosts. They are validated with the host tags informed in the compute offerings or in the system offerings."
+  }
+]

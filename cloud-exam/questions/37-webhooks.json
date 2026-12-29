@@ -1,0 +1,106 @@
+[
+  {
+    "id": "webhooks-001",
+    "question": "An external system needs to react to CloudStack events as they happen. How does a webhook deliver them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CloudStack POSTs the event as JSON to the webhook's URL as it happens",
+        "why": "A webhook is a push. CloudStack sends an HTTP POST to the configured URL with the event data as a JSON payload, as the event happens."
+      },
+      {
+        "id": "b",
+        "text": "The external system polls CloudStack's listEvents API on a schedule",
+        "why": "describes the polling that webhooks exist to replace"
+      },
+      {
+        "id": "c",
+        "text": "CloudStack publishes the event to a message broker the external system subscribes to",
+        "why": "confuses webhooks with the event bus integrations, which need a streaming platform"
+      },
+      {
+        "id": "d",
+        "text": "CloudStack emails the event to the webhook's address",
+        "why": "confuses webhooks with email alerts"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A webhook is a push. CloudStack calls the configured URL with an HTTP POST carrying the event as JSON, plus headers identifying the event. Polling is the pattern it replaces. Message brokers are the alternative that needs extra infrastructure, while webhooks only need an HTTP endpoint.",
+    "link": {
+      "title": "Webhooks, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/events/webhooks.html"
+    },
+    "quote": "For a webhook delivery, CloudStack sends a HTTP POST request with event data as the payload."
+  },
+  {
+    "id": "webhooks-002",
+    "question": "A CI pipeline is triggered by CloudStack webhooks. How can the receiving endpoint check that a request really came from CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Verify the HMAC signature CloudStack adds when the webhook has a secret key",
+        "why": "With a secret key configured, CloudStack signs each payload with HMAC SHA256 and sends the signature in X-CS-Signature, which the receiver recomputes with the same secret and compares."
+      },
+      {
+        "id": "b",
+        "text": "Trust the User-Agent header, which names CloudStack",
+        "why": "treats an easily forged header as proof of origin"
+      },
+      {
+        "id": "c",
+        "text": "Turn on SSL verification, which proves the sender's identity to the receiver",
+        "why": "inverts TLS verification, which lets CloudStack check the receiver, not the other way round"
+      },
+      {
+        "id": "d",
+        "text": "Nothing; webhook requests carry no proof of where they came from",
+        "why": "does not know about payload signing"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "With a secret key configured, CloudStack signs each payload with HMAC SHA256 and sends the signature in X-CS-Signature. The receiver recomputes it with the same secret and compares. The User-Agent header only identifies the account and can be copied by anyone. SSL verification makes CloudStack check the endpoint's certificate, which protects the sender, not the receiver.",
+    "link": {
+      "title": "Webhooks, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/events/webhooks.html"
+    },
+    "quote": "**X-CS-Signature**. HMAC SHA256 signature created using the webhook secret key and the delivery payload. It is sent only when secret key is specified for the webhook."
+  },
+  {
+    "id": "webhooks-003",
+    "question": "A chat channel should hear only about instance state changes out of all the events in the cloud. Where is that narrowed down?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the webhook's event types",
+        "why": "A webhook is defined with a target URL, the event types it fires for, and optional authentication headers."
+      },
+      {
+        "id": "b",
+        "text": "In its authentication headers",
+        "why": "the headers let the receiver accept the request; they do not choose events"
+      },
+      {
+        "id": "c",
+        "text": "In a filter on the receiving side only",
+        "why": "overlooks that the webhook itself selects which events it sends"
+      },
+      {
+        "id": "d",
+        "text": "In the HMAC secret of the webhook",
+        "why": "the signature proves where a payload came from, not which events are sent"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Each webhook has three parts: the target URL the JSON payload is posted to, the event types that trigger it, and optional authentication headers. Choosing the event types is how one integration hears only about instance state changes. Headers and the HMAC signature are about trust, not about which events go out.",
+    "link": {
+      "title": "Webhooks, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/events/webhooks.html"
+    }
+  }
+]

@@ -1,0 +1,211 @@
+[
+  {
+    "id": "resource-limits-003",
+    "question": "A domain's resource limit is set to -1. What does that mean, and how does it behave?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Unlimited, and the domain limit is accumulative across the accounts beneath it",
+        "why": "A value of -1 means no limit, and a domain limit aggregates the usage of all accounts in the domain and in its sub-domains."
+      },
+      {
+        "id": "b",
+        "text": "Zero, meaning no resources of that type may be created",
+        "why": "reads -1 as a floor rather than as the unlimited convention"
+      },
+      {
+        "id": "c",
+        "text": "Unlimited, and each account beneath the domain inherits its own unlimited allowance independently",
+        "why": "misses that the domain figure aggregates rather than distributes"
+      },
+      {
+        "id": "d",
+        "text": "Undefined, so the global default applies instead",
+        "why": "treats -1 as an absence of configuration"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Accumulative is the part that matters, a domain limit counts what all its accounts consume together rather than setting a per-account allowance. Giving each account its own unlimited allowance would make a domain limit meaningless as a cap, which is exactly what it is for.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "Domain limits aggregate the usage of all Accounts in the domain as well as all the Accounts in all the sub-domains of that domain."
+  },
+  {
+    "id": "resource-limits-004",
+    "question": "Where do the default values for resource limits come from?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Global settings",
+        "why": "Default limits are global configuration parameters, such as max.account.cpus, which a per-account value can override."
+      },
+      {
+        "id": "b",
+        "text": "The compute offering assigned to the account",
+        "why": "confuses per-instance sizing with account-level consumption caps"
+      },
+      {
+        "id": "c",
+        "text": "The domain the account sits in, which propagates its own limits downward",
+        "why": "assumes inheritance from the domain rather than from cloud-wide defaults"
+      },
+      {
+        "id": "d",
+        "text": "There are no defaults, every limit must be set explicitly per account",
+        "why": "assumes an unconfigured cloud has no limits in place"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Defaults are cloud-wide and the per-account or per-domain value overrides them. Inheriting defaults from the domain is the plausible reading given the hierarchy, and it confuses accumulative counting, which the domain does perform, with inheritance of default values, which it does not.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "CloudStack provides several administrator control points for capping resource usage by Users. Some of these limits are global configuration parameters. Others are applied at the ROOT domain and may be overridden on a per-account basis."
+  },
+  {
+    "id": "resource-limits-005",
+    "question": "Besides the per-account resource limits, which of these is capped by a global setting?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The minimum and maximum size of a custom volume",
+        "why": "Global settings set the minimum and maximum custom volume size, alongside the snapshot, VPC tier and template import caps."
+      },
+      {
+        "id": "b",
+        "text": "The maximum number of hosts in a KVM cluster",
+        "why": "selects a limit that CloudStack does not impose on KVM at all"
+      },
+      {
+        "id": "c",
+        "text": "The maximum number of zones in a region",
+        "why": "invents an infrastructure cap"
+      },
+      {
+        "id": "d",
+        "text": "The maximum number of accounts in a domain",
+        "why": "invents a tenancy cap; a domain can hold any number of accounts"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Global settings cap several things beside the per-account limits: hourly, daily, weekly and monthly volume snapshots, the minimum and maximum custom volume size, VPC tiers and template import size. CloudStack sets no limit on hosts in a KVM cluster, and zones per region or accounts per domain are not capped either.",
+    "link": {
+      "title": "Managing Accounts, Users and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    }
+  },
+  {
+    "id": "resource-limits-006",
+    "question": "An account is at its instance limit but the zone has ample free capacity. A user tries to deploy another instance. What happens, and how does this differ from hitting a capacity threshold?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Refused by the limit despite free capacity; a threshold is about what the infrastructure can take",
+        "why": "A limit is about entitlement, so once the account reaches it the deployment is refused however much capacity is free. A capacity threshold acts on the allocators and concerns whether the infrastructure can take it."
+      },
+      {
+        "id": "b",
+        "text": "It succeeds: limits are only advisory, and the zone's free capacity decides whether it is placed",
+        "why": "treats limits as soft, in the way host OS preference is soft"
+      },
+      {
+        "id": "c",
+        "text": "It succeeds, and the account is billed at a penalty rate for each instance beyond its limit",
+        "why": "assumes limits are a commercial control rather than a hard gate"
+      },
+      {
+        "id": "d",
+        "text": "Refused, with the same capacity message as when a cluster's disable threshold is reached",
+        "why": "gets the outcome right and conflates two distinct mechanisms"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A limit is about entitlement and a threshold is about capability, and the two are checked for different reasons. Treating limits as advisory is the belief worth correcting because CloudStack does have genuinely soft controls elsewhere, such as host OS preference, and limits are not among them.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "The User can deploy 5 more Instances because Instance limit is 10. However, the User cannot deploy any more Instances because the CPU limit has been exhausted."
+  },
+  {
+    "id": "resource-limits-007",
+    "question": "A provider must stop one account from using more than 2 TB of primary storage across all its volumes, whatever disk offerings it picks. What does that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A primary storage resource limit on the account, set in GB",
+        "why": "Primary storage is one of the resource types a limit can cap for an account, domain or project, counted across all the account's volumes."
+      },
+      {
+        "id": "b",
+        "text": "A maximum size on every disk offering the account can use",
+        "why": "caps each volume rather than the account's total, so many volumes still add up past 2 TB"
+      },
+      {
+        "id": "c",
+        "text": "The global maximum custom volume size, set to 2 TB",
+        "why": "applies a per-volume, cloud-wide cap where a per-account total is needed"
+      },
+      {
+        "id": "d",
+        "text": "A storage disable threshold on the pools the account uses",
+        "why": "caps how full a pool gets for everyone, not what one account consumes"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Resource limits count what an account, domain or project consumes, and primary storage is one of the countable types, in GB across all its volumes. Offering sizes and the custom volume maximum cap single volumes, so an account can still exceed 2 TB with enough of them. A disable threshold protects a pool for all users and says nothing about one account.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "The root administrator is able to impose resource usage limit by the following resource types for Domain, Project, and Accounts. - CPUs - Memory (RAM) - Primary Storage (Volumes)"
+  },
+  {
+    "id": "resource-limits-008",
+    "question": "A domain's CPU limit is 100. Its two accounts each have a CPU limit of 80. Account A uses 60 CPUs. Account B now tries to deploy 50 CPUs' worth of instances. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Refused: the domain's total would reach 110, above its limit of 100",
+        "why": "A domain limit caps the combined usage of all accounts in the domain, so 60 plus 50 exceeds 100 even though B stays within its own 80."
+      },
+      {
+        "id": "b",
+        "text": "Allowed, because 50 is within account B's own limit of 80",
+        "why": "checks only the account limit, missing that the domain limit applies as well"
+      },
+      {
+        "id": "c",
+        "text": "Allowed, because the domain limit is a default the account limits override",
+        "why": "reads the domain limit as a default rather than a cap on the domain's total"
+      },
+      {
+        "id": "d",
+        "text": "Allowed up to 40 CPUs, with the rest queued until A frees some",
+        "why": "invents partial deployment and queuing; the request is refused"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "With a domain limit in place, users keep their account limits and are also limited as a group: the domain limit counts the combined usage of every account in the domain and its sub-domains. B's request fits its own 80 but would take the domain to 110, so it is refused. Both checks must pass, and nothing is deployed in part.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "With a domain limit in place, all Users still have their Account limits. They are additionally limited, as a group, to not exceed the resource limits set on their domain."
+  }
+]

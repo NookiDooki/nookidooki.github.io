@@ -1,0 +1,314 @@
+[
+  {
+    "id": "troubleshooting-001",
+    "question": "Where do the CloudStack management server logs live?",
+    "options": [
+      {
+        "id": "a",
+        "text": "/var/log/cloudstack/management",
+        "why": "The management server logs its web site, middle tier and database activity in /var/log/cloudstack/management/, a per-component subdirectory under the CloudStack log parent."
+      },
+      {
+        "id": "b",
+        "text": "/var/log/cloudstack",
+        "why": "stops one level short, missing the per-component subdirectory"
+      },
+      {
+        "id": "c",
+        "text": "/opt/cloudstack/management/logs",
+        "why": "assumes logs sit under the application directory"
+      },
+      {
+        "id": "d",
+        "text": "/var/log/messages",
+        "why": "assumes CloudStack logs to the system log by default"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The management subdirectory matters because other CloudStack components log elsewhere under the same parent. The system log is worth eliminating, because these logs do not go there by default and have to be forwarded to a syslog server.",
+    "link": {
+      "title": "TroubleShooting, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/troubleshooting.html"
+    },
+    "quote": "The CloudStack Management Server logs all web site, middle tier, and database activities for diagnostics purposes in `/var/log/cloudstack/management/`."
+  },
+  {
+    "id": "troubleshooting-002",
+    "question": "What is the difference between management-server.log and apilog.log?",
+    "options": [
+      {
+        "id": "a",
+        "text": "management-server.log tracks all actions taken by that management server, apilog.log records every API call and its output",
+        "why": "The main log, management-server.log, tracks all actions undertaken by that management server, while apilog.log records every API call and the resulting output."
+      },
+      {
+        "id": "b",
+        "text": "management-server.log records errors and warnings only, while apilog.log records the operations that succeeded",
+        "why": "splits the two by severity rather than by subject"
+      },
+      {
+        "id": "c",
+        "text": "management-server.log covers the local server only, while apilog.log aggregates the API calls of all servers in the cluster",
+        "why": "assumes one log is cluster-wide"
+      },
+      {
+        "id": "d",
+        "text": "They contain the same events; apilog.log is simply the rotated archive of management-server.log",
+        "why": "assumes one is a copy of the other"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "One is an activity log for the server, the other a record of the API surface, and an action can appear in both. The idea of a cluster-wide log is worth ruling out because each management server writes its own logs, which is exactly why a central syslog server helps when running several.",
+    "link": {
+      "title": "Troubleshooting, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/troubleshooting.html"
+    }
+  },
+  {
+    "id": "troubleshooting-003",
+    "question": "An asynchronous operation failed and you have its job ID. What is the most direct way to find what happened in the management log?",
+    "options": [
+      {
+        "id": "a",
+        "text": "grep the management-server.log for the job ID, which appears in the form job-nn",
+        "why": "CloudStack processes requests with a job ID, so grepping the management server log for that ID, in the form job-nn, pulls the whole story of that one operation."
+      },
+      {
+        "id": "b",
+        "text": "grep the management-server.log for the pattern 'exception|unable|fail|invalid|leak|warn|error'",
+        "why": "selects the broad historical sweep when a precise identifier is available, returning every unrelated problem too"
+      },
+      {
+        "id": "c",
+        "text": "tail -f the management-server.log and retry the operation",
+        "why": "selects the live technique for an event that has already happened"
+      },
+      {
+        "id": "d",
+        "text": "Check apilog.log, since asynchronous jobs are recorded only there",
+        "why": "assumes the API log holds job execution detail rather than the call and its response"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A job ID is a precise handle and grepping for it pulls the whole story of that one operation. The broad error-pattern grep is the right technique for the wrong situation, it is the sweep you use when you have no identifier, and using it here buries the answer among unrelated warnings.",
+    "link": {
+      "title": "TroubleShooting, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/troubleshooting.html"
+    },
+    "quote": "The CloudStack processes requests with a Job ID. If you find an error in the logs and you are interested in debugging the issue you can grep for this job ID in the management server log."
+  },
+  {
+    "id": "troubleshooting-004",
+    "question": "A system VM on a KVM host needs to be accessed over SSH. From where do you connect, and on which port?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From the host the system VM runs on, to its link local address on port 3922",
+        "why": "On KVM you SSH to the system VM's link local address from the host it runs on, on port 3922. A link local address is only valid on that host, so the connection has to start there."
+      },
+      {
+        "id": "b",
+        "text": "From the management server, to the system VM's private IP on port 3922",
+        "why": "applies the VMware access path, which does originate at the management server"
+      },
+      {
+        "id": "c",
+        "text": "From the host, to the system VM's management IP on port 22",
+        "why": "uses the standard SSH port and the wrong address family"
+      },
+      {
+        "id": "d",
+        "text": "From anywhere on the management network, to the link local address on port 3922",
+        "why": "assumes a link local address is routable, which is what makes the host hop necessary"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A link local address is only valid on the host itself, which is why the connection has to originate there. Connecting from the management server to the private IP is the correct procedure for VMware, where system VMs hold management subnet addresses instead, and the two paths exist because of that addressing difference.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "SSH to the 'Link Local IP Address' of the System VM from the Host on which the VM is running."
+  },
+  {
+    "id": "troubleshooting-005",
+    "question": "A configuration change has been made that a system VM should pick up. Why is restarting the system VM NOT sufficient?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It loads its configuration at boot and a restart does not reload it; a stop and start does",
+        "why": "A system VM keeps no state and reads its configuration when it boots. Restarting it does not bring in the new settings, so it has to be stopped and then started."
+      },
+      {
+        "id": "b",
+        "text": "The configuration is cached on the management server and has to be flushed there first",
+        "why": "places the stale state on the wrong side of the connection"
+      },
+      {
+        "id": "c",
+        "text": "A restart is sufficient, because the system VM polls the management server for changes every few minutes",
+        "why": "assumes the system VM pulls updates rather than loading them at boot"
+      },
+      {
+        "id": "d",
+        "text": "Neither a restart nor a stop and start loads new settings; the system VM must be destroyed",
+        "why": "overshoots to the more drastic remedy, which is the next step rather than the first"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The distinction between restart and stop-then-start is subtle and consequential, and it explains why a change can appear not to have taken effect. Destroying the system VM is the next escalation if symptoms persist rather than the first move, and it is safe precisely because system VMs are stateless.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "troubleshooting-006",
+    "question": "What is the recommended approach when symptoms on a system VM persist after a stop and start?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Destroy it, since CloudStack will deploy a replacement with the latest configuration",
+        "why": "System VMs hold no state worth preserving, so destroying one is the supported remedy. CloudStack recreates it automatically with the current settings."
+      },
+      {
+        "id": "b",
+        "text": "Restore it from its most recent volume snapshot, taken before the problem began",
+        "why": "assumes system VMs are backed up and restorable like guest instances"
+      },
+      {
+        "id": "c",
+        "text": "Edit its configuration files over SSH and restart the affected services inside it",
+        "why": "treats the system VM as a server to be repaired rather than replaced"
+      },
+      {
+        "id": "d",
+        "text": "Migrate it to another host, which forces it to load a fresh configuration on arrival",
+        "why": "assumes relocation triggers reconfiguration"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Replacement is the supported remedy because system VMs hold no state worth preserving. Repairing the VM by hand over SSH is what experience with ordinary servers suggests, and it is the wrong instinct here, since any manual fix is lost the next time the VM is recreated anyway.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "After edited global settings mentioned above you need to recreate both System VMs by destroying them. CloudStack will recreate them with the new settings automatically."
+  },
+  {
+    "id": "troubleshooting-007",
+    "question": "What is good practice for monitoring CloudStack beyond its standard logging?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Third-party monitoring tools, and pushing management logs to a syslog server so they can be interpreted centrally",
+        "why": "External tools watch the platform from outside, and a syslog server brings the logs of all management servers into one place. CloudStack can also send its alerts to external SNMP or syslog managers."
+      },
+      {
+        "id": "b",
+        "text": "Increasing the management server log level to DEBUG, which surfaces the same information in the existing log files",
+        "why": "treats verbosity as a substitute for aggregation and alerting"
+      },
+      {
+        "id": "c",
+        "text": "Enabling CloudStack's built-in alerting and email notifications, which replaces the need for external tools",
+        "why": "assumes the platform's own notifications cover the monitoring gap"
+      },
+      {
+        "id": "d",
+        "text": "Monitoring from the hypervisor hosts instead, since they see every instance and system VM directly",
+        "why": "selects a real vantage point that misses management server problems"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Two recommendations that work together, external tooling for monitoring and syslog for making logs readable across servers. The syslog point matters most in a multi-server deployment, where each management server otherwise writes its own file and correlating an incident means reading several.",
+    "link": {
+      "title": "Using Tags to Organize Resources in the Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/management.html"
+    },
+    "quote": "In addition to showing administrator alerts on the Dashboard in the CloudStack UI and sending them in email, CloudStack can also send the same alerts to external SNMP or Syslog management software. This is useful if you prefer to use an SNMP or Syslog manager to monitor your cloud."
+  },
+  {
+    "id": "troubleshooting-008",
+    "question": "A virtual router in a VMware zone has to be inspected over SSH. On KVM you would hop through its host to the link-local address. What is different here?",
+    "options": [
+      {
+        "id": "a",
+        "text": "You connect from the management server to the router's private management address on port 3922",
+        "why": "On VMware the management servers communicate with system VMs on port 3922 over the management traffic network, so SSH goes from the management server to the router's private address."
+      },
+      {
+        "id": "b",
+        "text": "You connect from the ESXi host to the router's link-local address on port 3922, as on KVM",
+        "why": "applies the KVM and XenServer path, but VMware system VMs have no link-local interface reached through the host"
+      },
+      {
+        "id": "c",
+        "text": "You connect to the router's public address on port 22 from any administrator workstation",
+        "why": "system VMs listen for SSH only on the private or link-local side, and on 3922"
+      },
+      {
+        "id": "d",
+        "text": "You cannot connect over SSH at all, because VMware system VMs are only reachable through the vSphere console",
+        "why": "assumes SSH is unavailable rather than routed differently"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "On VMware the management server reaches system VMs directly on the management network, so SSH goes from the management server, with the key shipped in cloudstack-common, to the router's private address on port 3922. Hopping through the host to a link-local address is the KVM and XenServer route, SSH does not listen on the public side, and SSH does work on VMware, only from a different place.",
+    "link": {
+      "title": "Network Setup, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    },
+    "quote": "The Management Servers communicate with the System VMs on port 3922 (ssh) on the management traffic network."
+  },
+  {
+    "id": "troubleshooting-009",
+    "question": "Three management servers sit behind a load balancer. Grepping management-server.log on one of them for a failed job ID finds nothing. What is the most likely explanation, and the lasting fix?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Another server ran the job; forwarding all servers' logs to one syslog server fixes the search",
+        "why": "Each management server logs only the actions it undertakes, so another node may hold the job. Pushing all management logs to one syslog server makes them easier to interpret, especially with multiple servers."
+      },
+      {
+        "id": "b",
+        "text": "Failed jobs are logged only in apilog.log, not the main log, so that file must be searched instead",
+        "why": "remembers that apilog.log records API calls and results, and assumes job detail lives there rather than in the main log"
+      },
+      {
+        "id": "c",
+        "text": "The job ID must be looked up in the database, because the logs never contain job IDs",
+        "why": "job IDs are in the log, which is why grepping for them is the normal first step"
+      },
+      {
+        "id": "d",
+        "text": "Logging was off for that job; raise the log level to DEBUG and run the job again",
+        "why": "blames verbosity, when the entry exists but on another node"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Each management server logs only what it does itself, so with several servers a job may sit in another node's log. The lasting answer is to forward the management logs to one syslog server, which helps most when there are several servers. The apilog.log file records API calls rather than job execution, job IDs do appear in the log, and the entry was written, only on another node.",
+    "link": {
+      "title": "Troubleshooting, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/troubleshooting.html"
+    }
+  }
+]

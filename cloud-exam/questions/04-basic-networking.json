@@ -1,0 +1,281 @@
+[
+  {
+    "id": "basic-networking-001",
+    "question": "In a basic zone, what is the relationship between a pod and the guest network's broadcast domain?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Each pod has its own CIDR and is one broadcast domain, a simple routed network per pod",
+        "why": "Each pod in a basic zone is a broadcast domain with its own guest IP range, which the administrator configures per pod. Routing between pods is what lets the model scale."
+      },
+      {
+        "id": "b",
+        "text": "All pods share one CIDR and one broadcast domain, since a basic zone is one flat network",
+        "why": "assumes the flat network model means one flat network zone-wide"
+      },
+      {
+        "id": "c",
+        "text": "Each cluster has its own CIDR and broadcast domain; a pod aggregates several of them",
+        "why": "places the addressing boundary one level too low in the hierarchy"
+      },
+      {
+        "id": "d",
+        "text": "Broadcast domains follow VLANs, independently of pods, as in any other zone",
+        "why": "imports the advanced zone model, where VLANs define the boundary"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The pod is the addressing and broadcast boundary in a basic zone, and routing between pods is what allows the model to scale. The zone-wide reading is the attractive error because \"flat network\" suggests one large segment, when the design is actually many small routed ones. Drawing the boundary per VLAN describes the advanced zone, where VLANs rather than pods draw it.",
+    "link": {
+      "title": "Network Setup, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Each pod in a basic zone is a broadcast domain, and therefore each pod has a different IP range for the guest network. The administrator must configure the IP range for each pod."
+  },
+  {
+    "id": "basic-networking-002",
+    "question": "What is the default security group rule behaviour in CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "All outbound traffic allowed, all inbound denied",
+        "why": "Each CloudStack account comes with a default security group that denies all inbound traffic and allows all outbound traffic."
+      },
+      {
+        "id": "b",
+        "text": "All inbound traffic allowed, all outbound denied",
+        "why": "inverts the two directions"
+      },
+      {
+        "id": "c",
+        "text": "Both directions denied until rules are added",
+        "why": "assumes a deny-all default in both directions, as many firewalls use"
+      },
+      {
+        "id": "d",
+        "text": "Both directions allowed until rules are added",
+        "why": "assumes a permissive default suited to getting instances working quickly"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Outbound is open and inbound is closed by default. Deny-all in both directions is the most defensible wrong answer, since it is the safer design and what a security-minded engineer would expect, but it is not what CloudStack does, and an instance would be unable to reach package repositories on first boot if it were.",
+    "link": {
+      "title": "Security Groups, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/security_groups.html"
+    },
+    "quote": "Each CloudStack account comes with a default security group that denies all inbound traffic and allows all outbound traffic."
+  },
+  {
+    "id": "basic-networking-003",
+    "question": "What can a security group rule name as the source or destination of traffic?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A CIDR block, or another account's security group",
+        "why": "A rule's traffic is defined either by an IP address range or by an existing security group in an account."
+      },
+      {
+        "id": "b",
+        "text": "A CIDR block, or a specific hypervisor host",
+        "why": "assumes rules can target infrastructure rather than network identity"
+      },
+      {
+        "id": "c",
+        "text": "Another security group, or a primary storage pool",
+        "why": "treats a storage resource as addressable by a network rule"
+      },
+      {
+        "id": "d",
+        "text": "A CIDR block only, since rules work on addresses alone",
+        "why": "misses the rule type that names another security group, which lets tenants allow each other without knowing addresses"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Rules name either an address range or another security identity, which allows tenant-to-tenant rules without knowing addresses in advance. Security groups are enforced at the hypervisor, but they are not written in terms of hosts or storage, and conflating where a rule is enforced with what it can name is a common error.",
+    "link": {
+      "title": "Security Groups, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/security_groups.html"
+    },
+    "quote": "Indicate whether the source of the traffic will be defined by IP address (CIDR) or an existing security group in a CloudStack account (Account)."
+  },
+  {
+    "id": "basic-networking-004",
+    "question": "An operator is preparing XenServer hosts for a basic zone that will use security groups. What must be done on the hosts before they are added to CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Switch the network backend to Linux Bridge rather than OpenvSwitch and enable the bridge netfilter sysctl settings",
+        "why": "Security group enforcement on XenServer depends on the Linux Bridge network backend with the bridge netfilter sysctl settings enabled, and this host preparation is done before the host is added to CloudStack."
+      },
+      {
+        "id": "b",
+        "text": "Switch the network backend to OpenvSwitch, which is required for security group enforcement on XenServer hosts",
+        "why": "inverts the requirement, assuming the more capable switch is the supported one"
+      },
+      {
+        "id": "c",
+        "text": "Nothing on the host itself, because CloudStack configures the network backend and the sysctl settings when the host is added",
+        "why": "assumes the orchestrator handles host-level prerequisites"
+      },
+      {
+        "id": "d",
+        "text": "Install a dedicated firewall appliance per host to enforce the security group rules",
+        "why": "treats hypervisor-level filtering as requiring separate software"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Security group enforcement on XenServer depends on Linux Bridge with bridge netfilter enabled, and the change must be made before the host joins CloudStack rather than after. Assuming CloudStack configures the backend itself is the costly error in practice, because discovering this after hosts are in production means rework rather than configuration.",
+    "link": {
+      "title": "Host Citrix XenServer Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    },
+    "quote": "xe-switch-network-backend bridge #. update sysctl.conf with the following .. parsed-literal:: net.bridge.bridge-nf-call-iptables = 1 net.bridge.bridge-nf-call-ip6tables = 0 net.bridge.bridge-nf-call-arptables = 1"
+  },
+  {
+    "id": "basic-networking-005",
+    "question": "Are security groups exclusive to basic zones?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, they are available in both the basic and advanced zone networking models",
+        "why": "Security groups are particularly useful in basic zones, but they are also supported in advanced zones on KVM and on XenServer/XCP-ng with the bridge network backend."
+      },
+      {
+        "id": "b",
+        "text": "Yes, advanced zones use VLANs and the virtual router instead",
+        "why": "treats the two isolation approaches as mutually exclusive by zone type"
+      },
+      {
+        "id": "c",
+        "text": "No, but in advanced zones they replace VLAN isolation entirely",
+        "why": "correct on availability, wrong on how the two combine"
+      },
+      {
+        "id": "d",
+        "text": "Yes, and enabling them in an advanced zone converts it to a basic zone",
+        "why": "assumes the feature defines the zone type"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Security groups work in both models. The claim that they replace VLAN isolation in advanced zones gets the availability right and the mechanism wrong. In an advanced zone with security groups the two operate at different layers together rather than one replacing the other, which is the point of the combined model.",
+    "link": {
+      "title": "Security Groups, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/security_groups.html"
+    },
+    "quote": "Security groups are particularly useful in zones that use basic networking, because there is a single guest network for all Guest Instances. In advanced zones, security groups are supported only on the KVM hypervisor and XenServer/XCP-ng with the network backend configured as \"bridge\"."
+  },
+  {
+    "id": "basic-networking-006",
+    "question": "In a basic zone each pod has a virtual router, but the gateway for the guest range sits on the physical router. What does this say about the virtual router's role there?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It provides DHCP, DNS, user data and metadata, while routing stays with the physical network",
+        "why": "In a basic zone the routing-type services stay with the physical network, while the virtual router in each pod provides DHCP, DNS and user data. It supplies addressing and metadata services but is not in the data path."
+      },
+      {
+        "id": "b",
+        "text": "It routes all guest traffic, and the physical router is only the upstream default gateway",
+        "why": "carries the advanced zone virtual router role into the basic zone"
+      },
+      {
+        "id": "c",
+        "text": "It performs source NAT for guest instances reaching the public range",
+        "why": "assumes NAT is needed, when basic zone guests sit on the public range directly"
+      },
+      {
+        "id": "d",
+        "text": "It is only a placeholder and provides no services in a basic zone",
+        "why": "over-corrects from the reduced role to no role at all"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The virtual router's role narrows considerably in a basic zone. It supplies addressing and metadata services but is not in the data path. Ruling out source NAT is the useful elimination, because guest instances in a basic zone receive addresses from the public range directly, so there is nothing to translate.",
+    "link": {
+      "title": "Basic and Advanced Networking, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    },
+    "quote": "Firewall type Physical Physical and Virtual Load balancer Physical Physical and Virtual Isolation type Layer 3 Layer 2 and Layer 3 VPN support No Yes Port forwarding Physical Physical and Virtual 1:1 NAT Physical Physical and Virtual Source NAT No Physical and Virtual User data Yes Yes"
+  },
+  {
+    "id": "basic-networking-007",
+    "question": "An advanced zone on CloudStack 4.22 was created without security groups six months ago. The operator now wants shared networks isolated by security groups. What is required?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Enable SecurityGroupProvider on its physical network and use a security group enabled offering",
+        "why": "Since 4.20 an existing advanced zone can gain security groups. Enabling the SecurityGroupProvider on the zone's physical network lets new shared networks be created with security groups."
+      },
+      {
+        "id": "b",
+        "text": "Nothing on this zone; security group support has to be chosen when a zone is created",
+        "why": "holds the pre-4.20 rule, when choosing an advanced zone with security groups at creation was the only route"
+      },
+      {
+        "id": "c",
+        "text": "Convert the zone to a basic zone, since security groups belong to the basic model",
+        "why": "assumes security groups require the basic model"
+      },
+      {
+        "id": "d",
+        "text": "Deploy a firewall appliance in front of the networks, because the virtual router enforces security groups",
+        "why": "places security group enforcement on the router rather than on the hypervisor host"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Since 4.20 an existing advanced zone can gain security groups: enabling the SecurityGroupProvider on its physical network lets new shared networks be created with security groups. The rule that security groups must be chosen at zone creation was true before 4.20, which is what makes it tempting. A firewall appliance in front of the networks fails on where enforcement happens, because security groups are applied by the hypervisor host, not by the router.",
+    "link": {
+      "title": "Security Groups, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/security_groups.html"
+    },
+    "quote": "To enable security groups for an existing advanced zone which doesn't have security groups enabled, the administrator can enable the `SecurityGroupProvider` for the physical network of the zone. This will allow user to create networks with Security Groups."
+  },
+  {
+    "id": "basic-networking-012",
+    "question": "A database server's security group has one ingress rule: protocol TCP, ports 3306 to 3306, added by account, naming account ACSUser and security group default. Which clients can open a connection to port 3306?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Instances in ACSUser's default security group, wherever their IP addresses happen to be",
+        "why": "A rule added by account trusts membership of the named group, not an address range, so any instance in ACSUser's default group may connect and nothing else may."
+      },
+      {
+        "id": "b",
+        "text": "Any address, since a rule that names no CIDR leaves the port open to everyone",
+        "why": "reads the empty CIDR column as a wildcard; the account and group take the place of the CIDR"
+      },
+      {
+        "id": "c",
+        "text": "Only instances on the database server's own guest subnet, since rules by account stay local",
+        "why": "adds a subnet limit the rule does not have; group membership is matched wherever the member sits"
+      },
+      {
+        "id": "d",
+        "text": "Any instance owned by ACSUser, whichever security group it is in",
+        "why": "drops the group from the rule; the account and the group are matched together"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "An ingress rule can name its source in two ways: as a CIDR, such as 0.0.0.0/0 for port 80, or as another account's security group, such as ACSUser's default group for port 3306. The second form trusts membership, so the allowed set follows the group as instances join or leave it, and it is narrower than the whole account. Treating the missing CIDR as \"anyone\" is the dangerous misreading.",
+    "link": {
+      "title": "Security Groups, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/security_groups.html"
+    }
+  }
+]

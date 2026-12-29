@@ -1,0 +1,474 @@
+[
+  {
+    "id": "community-001",
+    "question": "What is the progression of roles in the Apache CloudStack community?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Contributor, committer, PMC member, VP",
+        "why": "This is the Apache Software Foundation's governance model, and each step is earned through contributions."
+      },
+      {
+        "id": "b",
+        "text": "Contributor, maintainer, core developer, project lead",
+        "why": "applies role names common in other open source projects rather than the Apache governance model"
+      },
+      {
+        "id": "c",
+        "text": "User, contributor, committer, PMC member",
+        "why": "adds user as a formal role and drops the VP position"
+      },
+      {
+        "id": "d",
+        "text": "Committer, contributor, PMC member, VP",
+        "why": "reverses the first two steps"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "This is the Apache Software Foundation's governance model rather than something specific to CloudStack. Titles such as maintainer, core developer and project lead are common elsewhere, but they carry no meaning inside an ASF project, which is why reaching for them is wrong in a useful way.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "community-002",
+    "question": "Does the same role progression apply to contributors who write no code?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes, the same progression applies to developer, non-developer and non-technical contributors alike",
+        "why": "There is one progression, from contributor to committer, PMC member and VP, and any kind of contribution counts towards it."
+      },
+      {
+        "id": "b",
+        "text": "No, non-developers can become contributors, but committer status requires code contributions",
+        "why": "assumes commit rights require code contribution"
+      },
+      {
+        "id": "c",
+        "text": "No, a separate documentation and marketing track exists in parallel, with its own roles and its own committers",
+        "why": "assumes distinct hierarchies for distinct kinds of work"
+      },
+      {
+        "id": "d",
+        "text": "Yes, but non-technical contributors cannot vote on releases or new committers",
+        "why": "assumes voting rights follow the type of contribution"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "One progression, three kinds of contribution feeding into it. Assuming that non-developers can become contributors but never committers is the intuitive reading of the word committer, and it is wrong in a way that matters, since documentation and testing contributions genuinely do lead to commit rights in ASF projects.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "community-003",
+    "question": "Which set lists only ways for non-developers to contribute?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Testing, bug reporting and helping on the user mailing list",
+        "why": "All three can be done without writing code."
+      },
+      {
+        "id": "b",
+        "text": "Testing, bug reporting and reviewing and merging pull requests",
+        "why": "selects an activity requiring commit rights rather than an entry point"
+      },
+      {
+        "id": "c",
+        "text": "Bug reporting, voting and setting the dates of releases",
+        "why": "selects a project management function rather than a contribution"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Testing, reporting bugs, answering questions on the user mailing list and voting all need no code. Merging pull requests is what a committer does rather than a way in, and release dates are not set by contributors.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "community-004",
+    "question": "Which set lists only CloudStack community event types?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CloudStack Collaboration Conference, build-a-cloud days and meetups",
+        "why": "The community runs the Collaboration Conference, meetups, build-a-cloud days and user groups."
+      },
+      {
+        "id": "b",
+        "text": "CloudStack Collaboration Conference, meetups and ShapeBlue bootcamps",
+        "why": "selects a commercial training course rather than a community event"
+      },
+      {
+        "id": "c",
+        "text": "Build-a-cloud days, user groups and the Apache Foundation's annual meeting",
+        "why": "selects a foundation-level governance event rather than a project community one"
+      },
+      {
+        "id": "d",
+        "text": "Meetups, user groups and release votes",
+        "why": "treats a governance process on the mailing lists as an event"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The community's own events are the CloudStack Collaboration Conference, local meetups and user groups, and build-a-cloud days. A ShapeBlue bootcamp is a paid commercial course, foundation governance is not a project event, and release votes happen on the mailing lists.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "community-005",
+    "question": "A colleague finds a design document on the CloudStack wiki describing how a feature works. What caution applies?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Wiki sections easily become out of date, so it should be treated as design background rather than as current behaviour",
+        "why": "The wiki has useful design documentation, but its sections go stale because nobody has to update them with each release."
+      },
+      {
+        "id": "b",
+        "text": "The wiki is the authoritative design record, while the docs site is the informal, community-edited resource that lags behind it",
+        "why": "inverts the relationship between the two sources"
+      },
+      {
+        "id": "c",
+        "text": "The wiki covers only historical releases and never describes the behaviour of the current one",
+        "why": "overstates the caution into a blanket exclusion"
+      },
+      {
+        "id": "d",
+        "text": "Wiki content can only be trusted once a committer has signed it off with their account",
+        "why": "treats access control as a proxy for accuracy"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The wiki holds genuinely useful design documentation and ages unevenly, so the caution is about currency rather than quality. Treating the wiki as covering only historical releases is the overcorrection that would throw away real value, since the design material there often explains why something works the way it does in a way the docs do not.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "community-006",
+    "question": "Which set lists only CloudStack mailing lists?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Users, Dev and Announce",
+        "why": "Users, Dev and Announce are among the project's lists, alongside Commits, Issues and Marketing."
+      },
+      {
+        "id": "b",
+        "text": "Users, Dev and Support",
+        "why": "assumes a commercial support channel exists as a list, when users@ is where support questions go"
+      },
+      {
+        "id": "c",
+        "text": "Announce, Dev and Security",
+        "why": "assumes a public list for security matters, which projects deliberately handle privately"
+      },
+      {
+        "id": "d",
+        "text": "Users, Announce and Releases",
+        "why": "invents a releases list, when releases are announced on the Announce list"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The lists are Announce, Users, Dev, Commits, Issues and Marketing. Support questions go to the users list rather than a dedicated channel, security matters are handled privately as in other Apache projects, and releases are announced on Announce.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "community-007",
+    "question": "A CloudStack community motto says that only what is on the mailing list has happened. What does that principle mean in practice?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Decisions and discussions count only when held on the public lists, so the record stays open and archived",
+        "why": "The principle exists so that no decision is made in a private conversation that others cannot see or join, so decisions and discussions count only when they happen on the public lists."
+      },
+      {
+        "id": "b",
+        "text": "Announcements only become official once they have been posted to the announce list",
+        "why": "narrows the principle to announcements rather than decision making"
+      },
+      {
+        "id": "c",
+        "text": "Bugs and feature requests must be emailed to the dev list instead of the GitHub issue tracker",
+        "why": "overlooks that bugs have their own channel, GitHub issues"
+      },
+      {
+        "id": "d",
+        "text": "Anything not archived on a list is automatically reverted by the committers",
+        "why": "reads a governance norm as an enforcement mechanism"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The principle exists so that no decision is made in a private conversation that others cannot see or join. Reading it as a rule about reporting bugs by email is worth ruling out, because bugs are tracked in GitHub issues, so the principle clearly is not about where they are filed.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "community-008",
+    "question": "Where are CloudStack bugs reported and tracked?",
+    "options": [
+      {
+        "id": "a",
+        "text": "GitHub issues on the apache/cloudstack repository",
+        "why": "The project tracks its bugs as GitHub issues on the apache/cloudstack repository."
+      },
+      {
+        "id": "b",
+        "text": "The issues mailing list",
+        "why": "selects a real mailing list whose name suggests bug filing"
+      },
+      {
+        "id": "c",
+        "text": "The Apache wiki, alongside the design documentation",
+        "why": "assumes the wiki serves as a tracker"
+      },
+      {
+        "id": "d",
+        "text": "Jenkins, which links failures to reports",
+        "why": "confuses the build and test system with the issue tracker"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "GitHub issues, with Jenkins handling automated building and testing separately. The issues mailing list is the sharp distractor. It does exist, and it carries notifications about issues rather than being where they are filed.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "community-009",
+    "question": "A new team member wants to know when the next CloudStack meetup is happening. Where should they look?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The user and dev mailing lists, where meetups and events are announced",
+        "why": "Meetups and other events are announced on the user@ and dev@ lists."
+      },
+      {
+        "id": "b",
+        "text": "The wiki, which maintains the events calendar",
+        "why": "assumes the wiki serves as a current-information resource, which the same material cautions against"
+      },
+      {
+        "id": "c",
+        "text": "GitHub issues, where event planning is tracked",
+        "why": "assumes the issue tracker covers community organisation"
+      },
+      {
+        "id": "d",
+        "text": "The announce list only, since events are formal announcements",
+        "why": "narrows to one list, when user@ and dev@ are where events are announced"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Events are announced on user@ and dev@. The wiki tends to go out of date, which makes it the worst place to look for something time-sensitive.",
+    "link": {
+      "title": "Administration Guide, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/index.html"
+    }
+  },
+  {
+    "id": "community-010",
+    "question": "An operator is stuck configuring a production CloudStack deployment and wants help from the community. Where should the question go?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The users@ mailing list",
+        "why": "users@ is the list for users of CloudStack to seek and provide support, so a configuration question from someone running CloudStack belongs there."
+      },
+      {
+        "id": "b",
+        "text": "The dev@ mailing list",
+        "why": "assumes the developers' list is where expert help lives; it is for developing CloudStack itself and running the project"
+      },
+      {
+        "id": "c",
+        "text": "A new GitHub issue",
+        "why": "treats the bug tracker as a support channel; issues are for bugs and their tracking, not configuration questions"
+      },
+      {
+        "id": "d",
+        "text": "The announce@ mailing list",
+        "why": "confuses a broadcast list for release and event announcements with a discussion list"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "users@ is the list where people running CloudStack ask for and give support. Helping there is also a good way to contribute without writing code. dev@ is for development of CloudStack and the project itself. GitHub issues track bugs, so a configuration question there is in the wrong place. announce@ only broadcasts.",
+    "link": {
+      "title": "Getting Help, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/get_help.html"
+    },
+    "quote": "This list is for users of CloudStack to seek and provide support."
+  },
+  {
+    "id": "community-011",
+    "question": "Which pairing matches each community resource with its purpose?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Jenkins builds and tests code; GitHub issues track bugs; the wiki holds design notes that may be dated",
+        "why": "This pairing gives each resource its own job. Jenkins builds and tests code automatically, GitHub issues track bugs, and the wiki holds design documentation that can go out of date."
+      },
+      {
+        "id": "b",
+        "text": "Jenkins tracks bugs; GitHub issues hold design documentation; the wiki builds and tests code",
+        "why": "knows the three resource names but not their roles"
+      },
+      {
+        "id": "c",
+        "text": "Jenkins builds and tests code; GitHub issues track bugs; the wiki is the authoritative current reference",
+        "why": "treats the wiki as current documentation, missing the caution that sections easily get out of date"
+      },
+      {
+        "id": "d",
+        "text": "The wiki tracks bugs; GitHub issues build and test code; Jenkins holds design documentation",
+        "why": "assumes the wiki is the project's catch-all, including bug reports"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Each resource has one job. Jenkins does automated builds and tests. GitHub issues is where bugs are reported and tracked. The wiki holds design documentation, with the caution that sections easily go stale. The tempting pairing gets two of three right and makes the wiki authoritative, which it is not. Current behaviour belongs to the versioned docs.",
+    "link": {
+      "title": "Getting Help, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/get_help.html"
+    }
+  },
+  {
+    "id": "community-012",
+    "question": "A team lead wants a feed of every change merged into the CloudStack code base, without the discussion traffic of the developer list. Which mailing list fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Commits",
+        "why": "Commits is the list that carries code changes, so it gives a feed of merged changes without the discussion traffic that happens on Dev."
+      },
+      {
+        "id": "b",
+        "text": "Dev",
+        "why": "the developer discussion list, which is the traffic the lead wants to avoid"
+      },
+      {
+        "id": "c",
+        "text": "Announce",
+        "why": "carries releases and major news, not individual changes"
+      },
+      {
+        "id": "d",
+        "text": "Issues",
+        "why": "follows bug and issue activity rather than merged code"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The project has separate lists for announcements, users, development, commits, issues and marketing. Commits carries code changes, Dev carries the discussion around them, Issues follows the issue tracker and Announce is for releases and news.",
+    "link": {
+      "title": "Getting Help, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/get_help.html"
+    }
+  },
+  {
+    "id": "community-013",
+    "question": "A developer needs the exact parameters that deployVirtualMachine accepts in the current release. Which resource should they use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The API reference at cloudstack.apache.org/api.html",
+        "why": "The API reference lists every command with its parameters, per release."
+      },
+      {
+        "id": "b",
+        "text": "The project wiki, which contains the design documentation",
+        "why": "the wiki has design documents but its sections go out of date, so it is not a reference for current parameters"
+      },
+      {
+        "id": "c",
+        "text": "The users mailing list archive",
+        "why": "a place to ask questions, not a specification"
+      },
+      {
+        "id": "d",
+        "text": "The Jenkins build server",
+        "why": "builds and tests the code but does not document the API"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The docs site explains how CloudStack works, and the API reference is the one that lists commands and their parameters. The wiki holds design documentation but goes out of date, the mailing lists are for discussion, and Jenkins is the build and test system.",
+    "link": {
+      "title": "Getting Help, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/get_help.html"
+    }
+  },
+  {
+    "id": "community-014",
+    "question": "Someone from the marketing team wants to start contributing to Apache CloudStack. Which page should they start from?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The contribute page for non-developers",
+        "why": "contribute.html is meant for people who do not write code, and marketing is one of the ways to help."
+      },
+      {
+        "id": "b",
+        "text": "The developers page, since every contribution goes through code",
+        "why": "assumes contribution means code, when documentation, marketing and events count too"
+      },
+      {
+        "id": "c",
+        "text": "The GitHub issues tracker, to file their ideas as bugs",
+        "why": "uses the bug tracker as a general entry point"
+      },
+      {
+        "id": "d",
+        "text": "None, non-technical contributors cannot progress to committer, so there is no entry route",
+        "why": "misses that the same progression applies to non-technical contributors"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "There are two starting points: developers.html for developers and contribute.html for non-developers. Marketing, documentation and events are non-technical contributions, and the same path from contributor upward applies to them. Sending them to the developers page assumes code is the only way in, filing ideas as bugs misuses the bug tracker, and saying there is no entry route overlooks that the progression is open to everyone.",
+    "link": {
+      "title": "Getting Help, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/developersguide/get_help.html"
+    }
+  }
+]

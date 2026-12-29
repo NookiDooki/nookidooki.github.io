@@ -1,0 +1,530 @@
+[
+  {
+    "id": "cloudstack-architecture-001",
+    "question": "Ordered from largest to smallest, what is CloudStack's organisational hierarchy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Region, zone, pod, cluster, host",
+        "why": "Hosts are contained within clusters, clusters within pods, pods within zones, and zones can be contained within regions, so from largest to smallest the order is region, zone, pod, cluster, host."
+      },
+      {
+        "id": "b",
+        "text": "Zone, region, cluster, pod, host",
+        "why": "inverts region and zone, and cluster and pod"
+      },
+      {
+        "id": "c",
+        "text": "Region, zone, cluster, pod, host",
+        "why": "places clusters above pods, a common error since clusters feel more significant than the rack they sit in"
+      },
+      {
+        "id": "d",
+        "text": "Zone, pod, cluster, region, host",
+        "why": "treats region as a subdivision of infrastructure rather than the outermost grouping"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A zone is the second largest unit and a pod the third, so pods contain clusters rather than the reverse. Putting clusters above pods is the error worth failing on, because a cluster of hypervisor hosts feels like the bigger idea while a pod is just a rack, and the naming does nothing to correct that instinct.",
+    "link": {
+      "title": "Cloud Infrastructure Concepts, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "The host is the smallest organizational unit within a CloudStack deployment. Hosts are contained within clusters, clusters are contained within pods, pods are contained within zones, and zones can be contained within regions."
+  },
+  {
+    "id": "cloudstack-architecture-002",
+    "question": "In a basic zone the pod is the L3 broadcast domain; in an advanced zone the zone sets VLAN scope. An engineer concludes that pods are irrelevant to advanced zone network design. What is wrong with that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Scope sits at a different unit per zone type; pods still exist and hold clusters in both",
+        "why": "The network scope statement describes which unit governs scope for a given zone type, not whether the unit exists. Pods hold clusters and primary storage in every zone type, so they remain part of the design in an advanced zone."
+      },
+      {
+        "id": "b",
+        "text": "Nothing: pods exist only in basic zones; advanced zones put clusters straight under the zone",
+        "why": "reads \"pod defines L3 scope in basic zones\" as \"pods only exist in basic zones\""
+      },
+      {
+        "id": "c",
+        "text": "It is backwards: the pod sets VLAN scope and the zone the L3 domain, so pods matter more",
+        "why": "swaps the two scopes, which is an easy mistake to make"
+      },
+      {
+        "id": "d",
+        "text": "Advanced zones set no network scope; security groups on each host isolate tenants",
+        "why": "imports the basic zone isolation mechanism into advanced zones"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The statement about network scope describes which unit governs scope for a given zone type, not whether the unit exists. Pods hold clusters and primary storage in every zone type. Swapping the two scopes is the direct inversion and the one to watch for, since both facts are true individually and only their pairing distinguishes them.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Each pod in a basic zone is a broadcast domain, and therefore each pod has a different IP range for the guest network."
+  },
+  {
+    "id": "cloudstack-architecture-003",
+    "question": "A volume snapshot and a VM snapshot are taken on the same instance. Where does each reside?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The VM snapshot stays on primary storage, the volume snapshot is held on secondary storage",
+        "why": "Primary storage hosts guest VM disks and VM snapshots, while secondary storage holds templates, ISOs and volume snapshots."
+      },
+      {
+        "id": "b",
+        "text": "Both reside on secondary storage",
+        "why": "treats \"snapshot\" as one category, all of it backup-like and therefore secondary"
+      },
+      {
+        "id": "c",
+        "text": "Both reside on primary storage",
+        "why": "treats both as live state attached to the running instance"
+      },
+      {
+        "id": "d",
+        "text": "The volume snapshot stays on primary storage, the VM snapshot moves to secondary storage",
+        "why": "inverts the two, the most attractive wrong answer"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Primary storage hosts guest VM disks and VM snapshots. Secondary storage holds templates, ISOs and volume snapshots. The word \"snapshot\" covering two different things with two different homes is exactly why putting both in one place is tempting, and why knowing the distinction matters more than knowing either fact alone.",
+    "link": {
+      "title": "About Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "The Instance Snapshot includes not only the data volumes, but optionally also whether the Instance is running or turned off (CPU state) and the memory contents. The Snapshot is stored in CloudStack's primary storage."
+  },
+  {
+    "id": "cloudstack-architecture-004",
+    "question": "Primary storage was traditionally scoped to a single cluster. Which hypervisors now support zone-wide primary storage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "KVM and VMware",
+        "why": "On KVM and VMware, primary storage can be provisioned on a per-zone basis, a change from the traditional model where primary storage belonged to one cluster."
+      },
+      {
+        "id": "b",
+        "text": "KVM only",
+        "why": "assumes newer capabilities land on the open source hypervisor alone"
+      },
+      {
+        "id": "c",
+        "text": "XenServer/XCP-ng and VMware",
+        "why": "substitutes the older commercial pairing"
+      },
+      {
+        "id": "d",
+        "text": "All supported hypervisors",
+        "why": "generalises a capability that is not yet universal"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Zone-wide primary storage is supported for KVM and VMware, which is a change from the traditional model where primary storage belonged to one cluster. Answering that every hypervisor supports it is the trap for anyone who remembers that the capability exists but not that its coverage is partial, and partial coverage is usually what a certification question is actually testing.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "On KVM and VMware, you can provision primary storage on a per-zone basis."
+  },
+  {
+    "id": "cloudstack-architecture-005",
+    "question": "An administrator wants to add a host with a different hypervisor to an existing cluster, since the cluster has spare capacity. Why does this fail?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A cluster's hosts all run the same hypervisor, so a different hypervisor needs its own cluster",
+        "why": "The hosts in a cluster all run the same hypervisor, so hypervisor uniformity is part of what a cluster is. A host with a different hypervisor has to go into its own cluster."
+      },
+      {
+        "id": "b",
+        "text": "Clusters may mix hypervisors only within one pod, so the host must be racked in the cluster's pod",
+        "why": "relaxes the cluster constraint and relocates it to the pod"
+      },
+      {
+        "id": "c",
+        "text": "It works, but the host must use local storage, as it cannot mount the cluster's primary storage",
+        "why": "treats the constraint as a storage problem rather than a cluster definition"
+      },
+      {
+        "id": "d",
+        "text": "Only the zone enforces one hypervisor, not the cluster, so the host needs a zone of its own",
+        "why": "moves the constraint one level too high in the hierarchy"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Hypervisor uniformity is part of what a cluster is, not a configuration choice within it. The zone-level reading is instructive in the other direction. A zone can contain clusters of several different hypervisors, so the constraint genuinely does not exist at that level.",
+    "link": {
+      "title": "Cloud Infrastructure Concepts, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "The hosts in a cluster all have identical hardware, run the same hypervisor, are on the same subnet, and access the same shared primary storage."
+  },
+  {
+    "id": "cloudstack-architecture-006",
+    "question": "Compared to a single-node management server deployment, which two components does the multi-node deployment architecture add? Select 2.",
+    "options": [
+      {
+        "id": "a",
+        "text": "Load balancers in front of the management servers",
+        "why": "In a multi-node installation the management servers are load balanced, which removes the single point of failure at the management server tier."
+      },
+      {
+        "id": "b",
+        "text": "A MySQL replica alongside the primary database",
+        "why": "MySQL may be configured to use replication to provide for failover in the event of database loss, which removes the single point of failure at the database."
+      },
+      {
+        "id": "c",
+        "text": "A dedicated secondary storage server per management server",
+        "why": "assumes management server redundancy implies storage redundancy at the same tier"
+      },
+      {
+        "id": "d",
+        "text": "An additional zone for each management server",
+        "why": "couples management server count to zone count, which are independent"
+      },
+      {
+        "id": "e",
+        "text": "A separate hypervisor cluster reserved for management traffic",
+        "why": "confuses management server redundancy with dedicated compute for management"
+      }
+    ],
+    "correct": [
+      "a",
+      "b"
+    ],
+    "explanation": "Multi-node adds redundancy at the two places a single-node deployment has single points of failure, the management server tier and the database. The other answers all assume redundancy must propagate to other tiers, which it does not, because management servers scale independently of the infrastructure they manage.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "The Management Server itself may be deployed in a multi-node installation where the servers are load balanced. MySQL may be configured to use replication to provide for failover in the event of database loss."
+  },
+  {
+    "id": "cloudstack-architecture-007",
+    "question": "What is the minimum an availability zone must contain?",
+    "options": [
+      {
+        "id": "a",
+        "text": "At least one pod, one cluster, and secondary storage",
+        "why": "A zone consists of one or more pods and secondary storage, and a pod in turn contains clusters. Secondary storage is zone-scoped and part of what makes a zone functional."
+      },
+      {
+        "id": "b",
+        "text": "At least one pod and one cluster, secondary storage is optional",
+        "why": "treats secondary storage as an add-on rather than part of the zone definition"
+      },
+      {
+        "id": "c",
+        "text": "At least two pods for redundancy",
+        "why": "imports a redundancy requirement that CloudStack does not impose"
+      },
+      {
+        "id": "d",
+        "text": "At least one cluster and one region",
+        "why": "inverts containment, a zone sits inside a region rather than containing one"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Secondary storage is zone-scoped and part of what makes a zone functional, not an optional extra. Requiring two pods reflects a reasonable operational instinct that is not a product constraint, because zones provide isolation and redundancy between themselves rather than requiring it internally.",
+    "link": {
+      "title": "Cloud Infrastructure Concepts, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Zones: Typically, a zone is equivalent to a single datacenter. A zone consists of one or more pods and secondary storage."
+  },
+  {
+    "id": "cloudstack-architecture-010",
+    "question": "Secondary storage is zone-wide by default. What does it take to extend it across a region?",
+    "options": [
+      {
+        "id": "a",
+        "text": "S3-compatible object storage, with an NFS staging store still kept in each zone",
+        "why": "To make secondary storage available throughout the cloud, object storage such as S3 is added as the cloud-wide store, and each zone keeps an NFS staging store that templates and snapshots pass through on the way."
+      },
+      {
+        "id": "b",
+        "text": "Nothing additional, secondary storage is region-wide by default",
+        "why": "over-generalises the default scope"
+      },
+      {
+        "id": "c",
+        "text": "A dedicated management server in each zone of the region, each serving its own copy of the store",
+        "why": "attaches a storage scope change to the management tier"
+      },
+      {
+        "id": "d",
+        "text": "Converting secondary storage to primary storage at the region level, so that every zone mounts it",
+        "why": "treats scope as a property that changes the storage type"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Zone-wide is the default. To make secondary storage available across zones, object storage such as S3 is added as the cloud-wide store, and each zone keeps an NFS staging store that templates and snapshots pass through on the way. The belief that secondary storage is already region-wide is the one to catch, since secondary storage holding templates that users expect everywhere makes region-wide feel like it should be automatic.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "To make items in secondary storage available to all hosts throughout the cloud, you can add object storage in addition to the zone-based NFS Secondary Staging Store. It is not necessary to copy Templates and Snapshots from one zone to another, as would be required when using zone NFS alone."
+  },
+  {
+    "id": "cloudstack-architecture-011",
+    "question": "An organisation runs two datacentres in the same country and wants physical isolation between them, with separate power and network uplinks, while managing both from one place. Which CloudStack construct maps to each datacentre?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A zone, since zones give physical isolation and typically map to one datacentre",
+        "why": "A zone typically corresponds to a single datacentre and exists to provide physical isolation and redundancy, each with its own power supply and network uplink. Both zones can still be managed together."
+      },
+      {
+        "id": "b",
+        "text": "A pod, since each pod groups physical infrastructure with its own power and uplinks",
+        "why": "selects the rack-level unit for a datacentre-level boundary"
+      },
+      {
+        "id": "c",
+        "text": "A region, since regions are the geographic unit managed from one central place",
+        "why": "reaches for the largest unit because the requirement mentions geography"
+      },
+      {
+        "id": "d",
+        "text": "A cluster, with hosts grouped by location so that each fails independently",
+        "why": "selects the hypervisor grouping for a facility boundary"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A zone typically corresponds to a single datacentre and exists precisely to provide physical isolation and redundancy, each with its own power supply and network uplink. A region per datacentre is the strongest distractor because regions are geographic groupings, but a region groups zones and brings its own management server infrastructure, which is more separation than two datacentres managed together calls for.",
+    "link": {
+      "title": "Cloud Infrastructure Concepts, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "A zone is the second largest organizational unit within a CloudStack deployment. A zone typically corresponds to a single datacenter, although it is permissible to have multiple zones in a datacenter. The benefit of organizing infrastructure into zones is to provide physical isolation and redundancy."
+  },
+  {
+    "id": "cloudstack-architecture-013",
+    "question": "An operator buys ARM servers and wants to run them under KVM next to an existing x86 KVM cluster in the same pod. How should they be added?",
+    "options": [
+      {
+        "id": "a",
+        "text": "As a new cluster set to ARM 64, since all hosts in a cluster share one architecture",
+        "why": "Since 4.20 the host architecture is set per cluster and must be homogeneous within it, so ARM 64 hosts need their own cluster next to the x86 one."
+      },
+      {
+        "id": "b",
+        "text": "Into the existing cluster, since a cluster's hosts only need to share the hypervisor",
+        "why": "applies the common-hypervisor rule and stops there, missing that the architecture must match as well"
+      },
+      {
+        "id": "c",
+        "text": "Into a separate zone, since CPU architecture is defined at zone level",
+        "why": "places the setting one level too high in the hierarchy"
+      },
+      {
+        "id": "d",
+        "text": "They cannot be added; CloudStack only manages x86 64-bit hosts",
+        "why": "an outdated fact from before ARM 64 support was added"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Architecture is a property of the cluster, and since 4.20 a cluster can be x86_64 or aarch64 but not both, so mixed hardware means separate clusters. The trap is treating a shared hypervisor as enough, when it is necessary but not sufficient. Nothing forces the boundary up to the zone, and the claim that only x86 hosts are supported reflects releases before 4.20.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "Since CloudStack 4.20.0, it is possible to specify the hosts arch type which must be homogeneous within the cluster."
+  },
+  {
+    "id": "cloudstack-architecture-014",
+    "question": "A user who has always deployed from a private template in one region now wants the same instance in a second region of the same cloud. What should they expect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They may need to copy the template there first, as each region has its own management servers",
+        "why": "Each region is controlled by its own cluster of management servers, and private templates do not follow the user across regions, so users may need to copy them to the second region first."
+      },
+      {
+        "id": "b",
+        "text": "It is already there, because secondary storage is replicated to every region automatically",
+        "why": "generalises zone-wide availability of public templates to the whole multi-region cloud"
+      },
+      {
+        "id": "c",
+        "text": "They cannot deploy there, because accounts are confined to the region they were created in",
+        "why": "assumes regional management servers mean regional accounts, when accounts can span regions"
+      },
+      {
+        "id": "d",
+        "text": "The first region's management server deploys it into the second region from the same template",
+        "why": "pictures one central control plane, which is what regions are meant to avoid"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A region is controlled by its own cluster of management servers, and by picking a management server a user implicitly picks the region. Accounts can span regions, so the user can deploy there, but private templates do not follow them, so copying the template may be required. Template replication between regions is not automatic, and a single central control plane deploying across regions is exactly what regions are designed to avoid.",
+    "link": {
+      "title": "Concepts and Terminology, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Users might also be required to copy their private Templates to additional regions to enable creation of Guest Instances using their Templates in those regions."
+  },
+  {
+    "id": "cloudstack-architecture-015",
+    "question": "A lab started with a single management server running MySQL on the same machine. It is being rebuilt as three management servers behind a load balancer. Where should the database live?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On a separate node that all three management servers use, with a replica alongside it for resilience",
+        "why": "With several management servers, the documented layout puts MySQL on its own node shared by all of them, and a replica next to it adds resilience."
+      },
+      {
+        "id": "b",
+        "text": "On each management server, so every node keeps its own copy of the cloud's state",
+        "why": "assumes each management server is self-contained, when they share one database and coordinate through it"
+      },
+      {
+        "id": "c",
+        "text": "Still on the first management server, since only one node writes to the database at a time",
+        "why": "carries the single-node layout forward and ties the database to one management server that can fail"
+      },
+      {
+        "id": "d",
+        "text": "Behind the same load balancer as the management servers, so database connections are spread across them",
+        "why": "transfers the load balancer's role for API and UI traffic to the database tier"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "With one management server the database can sit on the same node. With several, the documented layout puts MySQL on its own node, shared by all management servers, and a replica guards against losing that node. A copy per management server would split the cloud's state, keeping it on the first server leaves a single point of failure, and the load balancer belongs to the API and UI tier, not the database.",
+    "link": {
+      "title": "Management Server Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/management-server/index.html"
+    },
+    "quote": "Multiple Management Server nodes, with MySQL on a node separate from the Management Servers."
+  },
+  {
+    "id": "cloudstack-architecture-016",
+    "question": "When an operator decides which hosts belong in the same pod, what should those hosts have in common?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Shared physical infrastructure, such as a switch stack or a storage array, typically one rack",
+        "why": "A pod groups whatever shares something physical, such as a switch stack or storage array, which in practice is usually a rack holding one or more clusters."
+      },
+      {
+        "id": "b",
+        "text": "The same hypervisor and identical hardware, so instances can move freely between them",
+        "why": "describes the cluster, the level below the pod, which is where hosts must be identical and run one hypervisor"
+      },
+      {
+        "id": "c",
+        "text": "The same datacentre, with its own power and network uplinks",
+        "why": "describes the availability zone, which is typically one per datacentre and contains the pods"
+      },
+      {
+        "id": "d",
+        "text": "The same tenant, so one customer's instances stay inside one pod",
+        "why": "treats the pod as a tenancy boundary; pods are infrastructure, and tenants are separated by accounts and networks"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Each level of the hierarchy is defined by what it shares. A zone shares a datacentre, a pod shares physical infrastructure such as a switch stack or storage array (typically a rack), and a cluster shares a hypervisor and identical hardware. Picking the cluster's or the zone's criterion for a pod is the usual slip, and a pod has nothing to do with which tenant owns an instance.",
+    "link": {
+      "title": "Concepts and Terminology, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    }
+  },
+  {
+    "id": "cloudstack-architecture-017",
+    "question": "A cloud is split into two regions, each with its own management servers. What do the regions typically share, and how do customers usually reach them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A shared AD/LDAP directory, with customers usually working through an external customer portal",
+        "why": "The multi-region layout shows separate management servers per region next to a shared AD/LDAP, and notes that the UI is usually an external customer portal."
+      },
+      {
+        "id": "b",
+        "text": "One management server cluster stretched across both regions, reached through the native CloudStack UI",
+        "why": "contradicts the point of a region, which has dedicated management server infrastructure of its own"
+      },
+      {
+        "id": "c",
+        "text": "One primary storage pool replicated between the regions, so customers see a single UI",
+        "why": "confuses region-wide replication of secondary storage with primary storage, which belongs to a cluster or zone"
+      },
+      {
+        "id": "d",
+        "text": "Nothing at all, so customers keep a separate login and UI for each region",
+        "why": "overlooks the shared directory that gives users one identity across regions"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A region has dedicated management servers for its own zones, so nothing on the CloudStack side is stretched across regions. What ties them together usually sits outside CloudStack: a shared AD/LDAP for identity, and usually an external customer portal as the UI. Reading a region as one stretched management cluster misses why regions exist.",
+    "link": {
+      "title": "Concepts and Terminology, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    }
+  },
+  {
+    "id": "cloudstack-architecture-018",
+    "question": "A new KVM cluster of ARM hosts has been added next to the x86 clusters. A user tries to deploy an instance on it from the company's usual x86_64 template. What is missing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An aarch64 template, since templates carry an architecture too",
+        "why": "Every cluster and every template or ISO is registered with a CPU architecture, so ARM hosts need an image registered as aarch64."
+      },
+      {
+        "id": "b",
+        "text": "An ARM management server, since it must match the hosts it manages",
+        "why": "the management server runs on either architecture and manages both kinds of cluster"
+      },
+      {
+        "id": "c",
+        "text": "Nothing; the guest detects the CPU at boot and adapts to ARM",
+        "why": "assumes one image runs on both architectures; the template has to match the cluster"
+      },
+      {
+        "id": "d",
+        "text": "A separate zone, since one zone cannot mix clusters of two CPU architectures",
+        "why": "architecture is set per cluster, so one zone can hold both"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack tracks CPU architecture on clusters and on everything that boots on them: templates, ISOs and Kubernetes ISOs are registered as x86_64 or aarch64. A cluster of ARM hosts can sit beside x86 clusters in the same zone, but it needs ARM images. The management server is not the constraint, because it runs on either architecture.",
+    "link": {
+      "title": "Cloud Infrastructure Concepts, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    }
+  }
+]

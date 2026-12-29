@@ -1,0 +1,316 @@
+[
+  {
+    "id": "backup-recovery-001",
+    "question": "What does CloudStack's Backup and Recovery framework itself provide, as opposed to the backup product behind it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A common API for backup operations, with a plugin per backup product translating those calls into the product's own commands",
+        "why": "The framework abstracts the common backup and recovery API commands from the vendor-specific ones, and a plugin per product turns CloudStack's calls into that product's actions."
+      },
+      {
+        "id": "b",
+        "text": "Its own backup engine, which writes instance backups to secondary storage",
+        "why": "confuses the framework with volume snapshots, which do land on secondary storage"
+      },
+      {
+        "id": "c",
+        "text": "A one-time import of an external backup product's catalogue, after which CloudStack manages the backups alone",
+        "why": "assumes CloudStack takes over the backups; the provider keeps performing them"
+      },
+      {
+        "id": "d",
+        "text": "A VMware-only integration with Veeam",
+        "why": "generalises from the first provider to the whole framework, which is hypervisor-neutral"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The framework, since 4.14, is an abstraction. Users and admins call one set of CloudStack APIs (create backup, schedule, restore), and the provider plugin turns those calls into the backup product's actions. CloudStack does not store backups the way it stores snapshots, and the provider stays in charge of them. Veeam was the first plugin, but plugins for KVM exist too.",
+    "link": {
+      "title": "Backup and Recovery, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/backup_and_recovery.html"
+    },
+    "quote": "The framework abstracts the API commands required for common backup and recovery operations, from the vendor specific commands needed to perform those actions and provides a plugin model to enable any solution which provides backup and recovery 'like' features to be integrated."
+  },
+  {
+    "id": "backup-recovery-002",
+    "question": "Which pairing of backup provider and hypervisor matches what CloudStack supports?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Veeam with VMware; Dell Networker and the NAS plugin with KVM",
+        "why": "Each plugin is tied to one hypervisor. Veeam serves VMware, while Dell Networker and the native NAS plugin serve KVM."
+      },
+      {
+        "id": "b",
+        "text": "Veeam with KVM; Dell Networker and the NAS plugin with VMware",
+        "why": "swaps the hypervisors, assuming Veeam's broad product range carries over to its CloudStack plugin"
+      },
+      {
+        "id": "c",
+        "text": "All three providers with every supported hypervisor",
+        "why": "reads \"hypervisor-neutral framework\" as \"hypervisor-neutral plugins\""
+      },
+      {
+        "id": "d",
+        "text": "The NAS plugin with VMware and XenServer; Veeam and Networker with KVM",
+        "why": "assumes NAS backups are generic file copies any hypervisor can use, when the plugin relies on libvirt"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The framework is neutral, but each plugin is tied to one hypervisor. Veeam Backup and Replication serves VMware. Dell Networker and the native NAS plugin serve KVM, and the NAS plugin relies on libvirt's push backup mode. Pairing every provider with every hypervisor is the over-generalisation the framework's neutrality invites.",
+    "link": {
+      "title": "Backup and Recovery, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/backup_and_recovery.html"
+    },
+    "quote": "The following providers are currently supported: - VMware with Veeam Backup and Recovery - KVM with DELL EMC Networker - KVM with NAS B&R Plugin (4.20 onwards)"
+  },
+  {
+    "id": "backup-recovery-004",
+    "question": "A user needs one configuration file from last night's backup of a production instance that must keep running. What is the way to get it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Restore that volume from the backup and attach it to another instance, then copy the file off it",
+        "why": "A specific volume can be restored from a backup and attached to another instance, which leaves production untouched and makes the old file system available to copy from."
+      },
+      {
+        "id": "b",
+        "text": "Restore the whole backup in place while the instance keeps running, which overwrites only that file",
+        "why": "misses that restoring an instance backup in place requires the instance to be stopped"
+      },
+      {
+        "id": "c",
+        "text": "Create a template from the backup and deploy a new instance from it",
+        "why": "borrows the snapshot-to-template path, which is not a backup operation"
+      },
+      {
+        "id": "d",
+        "text": "Revert the instance to the backup, which works like an instance snapshot revert",
+        "why": "equates backup restore with snapshot revert, and either would roll back the running instance"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "An in-place restore replaces the instance's disks and needs the instance stopped. Restoring a single volume and attaching it to a different instance leaves production untouched and makes the old file system available to copy from. Templates and reverts belong to snapshots, and a revert would roll back the live instance anyway.",
+    "link": {
+      "title": "Backup and Recovery, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/backup_and_recovery.html"
+    },
+    "quote": "Users will need to stop an Instance to restore to any existing Instance backup, restoration of an expunged Instance will not restore nics and recovery any network which may/may not exist. User may however restore a specific volume from an Instance backup and attach that volume to a specified Instance."
+  },
+  {
+    "id": "backup-recovery-005",
+    "question": "A cloud has a VMware zone backed up by Veeam and a KVM zone that should use the NAS plugin. How is the provider chosen?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set backup.framework.provider.plugin per zone: veeam in one, nas in the other",
+        "why": "backup.framework.provider.plugin is a zone-specific setting, so each zone names its own provider, veeam in one and nas in the other."
+      },
+      {
+        "id": "b",
+        "text": "It cannot be done; one provider plugin serves the whole cloud",
+        "why": "assumes the provider is a global choice, when the setting is zone-scoped"
+      },
+      {
+        "id": "c",
+        "text": "List both plugins in the global setting and CloudStack picks by hypervisor",
+        "why": "invents automatic selection by hypervisor"
+      },
+      {
+        "id": "d",
+        "text": "Choose the provider on each backup offering, leaving the zone setting at its default",
+        "why": "puts the choice on the offering; offerings are imported from a zone's provider, which must already be set"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The provider plugin is a zone setting. Each zone names its own provider, and its backup offerings are imported from that provider. It is not one global choice, and the dependency does not run the other way: offerings are created under a provider, they do not select one. The framework must also be switched on with backup.framework.enabled, which defaults to false.",
+    "link": {
+      "title": "Backup and Recovery, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/backup_and_recovery.html"
+    },
+    "quote": "The backup provider (plugin) name. For example: 'dummy', 'veeam', 'networker' and 'nas'. This is a zone specific setting. Default: dummy."
+  },
+  {
+    "id": "backup-recovery-006",
+    "question": "How does the NAS backup plugin capture a KVM instance's disks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "libvirt push backup while it runs, qemu-img when stopped, saved as QCOW2 files",
+        "why": "The NAS plugin asks libvirt for a push backup when the instance is running, and falls back to qemu-img when it is stopped. Either way the result is a set of QCOW2 files."
+      },
+      {
+        "id": "b",
+        "text": "By taking volume snapshots and copying them to secondary storage",
+        "why": "equates the plugin with the snapshot mechanism"
+      },
+      {
+        "id": "c",
+        "text": "With rsync from primary storage, for running and stopped instances alike",
+        "why": "applies the restore tool to the backup side"
+      },
+      {
+        "id": "d",
+        "text": "Through the NAS appliance's own snapshot feature, triggered by CloudStack",
+        "why": "assumes the NAS does the work; it is only the repository the host mounts"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The KVM host mounts the backup repository and writes full QCOW2 copies to it. For a running instance it uses libvirt's push backup mode, so the instance keeps running. For a stopped instance a plain qemu-img convert is enough. rsync has a place in restores, not in taking backups. The NAS is just the target being mounted, so any NFS, CIFS or CephFS share will do.",
+    "link": {
+      "title": "NAS Backup and Recovery Plugin, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/nas_plugin.html"
+    }
+  },
+  {
+    "id": "backup-recovery-007",
+    "question": "A database instance is backed up with the NAS plugin. Its backups restore, but the database runs crash recovery every time. Which backup option is aimed at this, and what does it need inside the guest?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Quiesce, which needs the QEMU guest agent running in the instance",
+        "why": "With quiesce enabled, CloudStack uses the QEMU guest agent to freeze the filesystem before the backup starts, so the agent must be running in the instance."
+      },
+      {
+        "id": "b",
+        "text": "Quiesce, which also saves the instance's memory so nothing in flight is lost",
+        "why": "confuses a filesystem freeze with a memory snapshot; quiesce flushes disks and captures no memory"
+      },
+      {
+        "id": "c",
+        "text": "Stopping the instance before every backup, which is the only way to get consistent copies",
+        "why": "overcorrects; a stopped backup is consistent, but quiesce narrows the gap without downtime"
+      },
+      {
+        "id": "d",
+        "text": "Moving the instance to an SLA-based offering, whose backups are application-consistent",
+        "why": "confuses who controls the schedule with how consistent each backup is"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Without quiesce, a backup of a running instance is crash-consistent, like pulling the power. With quiesce, CloudStack asks the QEMU guest agent to freeze the filesystem, flushing dirty buffers, and thaws it as soon as the backup has started. That needs qemu-guest-agent running in the guest. It does not capture memory, so an application holding unflushed data still needs a pre-freeze hook to be fully application-consistent. Stopping the instance works but costs downtime. The offering type decides scheduling, not consistency.",
+    "link": {
+      "title": "NAS Backup and Recovery Plugin, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/nas_plugin.html"
+    },
+    "quote": "When a backup is initiated with quiesce enabled, CloudStack uses QEMU guest agent to freeze the filesystem before starting backup."
+  },
+  {
+    "id": "backup-recovery-008",
+    "question": "For disaster recovery, a team wants to build an instance in zone B from a backup taken in zone A. On 4.22, what does that require?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The NAS plugin, with a cross-zone-enabled repository that zone B's hosts can mount",
+        "why": "Creating an instance from a backup in another zone is supported only by the NAS plugin, with Cross-Zone Instance Creation enabled on the repository and the repository mountable from the target zone's hosts."
+      },
+      {
+        "id": "b",
+        "text": "Any backup provider, since creating an instance from a backup works across zones for all of them",
+        "why": "generalises a NAS-only 4.22 capability to every provider"
+      },
+      {
+        "id": "c",
+        "text": "Copying the backup to zone B's secondary storage, as with a template",
+        "why": "applies the template copy model; the instance is built straight from the repository"
+      },
+      {
+        "id": "d",
+        "text": "Moving the backup schedule to zone B so that zone B takes the backups",
+        "why": "misses that backups are still taken only in the original zone; cross-zone applies to creating instances"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Cross-zone instance creation is new in 4.22 and only the NAS plugin supports it. The repository is flagged for cross-zone use and must be reachable and mountable from the hosts in the target zone. Backups are still taken only from the original zone, and nothing is copied through secondary storage. Zone-specific choices such as the network must be made when the instance is created.",
+    "link": {
+      "title": "Backup and Recovery, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/backup_and_recovery.html"
+    },
+    "quote": "Currently, this capability is supported only by the **NAS Backup & Recovery plugin**. When creating a Backup Repository, the administrator can enable the **Cross-Zone Instance Creation** option."
+  },
+  {
+    "id": "backup-recovery-009",
+    "question": "An instance with backups has been expunged. On 4.21 or later, can a new instance be built from one of its backups, and what makes that possible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes; the backup stores the instance's configuration as metadata to build from",
+        "why": "Since 4.21 each backup includes metadata capturing the instance's configuration at the time of backup, which pre-fills the deployment of a new instance."
+      },
+      {
+        "id": "b",
+        "text": "No; expunging an instance also deletes the backups that belonged to it",
+        "why": "assumes backups share the instance's lifecycle and go when it is expunged"
+      },
+      {
+        "id": "c",
+        "text": "Only its data volumes can be recovered, attached to some other instance",
+        "why": "stops at the pre-4.21 volume restore path"
+      },
+      {
+        "id": "d",
+        "text": "Yes, but only if every resource it used still exists unchanged",
+        "why": "misses that the form is pre-filled from metadata and can be edited where a resource is gone"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Since 4.21, a backup records the instance's configuration at the time it was taken: service offering, template, disk offerings, networks and settings. Creating from a backup pre-fills a deployment with that configuration, which the user can change where something no longer exists. One caveat: the expunged instance's database row must not be purged, because the framework relies on it.",
+    "link": {
+      "title": "Backup and Recovery, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/backup_and_recovery.html"
+    },
+    "quote": "Each backup now includes metadata that captures the instance’s configuration at the time of backup including service offering, template, disk offerings for all data volumes, attached networks, and instance-specific settings."
+  },
+  {
+    "id": "backup-recovery-010",
+    "question": "On a default 4.22 installation, an instance has been assigned to a backup offering and has backups. The user now tries to attach an extra data disk to it. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is refused while the instance has backups, as with instance snapshots",
+        "why": "An instance with backups is not allowed to add or remove volumes, just as with instance snapshots, so the attach is refused."
+      },
+      {
+        "id": "b",
+        "text": "The disk attaches and is picked up by the next backup automatically",
+        "why": "assumes the backup set adapts to new disks, when the volume layout is locked"
+      },
+      {
+        "id": "c",
+        "text": "The disk attaches but is permanently excluded from backups",
+        "why": "invents a partial state; the attach itself is blocked"
+      },
+      {
+        "id": "d",
+        "text": "The disk attaches once a fresh full backup has been taken",
+        "why": "imagines a precondition that unlocks the change"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Backups record a fixed set of volumes, so CloudStack blocks adding or removing volumes on an instance with backups, as it does for instances with instance snapshots. Every answer in which the disk attaches assumes the volume layout can still change in some form.",
+    "link": {
+      "title": "Backup and Recovery, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/backup_and_recovery.html"
+    },
+    "quote": "An Instance with backup will not be allowed to add/remove volumes similar to Instance Snapshots."
+  }
+]

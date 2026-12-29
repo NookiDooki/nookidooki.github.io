@@ -1,0 +1,104 @@
+[
+  {
+    "id": "extensions-framework-001",
+    "question": "How does CloudStack drive an orchestrator extension?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It runs the extension's executable on the management server, with JSON in and JSON out",
+        "why": "An extension is an executable registered with a path on the management servers. For each action, CloudStack writes a JSON payload, invokes the executable and expects JSON back."
+      },
+      {
+        "id": "b",
+        "text": "It installs the extension as an agent on hypervisor hosts, as with the KVM agent",
+        "why": "models extensions on the host agent, when they run on the management server"
+      },
+      {
+        "id": "c",
+        "text": "It calls a REST API that the extension must expose",
+        "why": "assumes a network service contract rather than an executable"
+      },
+      {
+        "id": "d",
+        "text": "It loads the extension as a Java plugin compiled into the management server",
+        "why": "assumes extending CloudStack still means changing its code, which the framework avoids"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "An extension is an executable, written in any language, registered with a path on the management servers. For each action (create, start, stop and so on), CloudStack writes a JSON payload, invokes the executable and expects JSON back. That is why it can manage hypervisors and systems outside the core without code changes or host agents.",
+    "link": {
+      "title": "Extensions, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/extensions.html"
+    }
+  },
+  {
+    "id": "extensions-framework-002",
+    "question": "A team runs Proxmox VE hosts and wants to manage their instances from CloudStack. What is the intended route?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The built-in Proxmox orchestrator extension",
+        "why": "Proxmox is one of the orchestrators that ship with the Extensions Framework, so CloudStack can drive its instances through the extension without core changes."
+      },
+      {
+        "id": "b",
+        "text": "Add the Proxmox hosts to a cluster as ordinary KVM hosts",
+        "why": "reasons from Proxmox being KVM-based to it being a CloudStack KVM host, which needs the CloudStack agent and its own host management"
+      },
+      {
+        "id": "c",
+        "text": "Migrate the instances with the VMware-to-KVM import tooling first",
+        "why": "reaches for a migration feature built for a different source platform"
+      },
+      {
+        "id": "d",
+        "text": "It is not possible without changes to CloudStack's core",
+        "why": "does not know the extensions framework exists to avoid exactly that"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Proxmox is one of the orchestrators that ship with the Extensions Framework, so CloudStack can drive its instances through the extension without core changes. Proxmox is built on KVM, which makes adding its hosts as ordinary KVM hosts tempting, but a CloudStack KVM host runs the CloudStack agent under CloudStack's management. A Proxmox host stays under Proxmox's own management.",
+    "link": {
+      "title": "Extensions, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/extensions.html"
+    }
+  },
+  {
+    "id": "extensions-framework-003",
+    "question": "A team wants instances on AWS launched and stopped from the CloudStack UI and API, next to their KVM instances. What does CloudStack offer for this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An External Orchestrator extension driving the AWS side",
+        "why": "The Extensions Framework names hyperscaler orchestration, launching resources on AWS, GCP or Azure, as one of its uses."
+      },
+      {
+        "id": "b",
+        "text": "Adding AWS as an extra zone, managed through the VMware integration",
+        "why": "treats a public cloud as a hypervisor CloudStack integrates natively"
+      },
+      {
+        "id": "c",
+        "text": "A webhook that forwards instance events to the AWS API",
+        "why": "webhooks notify outside systems; they do not give CloudStack actions to run"
+      },
+      {
+        "id": "d",
+        "text": "Nothing; extensions cover only on-premises hypervisors like Proxmox",
+        "why": "reads the built-in Proxmox and Hyper-V orchestrators as the limit of the framework"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The Extensions Framework adds a resource type, the External Orchestrator. It points at a script or binary that the management server runs, passing JSON for actions such as create, start and stop. Proxmox and Hyper-V ship built in, but the same model covers bare metal, hyperscalers, network appliances and ITSM or CMDB systems. A webhook only tells another system what happened.",
+    "link": {
+      "title": "Extensions, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/extensions.html"
+    }
+  }
+]

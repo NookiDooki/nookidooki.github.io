@@ -1,0 +1,350 @@
+[
+  {
+    "id": "authentication-methods-001",
+    "question": "Why does local authentication, the default, leave CloudStack accounts exposed to whoever administers its database?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Passwords live in its database, where a DB admin can replace one with a known value",
+        "why": "With local authentication the password is stored, encrypted, in CloudStack's database, so anyone with write access to the table can reset a user's value to a known one and log in as that user."
+      },
+      {
+        "id": "b",
+        "text": "Passwords are stored in plain text, so a database administrator can read them",
+        "why": "misses that stored passwords are encrypted; the exposure is replacement, not disclosure"
+      },
+      {
+        "id": "c",
+        "text": "It does not; local passwords are held by the operating system of the management server",
+        "why": "assumes local authentication means OS accounts rather than CloudStack's own user table"
+      },
+      {
+        "id": "d",
+        "text": "Passwords are cached in the API log, which database administrators can read",
+        "why": "invents a leak path; the weak point is the copy in the database"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "With local authentication the password lives in CloudStack's database. It is encrypted, so it cannot simply be read. But anyone with write access to the table can replace one user's value with another known value and then log in as that user. That is one reason to move users to an external identity source, where the password never sits in CloudStack at all.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    }
+  },
+  {
+    "id": "authentication-methods-002",
+    "question": "A customer domain wants a CloudStack account created automatically the first time any of its directory users logs in, with no admin import step. Which LDAP linking mode fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Auto import, with the domain linked to LDAP",
+        "why": "In auto import a domain is linked to LDAP, and any user who authenticates successfully is created automatically in a new account named after them."
+      },
+      {
+        "id": "b",
+        "text": "Manual import",
+        "why": "misses that manual import needs an admin to map each user to an account before that user can log in"
+      },
+      {
+        "id": "c",
+        "text": "Auto sync, with accounts mapped to LDAP groups",
+        "why": "picks the mode that keeps users in the right pre-mapped account by group, rather than creating one per user on first login"
+      },
+      {
+        "id": "d",
+        "text": "SAML single sign-on",
+        "why": "reaches for SSO, which still needs an admin to authorise each user and is not an LDAP mode"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The three LDAP modes build on one another. Manual import maps chosen users into accounts by hand. Auto import links a domain to LDAP and creates any user who authenticates successfully, in a new account named after them. Auto sync maps existing accounts to LDAP groups and keeps users in the account that matches their group.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "**autoimport**. A domain is configured to import any User if it does not yet exist in that domain. For these Users, an Account in the same name as the User is automatically created and the User is created in that Account."
+  },
+  {
+    "id": "authentication-methods-003",
+    "question": "A domain uses LDAP auto sync. An employee leaves and is removed from the directory. What happens to their CloudStack user?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is disabled in CloudStack",
+        "why": "Auto sync checks each user in a mapped account against the current state of LDAP, and a user who no longer exists there is disabled in CloudStack."
+      },
+      {
+        "id": "b",
+        "text": "It is deleted, along with the resources of its account",
+        "why": "assumes sync mirrors deletion, when CloudStack only disables the user"
+      },
+      {
+        "id": "c",
+        "text": "Nothing until an administrator removes it by hand",
+        "why": "describes manual import, where CloudStack does not check the directory state of existing users"
+      },
+      {
+        "id": "d",
+        "text": "It is moved into a default account for unmapped users",
+        "why": "stretches the \"credentials are moved\" rule for changed group membership into a catch-all account that does not exist"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Auto sync checks each user in a mapped account against the current directory. A user who has changed group is moved to the account of their new group. A user who is no longer in the directory is disabled. Nothing is deleted, so the account and its resources stay for an administrator to deal with. Under manual import, CloudStack does not follow the directory for existing users.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "Any User that is in one of these configured Accounts will be checked against the current state of LDAP and if they exist they will be asserted to be in the right Account according to their LDAP group. If they do not exist in LDAP they will be disabled in CloudStack."
+  },
+  {
+    "id": "authentication-methods-004",
+    "question": "Two customer domains each run their own Active Directory, and each domain's users must authenticate against their own directory. How is this set up?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An LDAP configuration per domain, each pointing at that customer's directory",
+        "why": "Since 4.11 an LDAP connection can be defined per domain, so each customer domain points at its own directory through addLdapConfiguration with that domain's id."
+      },
+      {
+        "id": "b",
+        "text": "It cannot be done; one global LDAP configuration serves the whole cloud",
+        "why": "carries over an older limit; per-domain LDAP connections exist since 4.11"
+      },
+      {
+        "id": "c",
+        "text": "A separate management server per customer, each with its own global LDAP setting",
+        "why": "solves a configuration-scope problem with infrastructure"
+      },
+      {
+        "id": "d",
+        "text": "SAML for one customer and LDAP for the other, since only one directory of each type is allowed",
+        "why": "invents a one-per-type rule to explain a limit that does not exist"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "LDAP can be configured globally or per domain. addLdapConfiguration takes an optional domain id, so each customer domain points at its own directory, and several servers can be listed for one domain as replicas. The single-global-directory model predates 4.11. Neither separate management servers nor mixing protocols is needed.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "Starting with CloudStack 4.11, an LDAP connection per domain can be defined."
+  },
+  {
+    "id": "authentication-methods-005",
+    "question": "A user who logs in through LDAP asks to change their password in the CloudStack UI. What applies?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CloudStack will not change it; the password is managed in the directory",
+        "why": "With LDAP the password belongs to the directory, which CloudStack only binds to, so users are not allowed to change it in CloudStack and change it in the directory instead."
+      },
+      {
+        "id": "b",
+        "text": "The change is accepted and written back to the directory",
+        "why": "assumes CloudStack writes to LDAP, when it only binds to it to check the password"
+      },
+      {
+        "id": "c",
+        "text": "The change is accepted and kept locally, so the user then has two valid passwords",
+        "why": "imagines local and directory credentials co-existing for one user"
+      },
+      {
+        "id": "d",
+        "text": "Only a root administrator can change it, through the reset password action",
+        "why": "applies the local-account reset path to a user whose password CloudStack does not own"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "With LDAP, CloudStack checks the entered password by binding to the directory as that user. The password is the directory's, and the user changes it there. CloudStack does not write back to LDAP, and it keeps no second local password. That also removes the database hack-replace risk of local authentication.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "Once LDAP is enabled, the Users will not be allowed to changed password directly in CloudStack."
+  },
+  {
+    "id": "authentication-methods-006",
+    "question": "The SAML plugin is enabled and the identity provider is configured, yet one user's single sign-on is refused while colleagues get in. What is the most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An administrator has not authorised that user for SAML SSO against that identity provider",
+        "why": "Each user must be authorised by an admin for SSO against a specific identity provider before they can use it. Since colleagues get in, the plugin and the IdP work, which points at this one user's authorisation."
+      },
+      {
+        "id": "b",
+        "text": "The user's email in CloudStack does not match the one the identity provider returns",
+        "why": "applies OAuth2's email matching to SAML, which matches on a username attribute"
+      },
+      {
+        "id": "c",
+        "text": "The user has never logged in locally, which is needed before SSO works",
+        "why": "invents a first-local-login step; the requirement is admin authorisation"
+      },
+      {
+        "id": "d",
+        "text": "The management server was not restarted after the user was created",
+        "why": "stretches the restart needed when enabling the plugin to every user change"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Turning on SAML is not enough. Each user must be authorised for SSO against one identity provider (authorizeSamlSso, or the checkbox when adding or importing users). If colleagues get in, the plugin and the IdP work, which points at this one user's authorisation. SAML matches users on a username attribute (uid by default), not email. The management server restart is needed once, when saml2.enabled is turned on.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "the SAML plugin uses an authorization workflow where Users should be authorized by an admin using ``authorizeSamlSso`` API before those Users can use Single Sign On against a specific IDP."
+  },
+  {
+    "id": "authentication-methods-007",
+    "question": "After an external login succeeds, how do the SAML and OAuth2 plugins find the matching CloudStack user?",
+    "options": [
+      {
+        "id": "a",
+        "text": "SAML matches a username attribute from the response; OAuth2 matches the email address",
+        "why": "SAML finds users whose username matches the username attribute in the SAML response, uid by default, while OAuth2 uses the email address as the key."
+      },
+      {
+        "id": "b",
+        "text": "Both match the email address returned by the provider",
+        "why": "generalises OAuth2's key to SAML"
+      },
+      {
+        "id": "c",
+        "text": "SAML matches the email address; OAuth2 matches the username",
+        "why": "swaps the two keys"
+      },
+      {
+        "id": "d",
+        "text": "Both match the CloudStack user's UUID, which is registered with the provider",
+        "why": "assumes providers know CloudStack's internal identifiers"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "SAML looks for users whose username matches the username attribute in the SAML response (uid by default, set by saml2.user.attribute). OAuth2 uses the email address as the key. That is why a user in a specific domain names the domain on the OAuth2 login form. The two keys are easily swapped, and mixing them up explains many failed first logins.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "Email address is the key to identify the user in CloudStack."
+  },
+  {
+    "id": "authentication-methods-008",
+    "question": "Which OAuth2 providers does CloudStack support without code changes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Google and GitHub",
+        "why": "Google and GitHub are the two OAuth2 providers CloudStack supports, and any other provider needs code changes."
+      },
+      {
+        "id": "b",
+        "text": "Google and Microsoft",
+        "why": "assumes the most common enterprise identity provider is included"
+      },
+      {
+        "id": "c",
+        "text": "Keycloak and GitHub",
+        "why": "borrows Keycloak from the list of identity providers SAML was tested with"
+      },
+      {
+        "id": "d",
+        "text": "Any OpenID Connect provider, configured in global settings",
+        "why": "assumes generic OIDC support; other providers need a plugin, which means code"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Google and GitHub are the two built-in OAuth2 providers. Adding another, including a generic OpenID Connect provider, means writing a plugin. Keycloak and the enterprise IdPs are normally connected through SAML, which is why they get attached to OAuth2 by mistake.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "CloudStack currently supports Google and GitHub providers."
+  },
+  {
+    "id": "authentication-methods-010",
+    "question": "2FA is enabled for the cloud. An administrator wants it compulsory for users in one finance domain and optional for everyone else. What does that take?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Set mandate.user.2fa to true at the finance domain's level",
+        "why": "mandate.user.2fa can be set at domain level as well as globally, so setting it for the finance domain enforces 2FA there and leaves it optional elsewhere."
+      },
+      {
+        "id": "b",
+        "text": "Set mandate.user.2fa to true globally",
+        "why": "does not know the 2FA settings can be scoped to a domain"
+      },
+      {
+        "id": "c",
+        "text": "Ask each finance user to turn on 2FA in their profile",
+        "why": "confuses optional enrolment with enforcement"
+      },
+      {
+        "id": "d",
+        "text": "Switch the finance domain's provider to static PIN",
+        "why": "confuses the choice of 2FA provider with whether 2FA is required"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "enable.user.2fa and mandate.user.2fa are both off by default, and both can be set at global and at domain level. Mandating at the finance domain enforces 2FA there and leaves it optional elsewhere. A global mandate would cover everyone. Voluntary enrolment enforces nothing. The provider only changes the kind of second factor. A static PIN is also a weak one, since it is stored in CloudStack's own database.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "For admins, the following are the settings available at global and domain level to configure 2FA."
+  },
+  {
+    "id": "authentication-methods-011",
+    "question": "A provider hosts two customers in separate domains, both using TOTP for 2FA. Each customer wants its own name shown for the entry in the authenticator app. What makes that possible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The TOTP issuer, which can be configured per domain",
+        "why": "The issuer is what the authenticator app shows, and it can be set per domain, so each customer gets its own name."
+      },
+      {
+        "id": "b",
+        "text": "A separate OAuth2 provider for each customer's domain",
+        "why": "changes how users log in, not what the TOTP app displays"
+      },
+      {
+        "id": "c",
+        "text": "A static PIN per domain, which carries the customer's name",
+        "why": "a static PIN is a different 2FA method and shows nothing in an app"
+      },
+      {
+        "id": "d",
+        "text": "Nothing; the issuer is one global name for the whole cloud",
+        "why": "misses that the issuer is a per-domain setting"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "2FA works with every authentication method and can be enabled, made mandatory and given its own issuer per domain. The issuer is the label a TOTP app shows next to the code, so per-domain issuers let resold or separated customers see their own name. A static PIN is the weaker alternative to TOTP, stored in the CloudStack database, not a way to brand it.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    }
+  }
+]

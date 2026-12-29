@@ -1,0 +1,105 @@
+[
+  {
+    "id": "object-storage-001",
+    "question": "An operator hopes to move template and snapshot storage onto the new object storage pool to free up the NFS secondary storage. Will that work?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No; object storage pools serve tenants' buckets, not CloudStack's own artifacts",
+        "why": "Object storage in CloudStack is a service for tenants' buckets. CloudStack does not use it for its own artifacts such as templates and snapshots, which stay on secondary storage."
+      },
+      {
+        "id": "b",
+        "text": "Yes; once an object storage pool is added, CloudStack moves templates and snapshots to it",
+        "why": "assumes the new pool type replaces secondary storage, when the two are separate"
+      },
+      {
+        "id": "c",
+        "text": "Yes, but only for snapshots, since templates must stay on NFS",
+        "why": "invents a partial split between artifact types"
+      },
+      {
+        "id": "d",
+        "text": "Only if the provider is Ceph, which CloudStack can use for everything",
+        "why": "generalises Ceph's use as primary storage into a role for object storage pools"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Object storage in CloudStack is a service for tenants. Users create buckets and store their own objects through S3-compatible APIs. CloudStack does not use it for its own artifacts such as templates and snapshots, which stay on secondary storage. The Ceph exception mixes Ceph as a primary storage backend with Ceph as an object storage provider, which are separate roles.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  },
+  {
+    "id": "object-storage-002",
+    "question": "Which object storage providers can be registered as an object storage pool?",
+    "options": [
+      {
+        "id": "a",
+        "text": "MinIO, Ceph and Cloudian HyperStore",
+        "why": "The object storage framework is a plugin model, and its three supported providers are MinIO, Ceph and Cloudian HyperStore."
+      },
+      {
+        "id": "b",
+        "text": "Amazon S3 and OpenStack Swift",
+        "why": "recalls S3 and Swift from CloudStack's secondary storage options, a different feature"
+      },
+      {
+        "id": "c",
+        "text": "Any NFS server, exposed through S3",
+        "why": "confuses file storage with an object storage provider"
+      },
+      {
+        "id": "d",
+        "text": "Only MinIO, which CloudStack bundles",
+        "why": "assumes a single bundled backend rather than a provider framework"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The object storage framework is a plugin model with three providers: MinIO, Ceph and Cloudian HyperStore. S3 and Swift belong to secondary storage, which is a different feature. Nothing is bundled. The operator registers an existing object store.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  },
+  {
+    "id": "object-storage-003",
+    "question": "A developer wants a backup job to write files into their CloudStack bucket programmatically. What does the job use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An S3-compatible client with the bucket's URL, access key and secret key",
+        "why": "CloudStack provisions the bucket and hands out its URL, access key and secret key, and the objects themselves are written over the S3-compatible API."
+      },
+      {
+        "id": "b",
+        "text": "CloudStack's own API, calling an upload command for each object",
+        "why": "assumes object data flows through CloudStack's API rather than straight to the store"
+      },
+      {
+        "id": "c",
+        "text": "An NFS mount of the bucket on the instance",
+        "why": "treats a bucket as a file share"
+      },
+      {
+        "id": "d",
+        "text": "Attaching the bucket to the instance as a data volume",
+        "why": "treats a bucket as block storage"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack provisions the bucket and hands out its endpoint and credentials. The objects themselves are written over the S3-compatible API, which is also what the UI's own browser tab uses. CloudStack's API manages buckets but is not the data path. Buckets are neither file shares nor block devices.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "To access the bucket, UI uses the URL, access key and secret key from the bucket's details."
+  }
+]

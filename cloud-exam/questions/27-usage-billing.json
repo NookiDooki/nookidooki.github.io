@@ -1,0 +1,693 @@
+[
+  {
+    "id": "usage-billing-001",
+    "question": "Is the CloudStack usage server part of a standard management server installation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, it is an optional component installed separately",
+        "why": "The usage server is an optional, separately installed part of CloudStack, which is why a deployment can run for years without one."
+      },
+      {
+        "id": "b",
+        "text": "Yes, it runs inside the management server process",
+        "why": "assumes usage tracking is built into the core service"
+      },
+      {
+        "id": "c",
+        "text": "Yes, but it must be enabled through a global setting",
+        "why": "assumes a configuration toggle rather than a separate installation"
+      },
+      {
+        "id": "d",
+        "text": "No, it is a third-party billing product integrated through the API",
+        "why": "confuses the usage server with the external billing software it feeds"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Separately installed and optional, which is why a deployment can run for years without one. Calling it a third-party billing product draws the boundary in the wrong place, the usage server is CloudStack's own component and billing software is what sits beyond it.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "The Usage Server is an optional, separately-installed part of CloudStack that provides aggregated usage records which you can use to create billing integration for CloudStack."
+  },
+  {
+    "id": "usage-billing-002",
+    "question": "What does the usage server do with the events the management server records?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Aggregates them into usage records that the listUsageRecords API returns",
+        "why": "The usage server reads the recorded events and condenses them into records per period, which listUsageRecords returns."
+      },
+      {
+        "id": "b",
+        "text": "Forwards them unchanged, one by one, to the external billing software the provider has configured",
+        "why": "assumes the usage server is a relay rather than an aggregator"
+      },
+      {
+        "id": "c",
+        "text": "Converts them into alerts for administrators when an account exceeds its limits",
+        "why": "confuses usage tracking with monitoring"
+      },
+      {
+        "id": "d",
+        "text": "Deletes them after a retention period to control the growth of the cloud database",
+        "why": "assumes a housekeeping role"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Aggregation is the work, turning a stream of discrete events into summarised records that describe consumption over a period. Picturing the usage server as a relay straight to billing software is the natural assumption if you think of usage as a pipeline to billing, and it misses that the summarisation has to happen somewhere.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "The Usage Server works by taking data from the events log and creating summary usage records that you can access using the listUsageRecords API call."
+  },
+  {
+    "id": "usage-billing-003",
+    "question": "Usage record descriptions identify resources using what?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Resource UUIDs",
+        "why": "From version 4.13, usage record descriptions returned by listUsageRecords use CloudStack resource UUIDs instead of internal database IDs, which gives billing systems stable, externally meaningful identifiers."
+      },
+      {
+        "id": "b",
+        "text": "Internal database IDs",
+        "why": "assumes the identifiers match the database columns the events came from"
+      },
+      {
+        "id": "c",
+        "text": "Resource names, which are unique per account",
+        "why": "assumes human-readable identifiers, and assumes names are unique"
+      },
+      {
+        "id": "d",
+        "text": "The internal naming convention, such as i-5-37-VM",
+        "why": "selects a real identifier used elsewhere in the platform"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "UUIDs rather than internal IDs, which matters because billing systems consuming this data need identifiers that are stable and externally meaningful. Internal database IDs are the sharp distractor, the underlying usage_event table does carry internal IDs in columns like account_id and resource_id, and the generated records do not.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "Starting version 4.13 and above, the usage records description returned by the listUsageRecords API call will use CloudStack resource UUIDs instead of internal database IDs."
+  },
+  {
+    "id": "usage-billing-004",
+    "question": "How does CloudStack derive Allocated VM usage as distinct from Running VM usage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Allocated usage runs from VM.CREATE to VM.DESTROY, running usage from VM.START to VM.STOP",
+        "why": "Each figure is the time between a pair of events: create and destroy for allocated usage, start and stop for running usage."
+      },
+      {
+        "id": "b",
+        "text": "Allocated usage counts instances that exist, running usage samples hypervisor CPU utilisation",
+        "why": "assumes running usage is measured rather than derived from events"
+      },
+      {
+        "id": "c",
+        "text": "Allocated usage runs from VM.START to VM.STOP, running usage from VM.CREATE to VM.DESTROY",
+        "why": "inverts the two event pairs"
+      },
+      {
+        "id": "d",
+        "text": "They are the same figure, reported under two names for billing flexibility",
+        "why": "assumes redundancy rather than two genuinely different quantities"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both are derived the same way, from the interval between a pair of events, and only the pair differs. That is why a stopped instance still accrues allocated usage while accruing no running usage, which is the entire point of tracking both.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "| 2 | ALLOCATED\\_VM | Tracks the total time | | | | the Instance has been | | | | created to the time | | | | when it has been | | | | destroyed."
+  },
+  {
+    "id": "usage-billing-005",
+    "question": "A tenant stops an instance for a month and expects to be billed nothing for it. What does CloudStack's usage tracking actually record?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Allocated VM usage continues for the whole month, running VM usage stops",
+        "why": "Allocated usage tracks the time from creation to destruction, so it continues while the instance is stopped. Running usage tracks running time only, so it stops."
+      },
+      {
+        "id": "b",
+        "text": "Neither type of usage accrues while the instance is stopped",
+        "why": "assumes stopping an instance stops all consumption, which is what the tenant expects and what storage costs contradict"
+      },
+      {
+        "id": "c",
+        "text": "Both continue, since the instance still exists",
+        "why": "misses that running usage is bounded by VM.START and VM.STOP"
+      },
+      {
+        "id": "d",
+        "text": "Allocated usage stops and running usage continues until the instance is destroyed",
+        "why": "inverts which quantity survives the stop"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A stopped instance still holds its root volume and its place in the inventory, and the allocated figure is what captures that. Whether the tenant is charged for it is a billing policy decision, but the usage data distinguishes the two so that the policy can be made either way.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "| 2 | ALLOCATED\\_VM | Tracks the total time | | | | the Instance has been | | | | created to the time | | | | when it has been | | | | destroyed."
+  },
+  {
+    "id": "usage-billing-006",
+    "question": "Which type of usage does NOT use usage events?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Network usage",
+        "why": "Network usage is gathered by measuring traffic, not from usage events, which makes it the exception."
+      },
+      {
+        "id": "b",
+        "text": "Template storage usage",
+        "why": "selects a storage type, assuming events only cover compute"
+      },
+      {
+        "id": "c",
+        "text": "Allocated instance usage",
+        "why": "selects the usage type most explicitly derived from events"
+      },
+      {
+        "id": "d",
+        "text": "Volume usage",
+        "why": "selects another storage type"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Network usage is the exception to an otherwise event-driven model, which is worth knowing because it means network figures are gathered by a different mechanism and can behave differently. Template storage and volume usage are both storage types and both do use events.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "usage-billing-007",
+    "question": "Which set lists only fields that a usage event record carries?",
+    "options": [
+      {
+        "id": "a",
+        "text": "account_id, zone_id and offering_id",
+        "why": "A usage event records the owning account, the zone the resource belongs to and its service offering, among other fields."
+      },
+      {
+        "id": "b",
+        "text": "account_id, zone_id and cost",
+        "why": "assumes pricing is recorded with the event, when usage data carries no prices at all"
+      },
+      {
+        "id": "c",
+        "text": "zone_id, offering_id and user_id",
+        "why": "assumes attribution to a user, when ownership is recorded at the account level"
+      },
+      {
+        "id": "d",
+        "text": "account_id, offering_id and invoice_id",
+        "why": "assumes usage records link to invoices, when billing happens in external software"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A usage event says what was consumed, by which account, where and under which offering: account_id, zone_id, resource_id, offering_id, template_id and sizes, among others. It carries no cost, rate or invoice, because CloudStack leaves pricing to external billing software, and ownership is recorded per account, not per user.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "usage-billing-008",
+    "question": "A usage event record carries both size and virtual_size. What distinguishes them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "size is the physical size of the resource, virtual_size the virtual size, such as a template's",
+        "why": "The size field is the physical size of the resource, such as a volume or template, while virtual_size is its virtual size. Both measure the same object in two ways."
+      },
+      {
+        "id": "b",
+        "text": "size is the current consumption of the resource, virtual_size the provisioned maximum it may grow to",
+        "why": "reads the pair as used versus allocated, which is a reasonable storage metaphor and not what these fields mean"
+      },
+      {
+        "id": "c",
+        "text": "size applies to volumes and snapshots, while virtual_size applies to instances only",
+        "why": "splits the fields by resource type rather than by measurement"
+      },
+      {
+        "id": "d",
+        "text": "size is measured in bytes, while virtual_size is the same figure in gigabytes",
+        "why": "assumes a unit difference"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both describe the same object measured two ways, which matters for anything thin provisioned or linked, where the space occupied and the space presented differ substantially. Reading the pair as current consumption against a provisioned maximum is plausible, and would make the pair mean something quite different for billing.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "usage-billing-009",
+    "question": "Through which routes can usage data be queried?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The usage database, the API and CloudMonkey",
+        "why": "Usage can be queried in the database, through the API, through CloudMonkey, or by an external integration."
+      },
+      {
+        "id": "b",
+        "text": "The usage database, the API and the hypervisor's reporting tools",
+        "why": "assumes usage is gathered at the hypervisor, when it is derived from management server events"
+      },
+      {
+        "id": "c",
+        "text": "The API, CloudMonkey and the console proxy VM",
+        "why": "assigns a reporting role to a system VM that has none"
+      },
+      {
+        "id": "d",
+        "text": "The usage database only, as the API exposes no usage",
+        "why": "misses listUsageRecords, the API call that returns the usage server's summary records"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Usage data can be read from the usage database, through the API with listUsageRecords, through CloudMonkey, which is really the API route, or by an external integration. It comes from events the management server recorded, not from the hypervisor, and no system VM reports it.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "usage-billing-010",
+    "question": "An operator installs the usage server six months after the cloud went into production. Is historical usage recoverable?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes in principle: the management server writes usage events whether or not the usage service runs",
+        "why": "The management server writes usage events whether or not the usage service is running, so the data for those six months was being written to the database all along."
+      },
+      {
+        "id": "b",
+        "text": "No: usage events are only generated while the usage service is running to consume them",
+        "why": "assumes the consumer drives the production of events"
+      },
+      {
+        "id": "c",
+        "text": "No: the events are held in the management server's memory and lost at every restart",
+        "why": "assumes volatile storage for event data"
+      },
+      {
+        "id": "d",
+        "text": "Yes, by replaying six months of management server logs through the usage service",
+        "why": "assumes log parsing rather than a database table as the source"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The separation between recording and aggregating is what makes this possible, the events were written to the database all along. The correct answer is hedged with \"in principle\" deliberately, whether the usage server actually backfills that history is a separate question from whether the data exists.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "usage-billing-011",
+    "question": "A provider bills hourly and wants usage records processed every hour instead of once a day. Which setting changes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "usage.stats.job.aggregation.range, set to 60",
+        "why": "The aggregation range is the time in minutes between usage server processing jobs, so 1440 runs once a day and 60 runs every hour."
+      },
+      {
+        "id": "b",
+        "text": "usage.stats.job.exec.time, set to 01:00",
+        "why": "confuses when the job first runs each day with how often it runs"
+      },
+      {
+        "id": "c",
+        "text": "usage.sanity.check.interval, set to 1",
+        "why": "picks the interval of the data sanity check, which is counted in days and does not process usage at all"
+      },
+      {
+        "id": "d",
+        "text": "usage.aggregation.timezone, set to the provider's local zone",
+        "why": "changes which clock the day boundary follows, not how often records are produced"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The aggregation range is the gap, in minutes, between usage jobs: 1440 for daily (the default), 60 for hourly. The exec time only fixes when processing starts. With a range other than 1440, the job repeats from that time onwards at the range interval. The sanity check looks for inconsistent records before invoices go out. The timezone settings move the day boundary but leave the frequency unchanged.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "The time period in minutes between Usage Server processing jobs. For example, if you set it to 1440, the Usage Server will run once per day."
+  },
+  {
+    "id": "usage-billing-012",
+    "question": "An administrator changes usage.stats.job.exec.time in Global Settings. What has to happen before the new time is used?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Restart both the management server and the usage server",
+        "why": "The usage server is a separate service with its own process, and the documented procedure for a usage setting is to restart the management server and also the usage server."
+      },
+      {
+        "id": "b",
+        "text": "Nothing; global settings take effect as soon as they are saved",
+        "why": "generalises from settings that are dynamic; usage settings are read when the services start"
+      },
+      {
+        "id": "c",
+        "text": "Restart the management server only, since it owns global settings",
+        "why": "forgets that the separately installed usage service reads the setting too"
+      },
+      {
+        "id": "d",
+        "text": "Wait for the next usage sanity check, which reloads usage settings",
+        "why": "assigns a reload role to the sanity check, which only validates records"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The usage server is a separate service with its own process. The docs' procedure for any usage setting ends with restarting both cloudstack-management and cloudstack-usage. Restarting only the management server is the classic mistake, because the setting is edited in the management UI. Some global settings are dynamic, but these are not documented as such. The sanity check audits data and reloads nothing.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "Restart the Management Server (as usual with any global configuration change) and also the Usage Server:"
+  },
+  {
+    "id": "usage-billing-015",
+    "question": "With daily aggregation, an instance is deployed at noon, stopped at 18:00 and started again at 23:00, and keeps running past midnight. What does that day's usage show for it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "7 hours of running usage and 12 hours of allocated usage",
+        "why": "Running usage counts from start to stop, 6 hours from noon to 18:00 plus 1 hour from 23:00 to midnight. Allocated usage counts from creation regardless of state, 12 hours from noon to midnight."
+      },
+      {
+        "id": "b",
+        "text": "12 hours of running usage and 12 hours of allocated usage",
+        "why": "counts the stopped hours as running, merging the two usage types"
+      },
+      {
+        "id": "c",
+        "text": "7 hours of running usage and 7 hours of allocated usage",
+        "why": "assumes allocation stops with the instance, when it runs from creation to destruction"
+      },
+      {
+        "id": "d",
+        "text": "7 hours of running usage and 24 hours of allocated usage",
+        "why": "charges allocation for the whole day, before the instance existed"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Running usage counts from start to stop: noon to 18:00 is 6 hours and 23:00 to midnight is 1, so 7. Allocated usage counts from creation to destruction regardless of state: noon to midnight is 12. The usual errors are treating stopped time as running, tying allocation to running state, or starting allocation before the instance was created.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "An Instance could have been deployed at noon on that day, stopped at 6pm on that day, then started up again at 11pm. When usage is calculated on that day, there will be 7 hours of running Instance usage (usage type 1) and 12 hours of allocated Instance usage (usage type 2)."
+  },
+  {
+    "id": "usage-billing-016",
+    "question": "A customer disputes an invoice line: the usage record runs from 00:00 to 23:59:59, but their instance was started at 14:00. Is the record wrong?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No, the dates are the window the usage was calculated over, not when the instance started",
+        "why": "The start and end dates give the time range within which usage was calculated, not when the instance started or stopped. With daily aggregation that window is midnight to 23:59:59."
+      },
+      {
+        "id": "b",
+        "text": "Yes, the start date should read 14:00, which is the time the instance was actually started",
+        "why": "reads the record's dates as the resource's own lifecycle times"
+      },
+      {
+        "id": "c",
+        "text": "Yes, because a 00:00 to 23:59:59 window means the instance was billed for the whole day",
+        "why": "infers the quantity from the window, when the raw usage figure is a separate field"
+      },
+      {
+        "id": "d",
+        "text": "No, but only because usage records are always rounded up to whole days of usage",
+        "why": "right verdict, wrong reason; the usage amount is not rounded to the window"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "With daily aggregation, each record covers midnight to 23:59:59 of the day, and the raw usage inside it is the hours actually used. The dates say when usage was measured, not when the instance ran. Reading the window as the instance's own times or as the quantity used is the mistake, and no rounding to whole days takes place either.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "Note: The start date is not the time an Instance was started, and the end date is not the time when an Instance was stopped. The start and end dates give the time range within which usage was calculated."
+  },
+  {
+    "id": "usage-billing-017",
+    "question": "In one day, a user downloads 10 MB to an instance and uploads 1 MB from it. How does network usage report this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "As two records, one for the bytes received and one for the bytes sent",
+        "why": "Network usage keeps the two directions apart, so a day with a download and an upload gives one record for the bytes received and one for the bytes sent."
+      },
+      {
+        "id": "b",
+        "text": "As one record of 11 MB, since transfer is billed in total",
+        "why": "assumes directions are summed, when sent and received are separate usage types"
+      },
+      {
+        "id": "c",
+        "text": "As two usage events, NETWORK.IN and NETWORK.OUT, logged when each transfer happens",
+        "why": "assumes network usage is event-driven like instance usage, when it does not use usage events"
+      },
+      {
+        "id": "d",
+        "text": "Only as the 10 MB received, since uploads are not metered",
+        "why": "assumes only one direction is billable"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Network usage keeps the two directions apart, so a day with traffic both ways gives one record for bytes received and one for bytes sent. It is also the one usage type that does not come from usage events, so no event is logged per transfer. Summing the directions into one record, or dropping one of them, misreads how the records are kept.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    },
+    "quote": "If a User downloads 10 MB and uploads 1 MB in one day, there will be two records, one showing the 10 megabytes received and one showing the 1 megabyte sent."
+  },
+  {
+    "id": "usage-billing-018",
+    "question": "A provider with three management servers worries that usage processing stops if the one node running the usage server fails. What does the documentation recommend?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Install the usage server on at least two management servers; the instances coordinate the processing between them",
+        "why": "With multiple management servers, the usage server may be installed on any number of them and the copies coordinate the processing. For availability, the documentation recommends at least two."
+      },
+      {
+        "id": "b",
+        "text": "Nothing can be done, because only one usage server may exist in a cloud without double-counting usage",
+        "why": "assumes two usage servers would double-count, when they coordinate"
+      },
+      {
+        "id": "c",
+        "text": "Rely on the management servers, which take over and process the usage records themselves whenever the usage server is down",
+        "why": "the management server keeps writing usage events, but turning them into usage records is the usage server's job"
+      },
+      {
+        "id": "d",
+        "text": "Put the usage server on a separate node behind the management servers' load balancer, so it fails over too",
+        "why": "treats usage processing as request traffic that a load balancer could spread"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The usage server is an optional component that can be installed on any number of management servers, and the copies coordinate the work. For availability, the guidance is at least two. Two usage servers do not conflict, the management server only records events and does not process them into records, and a scheduled job does not belong behind a load balancer.",
+    "link": {
+      "title": "Additional Installation Options, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/optional_installation.html"
+    },
+    "quote": "When multiple Management Servers are present, the Usage Server may be installed on any number of them. The Usage Servers will coordinate usage processing. A site that is concerned about availability should install Usage Servers on at least two Management Servers."
+  },
+  {
+    "id": "usage-billing-019",
+    "question": "An analyst sums raw_usage from the cloud_usage.cloud_usage table for one month, filtered on usage_type = 1, grouped per account and instance. What does the result measure?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hours each instance was running that month",
+        "why": "Usage type 1 is RUNNING_VM, so the summed raw usage is the running hours per instance."
+      },
+      {
+        "id": "b",
+        "text": "Hours each instance existed, running or stopped",
+        "why": "describes ALLOCATED_VM, usage type 2, which also counts stopped time"
+      },
+      {
+        "id": "c",
+        "text": "Bytes each instance sent over the network",
+        "why": "describes NETWORK_BYTES_SENT, usage type 4"
+      },
+      {
+        "id": "d",
+        "text": "Gigabytes of root volume each instance used",
+        "why": "describes VOLUME usage, type 6, which is tracked per volume"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Every usage record carries a numeric usage type, and the list of types fixes what each number means: 1 is RUNNING_VM, 2 is ALLOCATED_VM, 4 and 5 are network bytes sent and received, 6 is volume usage. Filtering on 1 and summing raw_usage therefore gives running hours. The easy mix-up is with allocated time, which keeps counting while an instance is stopped.",
+    "link": {
+      "title": "Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "usage-billing-020",
+    "question": "A provider wants to send its customers invoices based on what they used in CloudStack. How is this normally done?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A separate billing product reads CloudStack's usage data and invoices from it",
+        "why": "CloudStack supplies the usage data; a billing product applies the prices and makes the invoices."
+      },
+      {
+        "id": "b",
+        "text": "The usage server produces invoices itself once prices are configured",
+        "why": "gives the usage server a billing role; it summarises usage records and leaves pricing and invoicing to other software"
+      },
+      {
+        "id": "c",
+        "text": "The management server emails each account a monthly invoice",
+        "why": "confuses alert emails with billing; CloudStack sends no invoices"
+      },
+      {
+        "id": "d",
+        "text": "Each account exports its own events log and calculates the cost",
+        "why": "skips the usage server, which exists to turn events into usage records"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack's job ends at usage: the usage server turns events into summarised usage records that can be read through the database, the API or CloudMonkey. Pricing and invoicing are done by billing software that integrates with that data. Expecting CloudStack itself to invoice is the misreading.",
+    "link": {
+      "title": "Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "usage-billing-021",
+    "question": "A provider in Amsterdam (UTC+1) notices that each daily usage record runs from 01:00 to 01:00 local time rather than from midnight. Which usage setting explains this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "usage.aggregation.timezone, which is still at its default of GMT",
+        "why": "Usage is aggregated in the timezone this setting names, GMT by default, and midnight GMT is 01:00 in Amsterdam."
+      },
+      {
+        "id": "b",
+        "text": "usage.execution.timezone, which sets the timezone the job runs in",
+        "why": "decides when the job runs, not where the aggregation day begins and ends"
+      },
+      {
+        "id": "c",
+        "text": "usage.stats.job.exec.time, which is set to 01:00",
+        "why": "the run time says when processing happens, not which hours a day covers"
+      },
+      {
+        "id": "d",
+        "text": "direct.network.stats.interval, which is set to 86400 seconds",
+        "why": "only paces network statistics collection from the traffic monitor"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Two timezone settings look alike. usage.aggregation.timezone decides the boundaries of the period being summarised, and its default is GMT, so for a UTC+1 provider the day starts at 01:00 local. usage.execution.timezone and usage.stats.job.exec.time only decide when the job runs. Changing the run time would not move the day boundary at all.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  },
+  {
+    "id": "usage-billing-022",
+    "question": "A usage server has usage.stats.job.exec.time set to 00:15, usage.stats.job.aggregation.range set to 1440 and direct.network.stats.interval set to 86400. When does the usage aggregation job run, and how much time does each run summarise?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Once a day at 00:15, each run covering one day",
+        "why": "The exec time 00:15 sets when the job runs, and an aggregation range of 1440 minutes is a day."
+      },
+      {
+        "id": "b",
+        "text": "Every 15 minutes, each run covering 1440 records",
+        "why": "reads 00:15 as an interval and 1440 as a count rather than minutes"
+      },
+      {
+        "id": "c",
+        "text": "Once a day at midnight, each run covering one hour",
+        "why": "assumes the daily default time and the hourly range of 60, and ignores the values that are set"
+      },
+      {
+        "id": "d",
+        "text": "Every 86400 seconds from start-up, each run covering one day",
+        "why": "borrows the network statistics interval, which is a different setting"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Two settings shape the job: usage.stats.job.exec.time is the clock time it runs, here 00:15, and usage.stats.job.aggregation.range is how many minutes each run summarises, here 1440, a day. The 86400 next to them is the network statistics interval, in seconds, and does not schedule this job.",
+    "link": {
+      "title": "Working with Usage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/usage.html"
+    }
+  }
+]

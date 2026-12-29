@@ -1,0 +1,384 @@
+[
+  {
+    "id": "vmware-001",
+    "question": "How does CloudStack communicate with ESXi hosts in a vSphere cluster?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It does not communicate with them directly, all integration goes through the vCenter API",
+        "why": "With VMware, every cluster is managed by a vCenter server that is registered with CloudStack, and CloudStack never talks to the ESXi hosts directly. vCenter is the only integration path."
+      },
+      {
+        "id": "b",
+        "text": "Through a CloudStack agent installed on each ESXi host in the cluster",
+        "why": "applies the KVM model, where each host runs a CloudStack agent"
+      },
+      {
+        "id": "c",
+        "text": "Directly with a designated ESXi host that acts as the master of the cluster",
+        "why": "applies the XenServer pool master model"
+      },
+      {
+        "id": "d",
+        "text": "Directly with each ESXi host, with vCenter used only for the initial discovery of the cluster",
+        "why": "treats vCenter as a bootstrap mechanism rather than the permanent path"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "vCenter is the only path, and CloudStack never talks to ESXi directly. This makes three distinct integration models across the three hypervisor families, per-host agent for KVM, pool master for XenServer, and a management API for VMware. The per-host agent and the cluster master answers are each correct for one of the other two hypervisors.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "When VMware is used, every VMware cluster is managed by a vCenter server. An Administrator must register the vCenter server with CloudStack."
+  },
+  {
+    "id": "vmware-002",
+    "question": "An operator needs to put a VMware host into maintenance mode. What is the correct order of operations?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Disable DRS, then enter CloudStack maintenance mode, then enter vCenter maintenance mode",
+        "why": "DRS is disabled first so vCenter cannot relocate workloads behind CloudStack's back, then CloudStack maintenance migrates the instances off the host, and only then is vCenter maintenance mode entered."
+      },
+      {
+        "id": "b",
+        "text": "Enter vCenter maintenance mode, then CloudStack maintenance mode, then disable DRS",
+        "why": "starts at the hypervisor layer, which lets vCenter move workloads before CloudStack knows about it"
+      },
+      {
+        "id": "c",
+        "text": "Enter CloudStack maintenance mode only, CloudStack instructs vCenter",
+        "why": "assumes the orchestrator drives the whole sequence"
+      },
+      {
+        "id": "d",
+        "text": "Disable DRS, then enter vCenter maintenance mode, CloudStack detects the change automatically",
+        "why": "omits the CloudStack step and relies on state reconciliation"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "DRS goes first because leaving it active means vCenter may relocate workloads while CloudStack still believes them to be where they were. CloudStack then evacuates on its own terms before vCenter is told. The general principle is worth carrying, the layer that holds the authoritative record is quiesced before the layer underneath it.",
+    "link": {
+      "title": "Adding Hosts, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/hosts.html"
+    },
+    "quote": "Place the host into CloudStack's \"scheduled maintenance\" mode. This does not invoke the vCenter maintenance mode, but only causes Instances to be migrated off the host"
+  },
+  {
+    "id": "vmware-003",
+    "question": "Where are VMware clusters created, and what happens when one is added to CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In vCenter; adding the cluster to CloudStack then brings in all its hosts automatically",
+        "why": "The cluster of hosts is created in vCenter, and the entire cluster is then added to CloudStack, so its hosts come in with it rather than being registered one by one."
+      },
+      {
+        "id": "b",
+        "text": "CloudStack creates them in vCenter itself when the cluster's first ESXi host is added",
+        "why": "assumes CloudStack provisions vCenter objects rather than consuming them"
+      },
+      {
+        "id": "c",
+        "text": "In vCenter, but each ESXi host must then be added to CloudStack one by one by its address",
+        "why": "applies the per-host registration model from KVM"
+      },
+      {
+        "id": "d",
+        "text": "CloudStack imports the whole vCenter datacentre, with all its clusters, when the zone is created",
+        "why": "assumes datacentre-level import rather than cluster-level"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The cluster is a vCenter construct that CloudStack consumes, and the hosts follow the cluster in. This is the same import-the-group pattern as XenServer pools and the opposite of KVM's host-by-host registration. Importing the whole vCenter datacentre is close but wrong on scope, the datacentre is associated with the zone while clusters are added individually.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "For vSphere servers, we recommend creating the cluster of hosts in vCenter and then adding the entire cluster to CloudStack."
+  },
+  {
+    "id": "vmware-004",
+    "question": "In a VMware-backed zone, what does the VMware traffic label in CloudStack's physical networking configuration map to?",
+    "options": [
+      {
+        "id": "a",
+        "text": "vSwitch names",
+        "why": "On VMware the traffic label is set to the name of the vSwitch used for each traffic type, and CloudStack is configured to use those vSwitches."
+      },
+      {
+        "id": "b",
+        "text": "Linux bridge names",
+        "why": "applies the KVM mapping mechanism"
+      },
+      {
+        "id": "c",
+        "text": "NIC bond names",
+        "why": "applies the XenServer mechanism, where bonds are named to match labels"
+      },
+      {
+        "id": "d",
+        "text": "vCenter port group identifiers",
+        "why": "selects a plausible adjacent vSphere object"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The label maps to vSwitch names, with distributed switches also supported. All three hypervisors use a traffic label concept and all three point it at something different, which is why vCenter port groups make the instructive distractor, a real vSphere object that is not the one used.",
+    "link": {
+      "title": "Host VMware vSphere Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/vsphere.html"
+    },
+    "quote": "Take note of the vSwitch names you have used for each traffic type. You will configure CloudStack to use these vSwitches."
+  },
+  {
+    "id": "vmware-005",
+    "question": "A team wants to build a basic zone using security groups for tenant isolation, on existing vSphere infrastructure. What is the problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Security groups in basic networking zones are not supported on vSphere, only on XenServer and KVM",
+        "why": "The hypervisor feature matrix marks security groups in basic zones as unsupported on vSphere, while XenServer and KVM support them, because security groups are enforced by the hypervisor host."
+      },
+      {
+        "id": "b",
+        "text": "Basic zones are not supported on vSphere at all, whatever isolation method is chosen",
+        "why": "over-generalises from the security group limitation to the zone type"
+      },
+      {
+        "id": "c",
+        "text": "Security groups work on vSphere, but only once the hosts use distributed virtual switches",
+        "why": "treats an unsupported feature as a configuration requirement"
+      },
+      {
+        "id": "d",
+        "text": "There is no problem, because security groups are enforced by CloudStack independently of the hypervisor",
+        "why": "assumes CloudStack features are uniformly available, when security groups depend on host-level enforcement"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Security groups are enforced by the hypervisor host, which is why support varies by hypervisor rather than being a CloudStack-level feature. Believing security groups are hypervisor independent is what turns this into a design failure rather than a lookup, someone who assumes uniformity does not check the matrix before committing to a topology.",
+    "link": {
+      "title": "Small-Scale Deployment, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/choosing_deployment_architecture.html"
+    },
+    "quote": "| Security groups in zones that use | Yes | No | Yes | Yes | ? | No |"
+  },
+  {
+    "id": "vmware-006",
+    "question": "An operator wants instances to keep both their root disk and their data disks on the host's own local storage. Which hypervisor rules that out?",
+    "options": [
+      {
+        "id": "a",
+        "text": "vSphere",
+        "why": "With vSphere, CloudStack supports local disk but not as a data disk."
+      },
+      {
+        "id": "b",
+        "text": "XenServer",
+        "why": "supports local disk for data disks as well"
+      },
+      {
+        "id": "c",
+        "text": "KVM",
+        "why": "supports local disk for data disks as well"
+      },
+      {
+        "id": "d",
+        "text": "All three of them",
+        "why": "treats a gap in one hypervisor as a limit of local storage itself"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack supports local disk on XenServer, vSphere and KVM, and snapshots of it on all three. Using local disk for data disks is where they differ: XenServer and KVM can, vSphere cannot. In the feature table quoted below, the columns are XenServer, vSphere and KVM, in that order.",
+    "link": {
+      "title": "Choosing a Deployment Architecture, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/choosing_deployment_architecture.html"
+    },
+    "quote": "Local disk as data disk | Yes | No | Yes"
+  },
+  {
+    "id": "vmware-007",
+    "question": "Which primary storage types support over-provisioning, and how does vSphere differ from the other hypervisors?",
+    "options": [
+      {
+        "id": "a",
+        "text": "NFS on all three, with vSphere additionally supporting over-provisioning on iSCSI",
+        "why": "The storage matrix lists NFS for over-provisioning on every hypervisor, and vSphere alone adds iSCSI, which it supports through VMFS."
+      },
+      {
+        "id": "b",
+        "text": "NFS on all three, with no hypervisor-specific differences",
+        "why": "assumes uniformity across the row"
+      },
+      {
+        "id": "c",
+        "text": "iSCSI on all three, with vSphere additionally supporting it on NFS",
+        "why": "inverts which protocol is the common case"
+      },
+      {
+        "id": "d",
+        "text": "Over-provisioning is a CloudStack setting that applies independently of the storage type in use",
+        "why": "treats it as a policy rather than a capability of the storage layer"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "NFS is the common case and vSphere extends it to iSCSI through VMFS. The idea that over-provisioning is a pure CloudStack setting is worth ruling out, because there is a CloudStack-side setting, but it can only be used where the storage type supports it, so the capability boundary comes first.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "**Storage over-provisioning** NFS and iSCSI NFS NFS No"
+  },
+  {
+    "id": "vmware-008",
+    "question": "On vSphere, how are iSCSI and Fibre Channel primary storage presented to CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "As VMFS datastores",
+        "why": "The storage matrix lists VMFS for both iSCSI and Fibre Channel on vSphere, so both block protocols reach CloudStack as VMFS datastores."
+      },
+      {
+        "id": "b",
+        "text": "Directly as iSCSI targets and Fibre Channel LUNs",
+        "why": "assumes CloudStack addresses the block device, as it can on KVM"
+      },
+      {
+        "id": "c",
+        "text": "As NFS exports created by vCenter",
+        "why": "assumes protocol conversion that does not occur"
+      },
+      {
+        "id": "d",
+        "text": "Through an existing storage repository, as on XenServer",
+        "why": "applies the XenServer SR concept to vSphere"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both block protocols reach CloudStack as VMFS datastores on vSphere, which is consistent with the wider pattern that VMware integration happens through VMware's own abstractions rather than beneath them. The existing storage repository answer names the XenServer mechanism, where Fibre Channel is used via an existing SR.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "**iSCSI support** VMFS Clustered LVM Yes, via Shared Mountpoint No **Fiber Channel support** VMFS Yes, via Existing SR Yes, via Shared Mountpoint No"
+  },
+  {
+    "id": "vmware-009",
+    "question": "Beyond reaching secondary storage, what additional connectivity does the secondary storage VM require in a VMware-backed zone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It must be able to communicate with vCenter",
+        "why": "In a VMware zone the secondary storage VM handles VMware-specific tasks such as snapshots and private template creation, and it needs to communicate with vCenter to do them."
+      },
+      {
+        "id": "b",
+        "text": "It must reach each ESXi host directly",
+        "why": "assumes the SSVM bypasses vCenter even though CloudStack does not"
+      },
+      {
+        "id": "c",
+        "text": "It requires no additional connectivity beyond other zone types",
+        "why": "assumes the SSVM's requirements are hypervisor independent"
+      },
+      {
+        "id": "d",
+        "text": "It must reach the vSphere distributed switch management interface",
+        "why": "selects a plausible vSphere component with no SSVM dependency"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The secondary storage VM handles VMware-specific tasks such as snapshots and private template creation, and it needs vCenter to do so. Reaching each ESXi host directly is the natural guess if you think of the SSVM as a data mover, and it is wrong for the same reason CloudStack itself does not reach ESXi directly.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "vmware-012",
+    "question": "VMware Host Profiles are recommended when building a cluster for CloudStack. What problem do they prevent?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hosts configured differently, such as vSwitch names CloudStack maps to",
+        "why": "Host Profiles keep every host in the cluster identically configured, which matters because CloudStack maps traffic labels to vSwitch names on each host."
+      },
+      {
+        "id": "b",
+        "text": "CloudStack registering each host on its own instead of through the vCenter cluster",
+        "why": "confuses host configuration with host registration, which adding the vCenter cluster already handles"
+      },
+      {
+        "id": "c",
+        "text": "DRS moving instances while a host enters CloudStack maintenance",
+        "why": "links a configuration tool to the maintenance sequence, where DRS is disabled by hand"
+      },
+      {
+        "id": "d",
+        "text": "The SSVM losing its connection to vCenter during upgrades",
+        "why": "attaches an unrelated connectivity requirement to host profiles"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack treats the hosts of a cluster as interchangeable and maps physical networks to vSwitch names through traffic labels, so a host whose configuration drifts no longer matches what CloudStack expects of it. Host Profiles keep every host the same. Cluster registration, DRS and the SSVM's vCenter access are separate matters that Host Profiles do not touch.",
+    "link": {
+      "title": "Host VMware vSphere Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/vsphere.html"
+    }
+  },
+  {
+    "id": "vmware-013",
+    "question": "Before a vSphere cluster can be added to a CloudStack zone, which link between vCenter and CloudStack has to be in place?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The vCenter datacentre that holds the cluster is associated with the zone",
+        "why": "The deployment steps require the vCenter datacentre to be associated with the zone; clusters are then added from it, hosts and all."
+      },
+      {
+        "id": "b",
+        "text": "Each ESXi host is registered in CloudStack before its cluster is added",
+        "why": "reverses the order; adding the cluster brings in its hosts, and CloudStack never talks to ESXi hosts directly"
+      },
+      {
+        "id": "c",
+        "text": "The vCenter server is mapped to a pod, since a pod holds one vCenter per rack",
+        "why": "attaches vCenter to the wrong level of the hierarchy; the association is with the zone"
+      },
+      {
+        "id": "d",
+        "text": "The secondary storage VM has started, so it can copy the cluster's templates",
+        "why": "the SSVM does need to reach vCenter, but it is not what links a cluster to a zone"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack works with vSphere through vCenter alone, and it maps vCenter's structure onto its own: a vCenter datacentre is associated with a CloudStack zone, and clusters built in vCenter are then added to that zone, which brings in their hosts automatically. Registering hosts one by one, or tying vCenter to a pod, puts the link at the wrong level.",
+    "link": {
+      "title": "Configuration, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    }
+  }
+]

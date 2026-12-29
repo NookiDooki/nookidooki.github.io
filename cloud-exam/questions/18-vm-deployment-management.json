@@ -1,0 +1,828 @@
+[
+  {
+    "id": "vm-deployment-management-001",
+    "question": "When deploying an instance from a template, what does the selected disk offering apply to?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Additional data disks only, since the template defines the root disk",
+        "why": "When deploying from a template, the template already defines the root disk, so the disk offering only applies to additional data disks."
+      },
+      {
+        "id": "b",
+        "text": "The root disk, which the disk offering sizes",
+        "why": "applies the ISO deployment behaviour to template deployment"
+      },
+      {
+        "id": "c",
+        "text": "Both the root disk and any data disks, sized identically",
+        "why": "assumes one offering governs every volume attached"
+      },
+      {
+        "id": "d",
+        "text": "Nothing, disk offerings apply only to volumes attached after creation",
+        "why": "assumes the offering cannot be chosen at deployment time"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The template already carries the root disk, so the disk offering you pick covers data disks. Overriding the offering of the root disk is a separate choice. Sizing the root disk with the disk offering is correct for the ISO case and wrong here, which is the entire point: the same field means different things depending on whether you deploy from a template or from an ISO.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-002",
+    "question": "A user deploys an instance from an ISO rather than a template and needs a 200 GB root disk. Where is that size set?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the disk offering, which sizes the root disk when deploying from ISO",
+        "why": "With no template there is no predefined root disk, so when deploying from an ISO the disk offering sets the size of the root disk."
+      },
+      {
+        "id": "b",
+        "text": "In the compute offering, which always governs root disk size",
+        "why": "assumes root disk sizing belongs to the compute offering in every case"
+      },
+      {
+        "id": "c",
+        "text": "It cannot be set at deployment time, so the root volume must be resized afterwards",
+        "why": "assumes ISO deployment produces a fixed default root disk"
+      },
+      {
+        "id": "d",
+        "text": "In the template, which is unused when deploying from ISO",
+        "why": "selects a component that is explicitly absent from this deployment path"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "With no template there is no predefined root disk, so the disk offering takes that job. The compute offering is close enough to be tempting, because compute offerings can carry root volume specifications, but in the ISO path it is the disk offering that sizes the root disk.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-003",
+    "question": "During instance creation the guest template must reach primary storage. Which component performs that copy?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The hypervisor host, except on VMware where the secondary storage VM does it",
+        "why": "The copy to primary storage is performed by the hypervisor host, not the SSVM, with VMware as the exception where the secondary storage VM does it."
+      },
+      {
+        "id": "b",
+        "text": "The hypervisor host in all cases, whichever hypervisor the cluster runs",
+        "why": "misses the VMware exception, which is easy to do since the general rule is stated more prominently"
+      },
+      {
+        "id": "c",
+        "text": "The secondary storage VM in all cases, since it owns secondary storage",
+        "why": "assumes the SSVM handles everything touching secondary storage"
+      },
+      {
+        "id": "d",
+        "text": "The management server, which streams the template between the two storage tiers over the management network",
+        "why": "puts the control plane in the data path"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The rule has an exception and the exception is VMware, which is consistent with the wider pattern that VMware integration routes through VMware's own components rather than through the host directly. Giving the SSVM every copy is the overreach worth catching: the SSVM's remit is secondary storage, not every operation that begins there.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-004",
+    "question": "In what order does CloudStack select infrastructure during instance deployment?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pod, cluster and host first, then primary storage",
+        "why": "Compute placement comes first: the planner and host allocator choose the cluster and host, and the volume allocator then picks storage pools in that cluster."
+      },
+      {
+        "id": "b",
+        "text": "Primary storage first, then the host that can reach it",
+        "why": "assumes storage availability drives compute placement"
+      },
+      {
+        "id": "c",
+        "text": "Host and storage are selected simultaneously and reconciled",
+        "why": "assumes parallel selection rather than a sequence"
+      },
+      {
+        "id": "d",
+        "text": "The network is selected first, then compute, then storage",
+        "why": "promotes network creation to a placement decision, when it precedes placement without constraining it"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Compute placement comes first and storage follows, which matches the planner then allocator sequence. Putting the network first confuses ordering with dependency: the network is indeed created first if it does not exist, but that is a prerequisite rather than a step in choosing where the instance lands.",
+    "link": {
+      "title": "VM and Volume Allocators, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/vm_volume_allocators.html"
+    },
+    "quote": "Volume allocator returns suitable storage pools available in the cluster where volumes of the given instance can be created."
+  },
+  {
+    "id": "vm-deployment-management-005",
+    "question": "What is created from the system VM template during deployment of the first instance on a new network?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The virtual router for that network",
+        "why": "The virtual router is built from the system VM template, and any new virtual router in the zone picks up that template."
+      },
+      {
+        "id": "b",
+        "text": "The guest instance itself",
+        "why": "assumes guest instances derive from the system VM template"
+      },
+      {
+        "id": "c",
+        "text": "A secondary storage VM dedicated to the network",
+        "why": "assumes per-network storage infrastructure"
+      },
+      {
+        "id": "d",
+        "text": "Nothing, the system VM template is used only at zone creation",
+        "why": "assumes system VMs are provisioned once per zone"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The virtual router is built from the system VM template, which is why upgrading that template is how routers get patched. The distinction worth holding is that guest instances come from guest templates, and the two template types are never interchangeable.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "Any new virtual router created in this Zone automatically picks up this Template."
+  },
+  {
+    "id": "vm-deployment-management-006",
+    "question": "Which operation is offered only while an instance is stopped?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Assigning the instance to a different account",
+        "why": "Assigning an instance to another account appears only among the stopped-instance operations, alongside resetting user data, the SSH key pair and affinity."
+      },
+      {
+        "id": "b",
+        "text": "Taking a VM snapshot of the instance",
+        "why": "inverts the pair, VM snapshots are a running-instance operation"
+      },
+      {
+        "id": "c",
+        "text": "Attaching an ISO to the instance's CD drive",
+        "why": "selects an operation available in both states"
+      },
+      {
+        "id": "d",
+        "text": "Migrating the instance to another host or pool",
+        "why": "selects an operation available in both states, though what it migrates differs"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Reassigning ownership, resetting user data, resetting the SSH key pair and changing affinity are all stopped-only. Migration is the instructive near miss: it is offered in both states, but a running instance migrates between hosts while a stopped one migrates between primary storage pools.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-007",
+    "question": "What does migration mean for a running instance versus a stopped one?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A running instance migrates between hosts, a stopped instance migrates between primary storage pools",
+        "why": "A running instance is live migrated between hosts, while a stopped instance has no running process to move, so its volumes are moved between storage pools."
+      },
+      {
+        "id": "b",
+        "text": "Both migrate between hosts, but a stopped instance has to be started again on the new host afterwards",
+        "why": "assumes migration always means compute relocation"
+      },
+      {
+        "id": "c",
+        "text": "A running instance migrates between primary storage pools, while a stopped one migrates between hosts",
+        "why": "inverts the two"
+      },
+      {
+        "id": "d",
+        "text": "Both migrate between storage pools only; the host is chosen at deployment and stays fixed",
+        "why": "assumes host placement is fixed for the instance's lifetime"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The same menu entry does different work depending on state, because a stopped instance has no running process to relocate while its disks remain movable. Swapping the two is the direct inversion and the likely error if the distinction was learned as a list rather than as a consequence of state.",
+    "link": {
+      "title": "About Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "The CloudStack administrator can move a stopped Instance's volumes from one storage pool to another within the cluster."
+  },
+  {
+    "id": "vm-deployment-management-009",
+    "question": "Which snapshot operation is offered on a running instance, and which on a stopped one?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A VM snapshot on a running instance, a volume snapshot on a stopped one",
+        "why": "A VM snapshot captures memory as well as disk, so it needs a running instance. A stopped instance has no memory state, so it is offered a volume snapshot instead."
+      },
+      {
+        "id": "b",
+        "text": "A volume snapshot on running, a VM snapshot on stopped",
+        "why": "inverts the pair"
+      },
+      {
+        "id": "c",
+        "text": "Both types are offered in both states",
+        "why": "assumes snapshot capability is state independent"
+      },
+      {
+        "id": "d",
+        "text": "Neither, snapshots are taken from the volume view rather than the instance",
+        "why": "assumes the operation lives elsewhere in the interface"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A VM snapshot captures memory as well as disk, which requires a running instance to capture. Once stopped there is no memory state, so the volume snapshot is what remains. This also explains why volume snapshots of running instances are disabled by default on KVM.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-010",
+    "question": "A system VM is named s-1-VM. What does the s indicate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is a secondary storage VM",
+        "why": "The first letter of a system VM name is its role, and s stands for secondary storage VM."
+      },
+      {
+        "id": "b",
+        "text": "It is a system VM, as opposed to a user instance",
+        "why": "reads the role letter as a category marker rather than as a specific role"
+      },
+      {
+        "id": "c",
+        "text": "It is a storage-attached instance",
+        "why": "invents a category from the letter"
+      },
+      {
+        "id": "d",
+        "text": "It runs on shared rather than local storage",
+        "why": "assumes the prefix encodes placement"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The first letter is the role, s for secondary storage VM, v for console proxy, r for virtual router. Reading s as \"system\" is the error worth catching, because every system VM name starts with a role letter, so reading s as meaning system would make all three names begin with the same letter.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-011",
+    "question": "A guest instance is named i-5-37-VM. What do the numbers identify?",
+    "options": [
+      {
+        "id": "a",
+        "text": "5 is the account ID from the account table, 37 the instance ID from the vm_instance table",
+        "why": "Guest instance names carry the account ID from the account table first and the instance ID from the vm_instance table second."
+      },
+      {
+        "id": "b",
+        "text": "5 is the ID of the zone it runs in, 37 the instance ID from the vm_instance table",
+        "why": "assumes the first number encodes location rather than ownership"
+      },
+      {
+        "id": "c",
+        "text": "5 is the instance ID from the vm_instance table, 37 is the account ID",
+        "why": "reverses the two fields"
+      },
+      {
+        "id": "d",
+        "text": "5 is the domain ID from the domain table, 37 is the account ID from the account table",
+        "why": "shifts both fields one position up the ownership hierarchy"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Account first, then instance, both taken from database table IDs. This is worth knowing for troubleshooting rather than for its own sake: a name on a hypervisor host tells you which account owns the workload without needing the UI.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-012",
+    "question": "How do system VM names differ structurally from user instance names?",
+    "options": [
+      {
+        "id": "a",
+        "text": "System VM names carry role and instance ID, user instance names insert an account ID between the two",
+        "why": "System VM names follow role and instance ID, while guest names add the account ID between them, because system VMs have no owning account."
+      },
+      {
+        "id": "b",
+        "text": "System VM names carry an account ID between role and instance ID, user instance names do not",
+        "why": "inverts which format includes ownership"
+      },
+      {
+        "id": "c",
+        "text": "The formats are identical, with role and instance ID; only the role letter at the start differs",
+        "why": "assumes one naming scheme with a varying prefix"
+      },
+      {
+        "id": "d",
+        "text": "System VM names include the zone ID, while user instance names include no location at all",
+        "why": "assumes location is encoded rather than ownership"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The extra field is account, and its absence from system VM names follows from system VMs having no owning account. Calling the formats identical apart from the role letter is the surface reading: the two formats look alike until you count the fields.",
+    "link": {
+      "title": "Working with System Virtual Machines, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-013",
+    "question": "Which global settings decide when a destroyed instance is actually purged?",
+    "options": [
+      {
+        "id": "a",
+        "text": "expunge.delay and expunge.interval",
+        "why": "expunge.delay sets how old a destroyed instance's volumes must be, and expunge.interval how often the check runs."
+      },
+      {
+        "id": "b",
+        "text": "expunge.delay and vm.destroy.forcestop",
+        "why": "adds a setting concerning how an instance is stopped rather than when it is purged"
+      },
+      {
+        "id": "c",
+        "text": "expunge.interval and storage.cleanup.interval",
+        "why": "adds an adjacent cleanup setting that governs storage rather than instance expunging"
+      },
+      {
+        "id": "d",
+        "text": "expunge.delay only",
+        "why": "knows the age setting and misses that purging waits for the next run of the check"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "expunge.delay sets how old a destroyed instance must be and expunge.interval how often the check runs, and both default to 86400 seconds. Two settings rather than one is the point: a short delay with a long interval still leaves data present until the next run.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "The global configuration variables expunge.delay and expunge.interval determine when the physical deletion of volumes will occur."
+  },
+  {
+    "id": "vm-deployment-management-014",
+    "question": "A user destroys an instance and immediately asks for it back. Both expunge settings are at their defaults. What can be done?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It can be recovered; destroyed instances are kept at least 24 hours by default",
+        "why": "A destroyed instance is not purged straight away and can still be recovered by a root admin. With the default expunge settings it stays recoverable for at least 24 hours."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, because destruction is immediate and irreversible once the user confirms it",
+        "why": "assumes destroy means delete, which is how most interfaces behave"
+      },
+      {
+        "id": "c",
+        "text": "Only from a snapshot of its root volume, if one was taken before it was destroyed",
+        "why": "assumes recovery depends on a separate backup rather than on deferred purging"
+      },
+      {
+        "id": "d",
+        "text": "Only by an administrator editing the vm_instance table in the database directly",
+        "why": "assumes recovery is unsupported through normal operations"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The gap between destroy and purge is what makes recovery possible, and it is configurable rather than fixed. Believing destruction is immediate and irreversible is the assumption that leads people to restore from backup unnecessarily, or to conclude too quickly that data is gone.",
+    "link": {
+      "title": "About Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "When an Instance is **destroyed**, it can no longer be seen by the end User, however, it can be seen (and recovered) by a root admin."
+  },
+  {
+    "id": "vm-deployment-management-015",
+    "question": "An AutoScale instance group has two scale-up policies, each with several conditions. When does CloudStack add an instance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "When all conditions of any one scale-up policy hold, below the maximum count",
+        "why": "When all the conditions in one scale-up policy are met, CloudStack creates an instance, provided the group does not exceed Max Instance."
+      },
+      {
+        "id": "b",
+        "text": "When any single condition in any scale-up policy is met",
+        "why": "treats the conditions inside a policy as OR-ed, when they must all hold together"
+      },
+      {
+        "id": "c",
+        "text": "Only when every condition in both scale-up policies is met at the same time",
+        "why": "extends the AND from within a policy to across policies; any one policy being satisfied is enough"
+      },
+      {
+        "id": "d",
+        "text": "When one policy is satisfied, even if the group is already at its maximum instance count",
+        "why": "forgets that Max Instance caps scale-up regardless of how the policies evaluate"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Conditions inside one policy are combined with AND. Policies are alternatives, so any one fully satisfied policy is enough to scale up. Max Instance is the ceiling that overrides them. Acting on any single condition loosens the AND inside a policy, and requiring every condition in both policies tightens it into an AND across policies. Scaling past the maximum ignores the cap, which also protects the account's instance limit from being drained by one load-balancing rule.",
+    "link": {
+      "title": "Configuring AutoScale with the CloudStack Virtual Router, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/autoscale_with_virtual_router.html"
+    },
+    "quote": "ScaleUp policies: The policies for ScaleUp action. When all of the conditions in one of the ScaleUp policies are met, CloudStack will create an Instance if the number of Instances do not exceed Max Instance."
+  },
+  {
+    "id": "vm-deployment-management-018",
+    "question": "An AutoScale group's minimum is 2 and it currently runs 2 instances. Every condition in its scale-down policy has held for the full duration. What does CloudStack do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing; the group is already at its minimum",
+        "why": "Scale-down only expunges an instance when the group has more than Min Instance, so a group already at its minimum stays as it is."
+      },
+      {
+        "id": "b",
+        "text": "Expunges one instance after the grace period, because the scale-down conditions were met",
+        "why": "treats the minimum as a starting size rather than a floor that every scale-down respects"
+      },
+      {
+        "id": "c",
+        "text": "Changes the instances to a smaller compute offering instead of removing one",
+        "why": "confuses horizontal autoscaling (instance count) with vertical scaling (resizing an instance)"
+      },
+      {
+        "id": "d",
+        "text": "Stops one instance but keeps it, so it can be started again on the next scale-up",
+        "why": "assumes scale-down parks instances; scale-down expunges, and scale-up deploys fresh ones from the template"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Scale-down removes an instance only when the group is above Min Instance, so a group at its floor stays as it is however long the conditions hold. Above the minimum, the removed instance is expunged after the expunge grace period, not stopped and kept. AutoScale changes how many instances serve the load-balancer rule, never their size.",
+    "link": {
+      "title": "Configuring AutoScale with the CloudStack Virtual Router, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/autoscale_with_virtual_router.html"
+    },
+    "quote": "ScaleDown policies: The policies for ScaleDown action. When all of the conditions in one of the ScaleDown policies are met, CloudStack will expunge an Instance in the group if the number of Instances is larger than Min Instance."
+  },
+  {
+    "id": "vm-deployment-management-019",
+    "question": "Which actions can be set up as recurring on an instance's own Schedule tab?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Start, force stop and reboot",
+        "why": "The instance scheduler can run start, stop, reboot, force stop and force reboot on a cron-style schedule."
+      },
+      {
+        "id": "b",
+        "text": "Start, reboot and destroy",
+        "why": "confuses instance schedules with Instance Lease, whose expiry action can destroy an instance"
+      },
+      {
+        "id": "c",
+        "text": "Reboot, force stop and take a snapshot",
+        "why": "recurring snapshots exist, but they are set up on volumes through a snapshot policy, not on the instance's Schedule tab"
+      },
+      {
+        "id": "d",
+        "text": "Start, stop and scale to a larger offering",
+        "why": "assumes any lifecycle operation can be scheduled; scaling is not on the list"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The instance scheduler drives power-state actions only: start, stop, reboot, force stop and force reboot, each on a cron-style schedule. Recurring snapshots are real but belong to volume snapshot policies, automatic destruction belongs to Instance Lease, and scaling cannot be scheduled.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "After an Instance is created, you can schedule Instance lifecycle operations using cron expressions. The operations that can be scheduled are: - Start - Stop - Reboot - Force Stop - Force Reboot"
+  },
+  {
+    "id": "vm-deployment-management-022",
+    "question": "Three web servers should run on separate hosts where possible, but the cluster sometimes has only two hosts up and the third deployment must still succeed. Which affinity group type fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Non-strict host anti-affinity",
+        "why": "Non-strict host anti-affinity puts instances on different hosts while there are enough hosts, and otherwise lets them share one, so the third deployment still succeeds."
+      },
+      {
+        "id": "b",
+        "text": "Host anti-affinity",
+        "why": "right direction, but the strict type refuses placement when no separate host is left, so the third deployment would fail"
+      },
+      {
+        "id": "c",
+        "text": "Non-strict host affinity",
+        "why": "keeps \"non-strict\" and loses the direction, this type tries to put the instances together"
+      },
+      {
+        "id": "d",
+        "text": "No group, because the deployment planner already spreads one account's instances over hosts",
+        "why": "generalises UserDispersingPlanner, which spreads across clusters and is not the default, into a per-host guarantee"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Host anti-affinity keeps group members on different hosts and, when it cannot, the placement fails. The non-strict variant spreads them while enough hosts are available and otherwise allows sharing, which is the requirement here. Strict anti-affinity would block the third server, non-strict affinity pulls the instances together, and going without a group relies on a planner that works at cluster level and is not on by default.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "\"non-strict host anti-affinity\" is similar to, but more flexible than, \"host anti-affinity\". In that case Instances are deployed to different hosts as long as there are enough hosts to satisfy the requirement, otherwise they might be deployed to the same host."
+  },
+  {
+    "id": "vm-deployment-management-024",
+    "question": "Which pair of operations both need the instance to be stopped first?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Resetting its SSH key pair, and changing its affinity group",
+        "why": "Both are applied when the instance next starts: the new key is injected at boot, and affinity only matters when the instance is placed again."
+      },
+      {
+        "id": "b",
+        "text": "Resetting its SSH key pair, and attaching an ISO image",
+        "why": "keeps the key reset and adds an ISO, which can be attached in either state"
+      },
+      {
+        "id": "c",
+        "text": "Changing its affinity group, and taking a VM snapshot of it",
+        "why": "keeps the affinity change and adds a VM snapshot, which is offered on a running instance"
+      },
+      {
+        "id": "d",
+        "text": "Attaching an ISO image, and opening its console in the UI",
+        "why": "picks two operations possible in either state, so neither depends on stopping"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both changes are applied at start-up: the new key is injected when the instance boots, and affinity is a placement rule that only makes sense when the instance is placed again. ISOs and the console are available in both states, and a VM snapshot is the running-instance operation, the stopped equivalent being a volume snapshot.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "Click on Reset SSH Key Pair button the Instance. .. note:: The Instance must be in a Stopped state."
+  },
+  {
+    "id": "vm-deployment-management-026",
+    "question": "The first instance deployed from a template onto a new primary storage pool takes noticeably longer than the ones that follow. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The template is copied to that pool once; later instances are created as linked clones of the copy",
+        "why": "The template is copied to a primary storage pool only when it is not already there, and each instance is then created as a linked clone of that copy, so only the first deployment pays for the copy."
+      },
+      {
+        "id": "b",
+        "text": "Every deployment copies the template in full, but the first one also has to format the new pool",
+        "why": "assumes a full copy per instance, which would make every deployment equally slow"
+      },
+      {
+        "id": "c",
+        "text": "The secondary storage VM has to be started first, before it can push the template to the pool",
+        "why": "gives the copy to the SSVM, which only does it on VMware"
+      },
+      {
+        "id": "d",
+        "text": "Linked clones are built in the background once the first instance finishes, speeding up later ones",
+        "why": "reverses the order: the copy comes first and the clones depend on it"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "If the template is not yet on the chosen primary storage, it is copied there from secondary storage, by the host except on VMware, and each instance is then a linked clone of that copy. Only the first deployment on a pool pays for the copy. A full copy per deployment would make every deployment equally slow, the SSVM only makes the copy on VMware, and the clones depend on the copy rather than being built after it in the background.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-027",
+    "question": "expunge.delay and expunge.interval are both at their default of 86400 seconds. An instance is destroyed. What is the longest it can stay recoverable before it is purged?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Close to 48 hours: it must first be 24 hours old, and the purge check runs every 24 hours",
+        "why": "expunge.delay makes the instance wait 24 hours before it is eligible, and expunge.interval runs the check only every 24 hours, so it can stay recoverable for nearly 48 hours."
+      },
+      {
+        "id": "b",
+        "text": "Exactly 24 hours, because both settings describe the same period from destruction",
+        "why": "reads the two settings as one timer, when one sets the age and the other how often anyone looks"
+      },
+      {
+        "id": "c",
+        "text": "At most 24 hours, because the next expunge check may run any moment after destruction",
+        "why": "applies only the interval and ignores the minimum age"
+      },
+      {
+        "id": "d",
+        "text": "Indefinitely, until an administrator expunges it by hand, as the defaults switch expunging off",
+        "why": "confuses the recoverable state with a permanent soft delete"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "expunge.delay sets how old the destroyed resource must be before it is eligible, and expunge.interval how often the purge check runs. With both at 24 hours, an instance that becomes eligible just after a check waits almost a whole interval for the next one, so the window runs from 24 up to nearly 48 hours. Treating the two settings as one period merges them, counting only the interval drops the minimum age, and waiting for a manual expunge ignores the automatic purge.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-028",
+    "question": "An AutoScale group has a scale-up policy and a scale-down policy. In what order does CloudStack evaluate them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Scale-up policies first, then scale-down policies",
+        "why": "The policy screens state that scale-up policies are checked before scale-down policies, and scale-down after scale-up."
+      },
+      {
+        "id": "b",
+        "text": "Scale-down policies first, to release capacity before adding any",
+        "why": "inverts the order the policy screens give"
+      },
+      {
+        "id": "c",
+        "text": "Both at once, with the larger threshold breach winning",
+        "why": "invents a tie-break on thresholds; the policies are checked in a fixed order"
+      },
+      {
+        "id": "d",
+        "text": "In the order the policies were created, oldest first",
+        "why": "assumes creation order matters; the type of policy decides the order"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Each AutoScale group needs at least one scale-up and one scale-down policy, and their order of evaluation is fixed: scale-up is checked first, scale-down after it. A policy fires only when all of its conditions match. Reading the order as \"release before adding\", or as creation order, gets this backwards.",
+    "link": {
+      "title": "Configuring AutoScale with the CloudStack Virtual Router, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/autoscale_with_virtual_router.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-029",
+    "question": "In the new instance wizard, one compute offering shows \"Lease: 10 days\" next to it. Where does an instance deployed with it get its lease from?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From the compute offering, which carries the lease period",
+        "why": "The wizard marks the offering itself with its lease, so choosing that compute offering is what gives the instance its 10-day lease."
+      },
+      {
+        "id": "b",
+        "text": "From the template, which sets how long its instances may run",
+        "why": "puts the lease on the image; the wizard shows it on the offering"
+      },
+      {
+        "id": "c",
+        "text": "From the account, whose resource limits set a maximum lifetime",
+        "why": "confuses a resource limit with a lease on an individual instance"
+      },
+      {
+        "id": "d",
+        "text": "From the zone, which applies one lease to every new instance",
+        "why": "would make every offering show the same lease; only one does"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A lease is attached to a compute offering, which is why the wizard shows it beside that offering and not beside the others. Picking the offering is picking the lease. Templates describe the operating system image, and resource limits cap how much an account may use, not how long one instance lives.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-030",
+    "question": "An AutoScale group is created with a polling interval of 5 seconds and an expunge instance grace period of 10 seconds. What does each value control?",
+    "options": [
+      {
+        "id": "a",
+        "text": "How often conditions are checked; how long a removed instance waits before expunging",
+        "why": "The polling interval paces the checks of the policy conditions, and the grace period is the wait before a scaled-down instance is expunged."
+      },
+      {
+        "id": "b",
+        "text": "How long a condition must hold; how long to wait between scaling actions",
+        "why": "describes a policy's duration and quiet time, which are set on each policy instead"
+      },
+      {
+        "id": "c",
+        "text": "How often new instances boot; how long a new instance may take to start",
+        "why": "reads both values as limits on deploying instances"
+      },
+      {
+        "id": "d",
+        "text": "How often the load balancer checks health; how long a session stays sticky",
+        "why": "gives the group's settings to the load balancer rule"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The group itself holds the minimum and maximum members, the polling interval and the expunge grace period; each policy holds its own duration and quiet time. The polling interval is how often conditions are evaluated, and the grace period gives an instance chosen for removal time before it is expunged. Mixing the group's values with a policy's duration and quiet time is the usual confusion.",
+    "link": {
+      "title": "Configuring AutoScale with the CloudStack Virtual Router, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/autoscale_with_virtual_router.html"
+    }
+  },
+  {
+    "id": "vm-deployment-management-031",
+    "question": "An AutoScale group has one policy, a scale-up, with two conditions: more than 2 average load balancer connections per instance, and more than 1% average CPU. Over its 30-second duration, CPU averaged 60% and each instance had one connection. What does the group do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing; the connections condition is not met, and all must be",
+        "why": "The policy fires only when all of its conditions match. CPU is above 1, but one connection is not greater than 2."
+      },
+      {
+        "id": "b",
+        "text": "It adds an instance, because CPU is well above its threshold",
+        "why": "treats the conditions as alternatives, where any one would do"
+      },
+      {
+        "id": "c",
+        "text": "It adds an instance once the 10-second quiet time has passed",
+        "why": "quiet time is the pause after a scaling action, not a delay before one"
+      },
+      {
+        "id": "d",
+        "text": "It removes an instance, since connections are below the threshold",
+        "why": "scaling down needs a scale-down policy of its own; failing a scale-up condition does not trigger one"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A scale-up policy is a set of conditions joined by AND: the group grows only when every condition in it matches. Here CPU passes its threshold but the load balancer's average of one connection per instance does not exceed 2, so nothing happens. Reading the conditions as OR is the trap, and a condition that fails does not turn into a reason to scale down.",
+    "link": {
+      "title": "Configuring AutoScale with the CloudStack Virtual Router, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/autoscale_with_virtual_router.html"
+    }
+  }
+]

@@ -1,0 +1,245 @@
+[
+  {
+    "id": "notifications-thresholds-001",
+    "question": "For which resource types can disable thresholds be defined?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Storage pools and clusters",
+        "why": "Storage pools have disable thresholds on allocated and on capacity, and clusters on CPU and on memory."
+      },
+      {
+        "id": "b",
+        "text": "Clusters and public IP ranges",
+        "why": "assumes address exhaustion is governed by a threshold rather than by resource limits"
+      },
+      {
+        "id": "c",
+        "text": "Storage pools and secondary storage",
+        "why": "selects a storage tier that thresholds do not cover"
+      },
+      {
+        "id": "d",
+        "text": "Clusters only",
+        "why": "knows the CPU and memory thresholds and misses the storage pool ones"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Disable thresholds cover the two things a deployment fills up: storage pools, on allocated and on capacity, and clusters, on CPU and on memory. Running out of public IPs is a limits and allocation question rather than a capacity threshold one, and secondary storage has no disable threshold.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "cluster.cpu.allocated.capacity.disablethreshold The percentage, as a value between 0 and 1, of CPU utilization above which allocators will disable that cluster from further usage."
+  },
+  {
+    "id": "notifications-thresholds-002",
+    "question": "What does it mean for a resource to be past its disable threshold?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is not considered when a new instance is deployed",
+        "why": "Past its disable threshold, the allocators disable the resource from further usage, so it is simply left out when a new instance is placed."
+      },
+      {
+        "id": "b",
+        "text": "It is taken offline and its running instances are migrated away",
+        "why": "assumes the threshold triggers evacuation rather than exclusion from new placement"
+      },
+      {
+        "id": "c",
+        "text": "An alert is raised but placement is unaffected",
+        "why": "confuses the disable threshold with the notification threshold"
+      },
+      {
+        "id": "d",
+        "text": "New deployments to it are queued until usage falls back below the threshold",
+        "why": "assumes deferral rather than the planner simply looking elsewhere"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Disable means excluded from consideration, nothing more. Existing workloads are untouched, which is why the idea of taking the resource offline and migrating its instances away is wrong in an important way: a threshold crossing is not a failure event and triggers no evacuation.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "cluster.cpu.allocated.capacity.disablethreshold The percentage, as a value between 0 and 1, of CPU utilization above which allocators will disable that cluster from further usage."
+  },
+  {
+    "id": "notifications-thresholds-003",
+    "question": "An administrator sets a cluster's notification threshold for memory at 90% and its disable threshold at 85%. What is wrong with this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Notification must sit below disable, or deployments stop before anyone is warned",
+        "why": "The notification threshold should be kept lower than the disable threshold so that someone is warned beforehand. Set the other way round, the cluster stops taking deployments before anyone is alerted."
+      },
+      {
+        "id": "b",
+        "text": "Nothing; the notification is meant to confirm that the cluster is already protected from deployments",
+        "why": "treats the alert as a confirmation of action taken rather than as a warning"
+      },
+      {
+        "id": "c",
+        "text": "The two must be equal, so the alert and the enforcement happen at the same moment",
+        "why": "assumes the two thresholds serve the same moment"
+      },
+      {
+        "id": "d",
+        "text": "Nothing; the disable threshold is advisory, and only the notification affects behaviour",
+        "why": "inverts which of the two actually changes behaviour"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The notification exists to give warning before the disable threshold bites, so inverting them means the first anyone hears of the problem is a deployment failing. The reasoning that produces this configuration is treating the alert as a record that the cluster is already protected, rather than as an early warning.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "above which allocators will disable that cluster from further usage. Keep the corresponding notification threshold lower than this value to be notified beforehand."
+  },
+  {
+    "id": "notifications-thresholds-005",
+    "question": "What must be configured for CloudStack to send alert emails?",
+    "options": [
+      {
+        "id": "a",
+        "text": "SMTP server details, which can differ between general alerts and other alert types",
+        "why": "CloudStack sends alert mail itself once SMTP details are configured, and the settings allow a different SMTP server for different alert categories."
+      },
+      {
+        "id": "b",
+        "text": "An external monitoring tool, since CloudStack cannot send mail itself and only exposes the alerts",
+        "why": "assumes alerting requires third-party tooling, which is recommended for monitoring but not needed for alerts"
+      },
+      {
+        "id": "c",
+        "text": "A syslog server, which relays the alerts onward as email",
+        "why": "confuses log forwarding with alert delivery"
+      },
+      {
+        "id": "d",
+        "text": "Nothing, alerts are delivered through the UI only",
+        "why": "assumes no email capability exists"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack sends its own mail once SMTP details are supplied, and the settings allow different servers for different alert categories. Syslog is worth eliminating explicitly, because it is recommended for making logs readable across servers, which is a separate concern from alert delivery.",
+    "link": {
+      "title": "Using Tags to Organize Resources in the Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/management.html"
+    },
+    "quote": "The following global settings are available to configure Alerts via SMTP."
+  },
+  {
+    "id": "notifications-thresholds-006",
+    "question": "How many recipient addresses can be configured for alerts?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Multiple, with a common recipient address configurable for different alert types",
+        "why": "The alert recipient setting takes a comma separated list of email addresses, and recipients can be set per alert type, so different alerts can reach different people."
+      },
+      {
+        "id": "b",
+        "text": "One, a single administrator address that receives every alert type",
+        "why": "assumes a single destination, which would make routing by team impossible"
+      },
+      {
+        "id": "c",
+        "text": "One per cluster, set alongside that cluster's own capacity thresholds",
+        "why": "assumes recipients follow the resource rather than the alert type"
+      },
+      {
+        "id": "d",
+        "text": "None, because alerts are collected by polling the API rather than being pushed out",
+        "why": "assumes a pull model"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Multiple addresses and per-alert-type configuration together allow different alerts to reach different people. A single administrator address would force every alert into one inbox, which is the arrangement that leads to alerts being ignored.",
+    "link": {
+      "title": "Using Tags to Organize Resources in the Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/management.html"
+    },
+    "quote": "Comma separated list of email addresses which are going to receive alert emails."
+  },
+  {
+    "id": "notifications-thresholds-008",
+    "question": "An administrator wants to change the point at which clusters stop accepting new instances for lack of memory. Where is that threshold set?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the global settings",
+        "why": "Disable and notification thresholds are defined using global settings."
+      },
+      {
+        "id": "b",
+        "text": "In the compute offering",
+        "why": "puts an infrastructure limit in the offering, which describes what a user gets, not where capacity runs out"
+      },
+      {
+        "id": "c",
+        "text": "In the zone's network offering",
+        "why": "confuses capacity thresholds with network service settings"
+      },
+      {
+        "id": "d",
+        "text": "In each account's resource limits",
+        "why": "confuses a cap on what one tenant may use with a threshold on what the infrastructure can take"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Thresholds are about the infrastructure, so they live in the global settings, not in anything a tenant chooses. Offerings describe what a user is given, and resource limits cap what one account may consume; neither decides when a cluster or storage pool is too full to take new instances.",
+    "link": {
+      "title": "Configuration, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    }
+  },
+  {
+    "id": "notifications-thresholds-009",
+    "question": "Alert emails fail because the mail server demands a login. alert.smtp.username and alert.smtp.password are both filled in. Which setting was most likely left as it was?",
+    "options": [
+      {
+        "id": "a",
+        "text": "alert.smtp.useAuth, since the username and password apply only when it is true",
+        "why": "The settings list states that the SMTP username and password apply only if alert.smtp.useAuth is true, so without it they are ignored."
+      },
+      {
+        "id": "b",
+        "text": "alert.smtp.port, since logins are only sent on port 587",
+        "why": "treats the port as what switches authentication on; authentication also works on other ports, such as 465"
+      },
+      {
+        "id": "c",
+        "text": "alert.email.sender, since the server checks the From header against the login",
+        "why": "the sender only fills the From header; it does not enable a login"
+      },
+      {
+        "id": "d",
+        "text": "alert.smtp.timeout, since the login takes longer than the default allows",
+        "why": "blames a timeout for a failure that comes from never attempting the login"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Alerting mail is configured entirely in global settings. The username and password only take effect when alert.smtp.useAuth is true, which the descriptions of both settings say. Filling in credentials without that flag sends mail unauthenticated, which a server that requires a login rejects. Port, sender and timeout are separate settings that do not switch authentication on.",
+    "link": {
+      "title": "Configuration, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    }
+  }
+]

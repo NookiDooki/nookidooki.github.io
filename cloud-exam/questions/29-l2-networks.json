@@ -1,0 +1,71 @@
+[
+  {
+    "id": "l2-networks-001",
+    "question": "What does CloudStack provide on an L2 network, compared with an isolated network?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Layer-2 isolation only, with no virtual router, IPAM or outbound path",
+        "why": "An L2 network is a bare, isolated segment with no virtual router, so it has no address management, DHCP, NAT or route to anything else."
+      },
+      {
+        "id": "b",
+        "text": "A virtual router that still does DHCP and DNS but performs no NAT",
+        "why": "confuses L2 networks with routed mode, where the router stays but NAT goes"
+      },
+      {
+        "id": "c",
+        "text": "The same services as an isolated network, on a dedicated VLAN",
+        "why": "reads \"special kind of isolated network\" as \"isolated network plus a VLAN\""
+      },
+      {
+        "id": "d",
+        "text": "Security-group filtering on the hypervisor instead of a router",
+        "why": "brings in the basic or shared security-group model"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "An L2 network is a bare, isolated segment. Without a virtual router, it has no address management, DHCP, NAT or route to anything else. Whatever the segment needs, the user supplies with their own network device or configuration. Routed mode keeps a router and drops only NAT, which is the comparison people tend to blur.",
+    "link": {
+      "title": "Overview of Setting Up Networking for Users, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking.html"
+    }
+  },
+  {
+    "id": "l2-networks-002",
+    "question": "An instance is deployed onto an L2 network and boots with no IP address. What is going on?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing is wrong; addressing on an L2 network is left to the user",
+        "why": "On an L2 network CloudStack assigns no IP addresses, so a blank interface is expected. The user runs their own IPAM or assigns addresses statically."
+      },
+      {
+        "id": "b",
+        "text": "The virtual router failed to start, so DHCP did not answer",
+        "why": "expects a router that an L2 network never has"
+      },
+      {
+        "id": "c",
+        "text": "The network's IP range is exhausted, so no address was left to hand out",
+        "why": "assumes CloudStack tracks an address range for L2 networks"
+      },
+      {
+        "id": "d",
+        "text": "The instance needs a restart so that the network's DHCP lease applies",
+        "why": "assumes a DHCP service exists to hand out a lease"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "On an L2 network CloudStack hands out no addresses, so a blank interface is the expected result. Either the user runs their own DHCP or IPAM on the segment, or the guest is configured statically. There is no router to fail, no range to run out and no lease to wait for.",
+    "link": {
+      "title": "Overview of Setting Up Networking for Users, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking.html"
+    },
+    "quote": "L2 networks provide network isolation without any other services. This means that there will be no virtual router. It is assumed that the end user will have their own IPAM in place, or that they will statically assign IP addresses."
+  }
+]

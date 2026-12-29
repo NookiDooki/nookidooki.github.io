@@ -1,0 +1,420 @@
+[
+  {
+    "id": "intro-cloudstack-001",
+    "question": "A colleague describes CloudStack as \"basically another virtualisation layer, like ESXi but open source\". Which correction is accurate?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It orchestrates hypervisors rather than being one, and one cloud can mix several kinds",
+        "why": "CloudStack sits above the hypervisor as an orchestration platform for delivering IaaS. Its hypervisor-agnostic design lets a single cloud contain several hypervisor implementations managed side by side."
+      },
+      {
+        "id": "b",
+        "text": "It is a hypervisor too, but unlike ESXi it installs on Linux rather than on bare metal",
+        "why": "accepts the premise that CloudStack virtualises hardware directly"
+      },
+      {
+        "id": "c",
+        "text": "It replaces the hypervisor, running every instance as a container on the bare-metal host",
+        "why": "confuses cloud orchestration with container platforms"
+      },
+      {
+        "id": "d",
+        "text": "The description is accurate: it is a type 1 hypervisor competing directly with ESXi",
+        "why": "the base misconception, orchestration layer mistaken for virtualisation layer"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack sits above the hypervisor, not beside it. It is a turnkey orchestration platform for delivering IaaS, and its hypervisor-agnostic design means several hypervisors can be managed side by side in one deployment. Any answer that accepts the premise that CloudStack virtualises hardware itself repeats the actual error, and the container reading only swaps one wrong layer for another, containers rather than virtual machines.",
+    "link": {
+      "title": "Apache CloudStack 4.22.0.0 documentation",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "CloudStack works with a variety of hypervisors and hypervisor-like technologies. A single cloud can contain multiple hypervisor implementations."
+  },
+  {
+    "id": "intro-cloudstack-002",
+    "question": "What kind of cloud is Apache CloudStack built to deliver?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Private or public infrastructure-as-a-service clouds alike",
+        "why": "CloudStack pools compute, network and storage resources to build a public or a private IaaS cloud, so neither use is excluded."
+      },
+      {
+        "id": "b",
+        "text": "Public cloud offerings only, sold to outside customers",
+        "why": "over-reads the public cloud use case and drops the private cloud half"
+      },
+      {
+        "id": "c",
+        "text": "Private clouds only, since public offerings need a commercial edition",
+        "why": "confuses vendor-supported open source with proprietary licensing; the Apache licence covers every use"
+      },
+      {
+        "id": "d",
+        "text": "Platform-as-a-service clouds that run applications rather than instances",
+        "why": "confuses infrastructure as a service with platform as a service; CloudStack provisions instances, networks and storage"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack is open-source infrastructure as a service: it pools compute, network and storage resources to build a public or a private cloud. Dropping either half of that \"or\" is the usual way a true-sounding statement turns wrong, and the idea of a commercial edition for public clouds mistakes vendor support for a licence.",
+    "link": {
+      "title": "Apache CloudStack 4.22.0.0 documentation",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Apache CloudStack is an open source Infrastructure-as-a-Service platform that manages and orchestrates pools of storage, network, and computer resources to build a public or private IaaS compute cloud."
+  },
+  {
+    "id": "intro-cloudstack-004",
+    "question": "Which access methods does CloudStack support for primary storage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "iSCSI or NFS, with direct attached storage also usable",
+        "why": "Primary storage can be accessed by either iSCSI or NFS, and direct attached storage may also be used for primary storage."
+      },
+      {
+        "id": "b",
+        "text": "NFS only, the same method used for secondary storage",
+        "why": "collapses the primary and secondary access rules into one"
+      },
+      {
+        "id": "c",
+        "text": "Fibre Channel SAN only",
+        "why": "assumes enterprise block storage is the sole supported path"
+      },
+      {
+        "id": "d",
+        "text": "S3-compatible object storage APIs only",
+        "why": "confuses object storage support with primary storage access"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Primary storage is accessed by iSCSI or NFS, and direct attached storage may also be used. Secondary storage is the one that is always NFS. The NFS-only answer is the trap worth failing on, because the two storage types have different access rules and treating them as interchangeable is a very common error.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "CloudStack defines two types of storage: primary and secondary. Primary storage can be accessed by either iSCSI or NFS. Additionally, direct attached storage may be used for primary storage. Secondary storage is always accessed using NFS."
+  },
+  {
+    "id": "intro-cloudstack-005",
+    "question": "An administrator says a deployment can keep instance volumes on local disk but must put templates and ISOs on an NFS share. Is that consistent with CloudStack's storage types?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes: primary storage may be direct attached, and secondary storage is always NFS",
+        "why": "The two storage types have independent access rules. Direct attached storage may be used for primary storage, while secondary storage, which holds templates and ISOs, is always accessed using NFS."
+      },
+      {
+        "id": "b",
+        "text": "No: both storage types must use one protocol per zone, so local disk rules out NFS",
+        "why": "assumes protocol uniformity across storage tiers"
+      },
+      {
+        "id": "c",
+        "text": "No: templates and ISOs live on primary storage, on the same local disks as volumes",
+        "why": "misassigns secondary storage contents to primary"
+      },
+      {
+        "id": "d",
+        "text": "Yes, but only because ephemeral storage backs local disk and is wiped when the instance stops",
+        "why": "imports the ephemeral storage concept from other cloud platforms"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The claim is consistent, and it works precisely because the two storage types have independent access rules. The answer that credits ephemeral storage reaches the right verdict through wrong reasoning, since CloudStack has no ephemeral storage at all, which makes it a useful check on whether the right answer was reached by understanding or by instinct.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "CloudStack defines two types of storage: primary and secondary. Primary storage can be accessed by either iSCSI or NFS. Additionally, direct attached storage may be used for primary storage. Secondary storage is always accessed using NFS."
+  },
+  {
+    "id": "intro-cloudstack-006",
+    "question": "A team comparing CloudStack with OpenStack notes that OpenStack's Nova, Cinder, Neutron, Glance and Keystone are deployed and operated separately. What is the corresponding architectural difference in CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is one converged platform managing those services, not separate components",
+        "why": "CloudStack is a single platform that manages and orchestrates compute, storage and network resources, rather than a set of independently deployed projects. The difference is architectural, not cosmetic."
+      },
+      {
+        "id": "b",
+        "text": "It needs the same components under other names, still deployed and run one by one",
+        "why": "assumes functional equivalence implies architectural equivalence"
+      },
+      {
+        "id": "c",
+        "text": "It leaves those capabilities out and relies on external tooling instead",
+        "why": "reads \"converged\" as \"reduced in scope\""
+      },
+      {
+        "id": "d",
+        "text": "It deploys each component separately, with an installer that sets them all up together",
+        "why": "conflates deployment automation with architectural convergence"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The difference is architectural, not cosmetic. CloudStack delivers compute, block storage, networking, image and identity handling from one platform rather than from independently deployed projects. The strongest distractor describes a real thing, installer tooling, that does not change the underlying component count. The idea that CloudStack simply leaves those capabilities out inverts the trade, because convergence narrows the operational surface, not the feature set.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Apache CloudStack is an open source Infrastructure-as-a-Service platform that manages and orchestrates pools of storage, network, and computer resources to build a public or private IaaS compute cloud."
+  },
+  {
+    "id": "intro-cloudstack-007",
+    "question": "Which capability is the reason CloudStack users can complete instance lifecycle actions and network service changes without specialised technical staff performing them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Self service backed by full API-driven provisioning and management",
+        "why": "Every provisioning and management action is exposed through the API, so the platform performs the operation rather than a person doing it by hand. That is what lets end users provision resources themselves."
+      },
+      {
+        "id": "b",
+        "text": "Direct hypervisor console access granted to end users",
+        "why": "assumes self service means lower-level access rather than higher-level abstraction"
+      },
+      {
+        "id": "c",
+        "text": "Delegation of routine tasks to Apache project committers",
+        "why": "confuses the open source governance model with an operational support model"
+      },
+      {
+        "id": "d",
+        "text": "A professional services engagement bundled with the platform",
+        "why": "assumes the capability is commercial rather than architectural"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Self service works because every provisioning and management action is exposed through the API, so the platform performs the operation rather than a person performing it by hand. Direct hypervisor console access is the meaningful distractor. It also removes the middleman, but does so by pushing users down to the hypervisor, which is the opposite of the abstraction CloudStack provides.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "With CloudStack you can: - Set up an on-demand elastic cloud computing service. - Allow end-users to provision resources"
+  },
+  {
+    "id": "intro-cloudstack-008",
+    "question": "Which set contains only network services that CloudStack manages for guest networks?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Load balancing, source and static NAT, and site-to-site VPN",
+        "why": "The virtual router provides source NAT, static NAT, load balancing, port forwarding and VPN where the network offering supports them."
+      },
+      {
+        "id": "b",
+        "text": "Load balancing, static NAT, and physical switch firmware upgrades",
+        "why": "extends orchestration scope to physical device lifecycle management"
+      },
+      {
+        "id": "c",
+        "text": "Source NAT, site-to-site VPN, and guest operating system patching",
+        "why": "confuses network service orchestration with in-guest configuration management"
+      },
+      {
+        "id": "d",
+        "text": "Static NAT, load balancing, and patching the hypervisor hosts",
+        "why": "pulls in host maintenance, an operator task outside the network services the platform provides"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Load balancing, NAT in both forms and VPN are services of the guest network, delivered by the virtual router as the network offering allows. Switch firmware, guest operating system patches and host maintenance sit next to the network rather than in it, which is the boundary worth being able to draw.",
+    "link": {
+      "title": "Dynamic and Static Routing, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/dynamic_static_routing.html"
+    },
+    "quote": "The VR of isolated networks and VPCs provides Source NAT services, as well as Static NAT, Load Balancer, Port Forwarding, VPN if the network offering supports."
+  },
+  {
+    "id": "intro-cloudstack-009",
+    "question": "An organisation wants self-service IaaS on hardware it already owns: tenants create their own isolated networks and instances, and nothing is offered to outside customers. How does CloudStack fit?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It fits: private cloud is an intended use case, alongside public cloud",
+        "why": "CloudStack builds a public or private IaaS compute cloud, so private cloud is a first-class use case. Secure multi-tenancy is part of the platform whether the tenants are internal departments or external customers."
+      },
+      {
+        "id": "b",
+        "text": "It targets public cloud providers; a private deployment needs substantial changes",
+        "why": "the public-cloud-only over-read, applied to a decision rather than a definition"
+      },
+      {
+        "id": "c",
+        "text": "It fits only without multi-tenancy, which is a public cloud feature",
+        "why": "treats multi-tenancy as exclusive to public cloud"
+      },
+      {
+        "id": "d",
+        "text": "It needs a supported public cloud region to host its control plane",
+        "why": "assumes a hosted control plane dependency that does not exist"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Private cloud is a first-class use case, and secure multi-tenancy is part of the platform regardless of whether tenants are internal departments or external customers. The instructive distractor treats multi-tenancy as a commercial feature rather than an isolation model, which misses that the same mechanism serves both.",
+    "link": {
+      "title": "Apache CloudStack 4.22.0.0 documentation",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Apache CloudStack is an open source Infrastructure-as-a-Service platform that manages and orchestrates pools of storage, network, and computer resources to build a public or private IaaS compute cloud."
+  },
+  {
+    "id": "intro-cloudstack-010",
+    "question": "A manager hesitates to adopt CloudStack because \"it is really a Citrix product with an open source licence on top\". Which account of the project's history corrects this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Citrix donated it to Apache, it became a top level project, and since 2014 most committers are not from Citrix",
+        "why": "Citrix acquired the code and donated it to the ASF in 2012, it became a top level Apache project in 2013, and from 2014 onward the majority of committers were no longer from Citrix. An Apache project is governed by the ASF, not by a vendor."
+      },
+      {
+        "id": "b",
+        "text": "Citrix still steers the roadmap through its committers; the Apache licence only governs copying the code",
+        "why": "treats the licence as the whole story and misses that governance moved to the Apache Software Foundation"
+      },
+      {
+        "id": "c",
+        "text": "The Apache Software Foundation bought the code directly from VMOps, before any vendor was involved",
+        "why": "skips the cloud.com and Citrix period, collapsing the timeline into a single hand-over"
+      },
+      {
+        "id": "d",
+        "text": "It began as an OpenStack compute component and was later split out as its own Apache project",
+        "why": "mixes up the two projects because both are open source IaaS platforms that are often compared"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The sequence runs VMOps, renamed cloud.com, acquired by Citrix, donated to the ASF in 2012 and a top level Apache project from 2013, with the majority of committers no longer from Citrix from 2014 onward. The claim that Citrix still steers the roadmap is the objection the question describes, and it fails because the ASF, not a vendor, governs an Apache project. A direct purchase from VMOps removes the Citrix acquisition that made the donation possible, and an OpenStack origin confuses CloudStack with a separate cloud platform that has its own history.",
+    "link": {
+      "title": "Concepts and Terminology, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    }
+  },
+  {
+    "id": "intro-cloudstack-011",
+    "question": "A tenant wants an S3-compatible bucket for application logs. The administrator says the zone already uses S3 for secondary storage, so the tenant can use that. What is wrong with this reply?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Secondary storage is for CloudStack's own templates and snapshots; tenant buckets need an object storage pool",
+        "why": "Secondary storage is infrastructure for CloudStack itself. Tenant buckets come from object storage, which the administrator adds as an object storage pool, and users then create buckets within it."
+      },
+      {
+        "id": "b",
+        "text": "Nothing: S3 secondary storage is offered to tenants as buckets, with quotas from the account's limits",
+        "why": "assumes the same S3 backend serves both CloudStack's internal images and tenant data"
+      },
+      {
+        "id": "c",
+        "text": "Secondary storage cannot use S3, only NFS, so the zone is misconfigured and needs an NFS export",
+        "why": "remembers the NFS requirement for the zone staging store and over-reads it as ruling out S3 entirely"
+      },
+      {
+        "id": "d",
+        "text": "Tenants reach object storage only through a CKS Kubernetes cluster, which creates the bucket for them",
+        "why": "links object storage to the container service because both are newer features"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The platform view separates two storage kinds that can both speak S3. Secondary storage is infrastructure for CloudStack itself. Object storage is user accessible: the administrator registers a provider such as MinIO, Ceph or Cloudian as an object storage pool and users create buckets in it. Treating the two as one backend is the conflation the question sets up. S3 can also back secondary storage, with an NFS staging store per zone, so the zone is not misconfigured, and object storage has no dependency on a Kubernetes cluster.",
+    "link": {
+      "title": "Concepts and Terminology, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "CloudStack admin can setup supported Object Storage systems and add them to CloudStack as an Object Storage Pool. Users can create buckets within the object storage pool."
+  },
+  {
+    "id": "intro-cloudstack-012",
+    "question": "A provider wants every tenant to choose a network offering that includes its own firewall, VPN and load balancer. Which zone networking type supports that, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Advanced, because its guest networks can use custom offerings with those services",
+        "why": "In an advanced zone each guest network is built from a network offering, and the operator can write offerings that bundle a firewall, a VPN and a load balancer."
+      },
+      {
+        "id": "b",
+        "text": "Basic, because security groups already act as a firewall and the virtual router adds the rest",
+        "why": "treats security group filtering as the firewall service, and forgets that the basic zone router offers DHCP, DNS and user data only"
+      },
+      {
+        "id": "c",
+        "text": "Either, because network offerings are independent of the zone type and fit any guest network",
+        "why": "knows that offerings are a separate object and assumes the zone's network model places no limit on them"
+      },
+      {
+        "id": "d",
+        "text": "Basic, if the zone is split into several pods so each tenant gets its own broadcast domain",
+        "why": "confuses the pod's role as an L3 broadcast domain with per-tenant network isolation"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A basic zone gives instances addresses on one flat network and isolates them at layer 3 with security groups. The flexibility to define guest networks with their own firewall, VPN and load balancing belongs to the advanced model. Security group filtering is not a full service set. Offerings are separate objects, but what they can offer still depends on the zone model, and splitting a zone into pods does not give tenants isolation.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "This network model provides the most flexibility in defining guest networks and providing custom network offerings such as firewall, VPN, or load balancer support."
+  },
+  {
+    "id": "intro-cloudstack-013",
+    "question": "Besides VLANs, which technologies does the platform overview list for isolating guest networks in an advanced zone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "VXLAN, NSX and Netris",
+        "why": "The overview groups VLAN, VXLAN, NSX and Netris under advanced L2 networking, the ways an advanced zone keeps tenants' guest networks apart."
+      },
+      {
+        "id": "b",
+        "text": "Security groups, applied on each host",
+        "why": "the overview files these under basic L3. Advanced zones can enable them too, but there they filter traffic between instances on a network, they do not keep guest networks apart"
+      },
+      {
+        "id": "c",
+        "text": "Static routing and dynamic routing",
+        "why": "these are services of a network, how traffic leaves it, not how networks are kept apart"
+      },
+      {
+        "id": "d",
+        "text": "Open vSwitch, Linux bridges and dvSwitches",
+        "why": "names the switching on the hosts that carries the networks, not the isolation method between them"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The overview splits networking into an advanced, L2 side and a basic, L3 side. Advanced zones separate guest networks with VLANs, VXLAN, or an SDN such as NSX or Netris, so each tenant gets its own broadcast domain. Security groups sit on the basic, L3 side: the hypervisor filters traffic per instance on a shared network. An advanced zone can enable them as well, but they still isolate instances, not networks. Routing and the host's switching technology are other layers of the picture, which is why they are tempting but wrong here.",
+    "link": {
+      "title": "The Netris Plugin, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/plugins/netris-plugin.html"
+    }
+  }
+]

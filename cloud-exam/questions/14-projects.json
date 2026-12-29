@@ -1,0 +1,351 @@
+[
+  {
+    "id": "projects-001",
+    "question": "What problem does a CloudStack project solve?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Sharing resources between accounts in the same domain, with the project owning those resources itself",
+        "why": "Users within one domain group into project teams to share resources such as instances, snapshots and templates, and the project owns those resources just as an account would."
+      },
+      {
+        "id": "b",
+        "text": "Sharing resources between the users of a single account, who otherwise cannot see each other's instances",
+        "why": "assumes a boundary below the account, when users in an account already share everything"
+      },
+      {
+        "id": "c",
+        "text": "Grouping an account's resources for reporting and usage records, without changing who owns them",
+        "why": "treats a project as a label rather than an owner"
+      },
+      {
+        "id": "d",
+        "text": "Sharing resources across domains, which accounts in different domains cannot otherwise do",
+        "why": "extends the scope beyond the domain boundary"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A project owns resources just as a regular account does, which is what makes sharing across accounts possible at all. Sharing between users of one account needs no mechanism, users inside an account are already not isolated from each other.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    },
+    "quote": "CloudStack Users within a single domain can group themselves into project teams so they can collaborate and share virtual resources such as Instances, Snapshots, Templates, data disks, and IP addresses."
+  },
+  {
+    "id": "projects-002",
+    "question": "Who becomes the project administrator when a project is created?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The creator of the project",
+        "why": "Whoever creates a project becomes its administrator from the outset, and can later allocate the role to someone else."
+      },
+      {
+        "id": "b",
+        "text": "The domain administrator of the domain containing the project",
+        "why": "assumes administrative roles are assigned from above"
+      },
+      {
+        "id": "c",
+        "text": "Nobody until one is nominated, projects start without an administrator",
+        "why": "assumes an explicit assignment step"
+      },
+      {
+        "id": "d",
+        "text": "Every account added to the project holds administrator rights equally",
+        "why": "assumes flat authority within the project"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The creator holds the role from the outset, and can later allocate it to someone else. Equal rights for every member is worth eliminating because a project does have an internal authority structure, whereas in an account all users are equivalent.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    },
+    "quote": "Once you have created a project, you become that project’s administrator, and you can add others within your domain to the project."
+  },
+  {
+    "id": "projects-003",
+    "question": "Which of these can a project administrator do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Add or remove member accounts, and pass the administrator role on",
+        "why": "The project administrator can add and remove members and promote another member to project administrator."
+      },
+      {
+        "id": "b",
+        "text": "Create new accounts in the domain for people who should join",
+        "why": "selects a domain administrator capability"
+      },
+      {
+        "id": "c",
+        "text": "Create compute or disk offerings that only the project can use",
+        "why": "assumes a project can own offerings the way it owns resources, when projects only use offerings available in their domain"
+      },
+      {
+        "id": "d",
+        "text": "Raise the project's resource limits above the global defaults",
+        "why": "project limits can be set, but only below the global defaults the CloudStack administrator has set"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Membership and succession are the project administrator's remit, along with resource limits below the global defaults and deleting the project. Adding an existing account is a project action, while creating one is a domain administrator's. A project uses the offerings of its domain and cannot have private offerings of its own.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    },
+    "quote": "The project administrator can promote or demote a User in the project. The project administrator can also add more members, remove members from the project, set new resource limits (as long as they are below the global defaults set by the CloudStack administrator), and delete the project."
+  },
+  {
+    "id": "projects-004",
+    "question": "What difference do project invitations make?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Invitees must accept before being added, rather than being added directly by the project administrator",
+        "why": "With invitations required, the recipient must accept before joining, instead of the project administrator adding them directly."
+      },
+      {
+        "id": "b",
+        "text": "They allow accounts from other domains to join the project, which direct adding does not permit",
+        "why": "assumes invitations widen the scope rather than changing the consent model"
+      },
+      {
+        "id": "c",
+        "text": "They send the account a notification by email after it has already been added to the project",
+        "why": "treats the invitation as informational rather than as a gate"
+      },
+      {
+        "id": "d",
+        "text": "They allow individual users to be added rather than whole accounts, so membership is more granular",
+        "why": "assumes invitations operate at user granularity"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Invitations change who consents, not who is eligible. Reaching other domains is the attractive miss, the domain boundary still applies either way, so enabling invitations does not let a project reach outside its domain.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    },
+    "quote": "CloudStack can be set up either so that project administrators can add people directly to a project, or so that it is necessary to send an invitation which the recipient must accept."
+  },
+  {
+    "id": "projects-005",
+    "question": "Which global setting controls whether project invitations are required?",
+    "options": [
+      {
+        "id": "a",
+        "text": "project.invite.required",
+        "why": "project.invite.required is the global setting that turns on the invitations feature, making acceptance a precondition for joining."
+      },
+      {
+        "id": "b",
+        "text": "project.invitation.enabled",
+        "why": "plausible alternative naming, and frames the setting as enabling a feature rather than requiring a step"
+      },
+      {
+        "id": "c",
+        "text": "project.members.require.consent",
+        "why": "describes the behaviour rather than using the actual setting name"
+      },
+      {
+        "id": "d",
+        "text": "None, invitations are configured per project rather than globally",
+        "why": "assumes the behaviour is a project-level option"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The name says required rather than enabled, which reflects what the setting does, it makes acceptance a precondition rather than switching on an optional feature. The per-project reading matters because this is a cloud-wide decision, not one each project administrator makes.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    },
+    "quote": "| project.invite.required | Set to true to turn on the invitations feature. |"
+  },
+  {
+    "id": "projects-006",
+    "question": "An account is removed from a project. What happens to the instances that account deployed into the project?",
+    "options": [
+      {
+        "id": "a",
+        "text": "They stay with the project, which owns them rather than the account that created them",
+        "why": "When a member is removed from the project, resources that member created, such as instances, remain with the project, because the project owns them."
+      },
+      {
+        "id": "b",
+        "text": "They transfer back to the account that deployed them, together with their volumes",
+        "why": "assumes the deploying account retains a claim, as it would outside a project"
+      },
+      {
+        "id": "c",
+        "text": "They are destroyed along with the account's membership of the project",
+        "why": "assumes membership removal is destructive"
+      },
+      {
+        "id": "d",
+        "text": "They transfer to the project administrator's own account, which then becomes their owner",
+        "why": "assumes ownership falls to a person when membership ends"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Project ownership works exactly like account ownership, the resources belong to the project regardless of who created them. This follows the same principle as resources belonging to an account rather than to the user who deployed them, applied one level across.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    },
+    "quote": "When the administrator removes a member from the project, resources created by that User, such as Instances, remain with the project."
+  },
+  {
+    "id": "projects-007",
+    "question": "A project member deploys an instance from their own account view rather than the project view. Who owns it, and whose limits does it count against?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Their account, and it counts against the account's limits, not the project's",
+        "why": "Resources a project member creates outside the project belong to their account and are not counted against the project's usage or resource limits."
+      },
+      {
+        "id": "b",
+        "text": "The project, because anything a project member creates belongs to the project",
+        "why": "assumes membership pulls everything a member creates into the project"
+      },
+      {
+        "id": "c",
+        "text": "The project, but it counts against the member's account limits",
+        "why": "splits ownership from accounting, which CloudStack keeps together"
+      },
+      {
+        "id": "d",
+        "text": "The domain, because projects and accounts share the domain's limits",
+        "why": "moves ownership up to the domain, which never owns resources directly"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Membership does not change where a member's other work goes. Resources created inside the project belong to the project and count against its limits; resources the same user creates outside it belong to their account and count there. Ownership and accounting go together, and the domain owns nothing directly.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    },
+    "quote": "A User who belongs to one or more projects can still create resources outside of those projects, and those resources belong to the User’s Account; they will not be counted against the project’s usage or resource limits."
+  },
+  {
+    "id": "projects-008",
+    "question": "An account's role denies deleteVolume. In a project, the account is given a project role with an explicit allow rule for deleteVolume. Can it delete the project's volumes?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No; project roles can only narrow what the account role allows",
+        "why": "Project roles work on top of account roles and only restrict: an action the account role prohibits stays prohibited even if a project rule allows it."
+      },
+      {
+        "id": "b",
+        "text": "Yes; inside the project, the project role replaces the account role",
+        "why": "treats the project role as an override, when it only narrows the account role"
+      },
+      {
+        "id": "c",
+        "text": "Yes; an explicit allow wins over a deny, as in ordered rule lists",
+        "why": "carries rule order within one role over to two layered roles"
+      },
+      {
+        "id": "d",
+        "text": "Only if the project administrator approves each deletion",
+        "why": "invents an approval workflow for an authorisation question"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Since 4.15 a project can give members project roles, but these sit on top of the account role and only restrict. A project rule cannot allow what the account role denies, so the delete stays forbidden. Where the project role has no matching rule, the account role decides. Rule order matters within one role, not between the two layers.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    },
+    "quote": "It is also to be noted that Project roles are restrictive in nature, i.e., to say that, one may not allow a User to perform an operation that is NOT allowed at the Account level."
+  },
+  {
+    "id": "projects-010",
+    "question": "Two accounts are members of a project. One deploys an instance in it. What can the other member do with that instance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "View and manage it, as with any resource in the project",
+        "why": "Project members can view and manage all virtual resources created by anyone in the project, which is how instances are shared."
+      },
+      {
+        "id": "b",
+        "text": "Only view it; only the deploying account can change it",
+        "why": "carries account ownership into the project, when the project owns the instance"
+      },
+      {
+        "id": "c",
+        "text": "Nothing until the project administrator shares it with them",
+        "why": "invents a per-resource sharing step on top of membership"
+      },
+      {
+        "id": "d",
+        "text": "Manage it only after it is reassigned to their own account",
+        "why": "assumes sharing needs a transfer of ownership"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The project owns what is created in it, and every member can view and manage all of it, which is the point of a project. No further sharing step or transfer is needed. Since 4.15 a project role can narrow what a particular member may do, but by default membership means access.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    },
+    "quote": "Project members can view and manage all virtual resources created by anyone in the project (for example, share Instances)."
+  },
+  {
+    "id": "projects-011",
+    "question": "A customer domain holds one account and one project. The project has its own network and instance, created by a member of that project. Who owns them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The project itself, which owns its resources as an account would",
+        "why": "A project owns the resources created in it, just as an account owns its own; the members share them."
+      },
+      {
+        "id": "b",
+        "text": "The project member who created them",
+        "why": "treats a project as a label on a member's resources rather than their owner"
+      },
+      {
+        "id": "c",
+        "text": "The domain's only account, since the project sits in its domain",
+        "why": "reads the domain as owning everything inside it through its account"
+      },
+      {
+        "id": "d",
+        "text": "The domain administrator, who can manage everything in the domain",
+        "why": "confuses being able to manage resources with owning them"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Resources always belong to an account or a project, never to a user or a domain. A project sits beside the accounts in a domain and has networks and instances of its own, which the project owns while its members share them. A domain administrator can manage them, but managing is not owning.",
+    "link": {
+      "title": "Overview of Projects, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/projects.html"
+    }
+  }
+]

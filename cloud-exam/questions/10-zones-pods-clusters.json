@@ -1,0 +1,212 @@
+[
+  {
+    "id": "zones-pods-clusters-001",
+    "question": "Besides the zone itself, what does the add zone wizard in the UI create?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A pod, a cluster with a host, and primary and secondary storage",
+        "why": "Adding a zone prompts for its physical network and the first pod, cluster, host, primary storage and secondary storage."
+      },
+      {
+        "id": "b",
+        "text": "A pod, a cluster with a host, and a virtual router per guest network",
+        "why": "assumes infrastructure creation includes tenant network components"
+      },
+      {
+        "id": "c",
+        "text": "A pod and a cluster, with hosts and storage added afterwards by hand",
+        "why": "assumes the wizard stops at the logical containers, when it adds a host and both storage tiers in the same run"
+      },
+      {
+        "id": "d",
+        "text": "A pod, a cluster, and a second zone for redundancy",
+        "why": "assumes the wizard provisions for availability rather than creating one working unit"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The wizard produces one complete working stack: the zone's physical network, a pod containing a cluster with a host, and primary and secondary storage. Virtual routers are created when guest networks are used rather than when infrastructure is defined, so nothing tenant-facing comes out of the wizard.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "When you add a new zone, you will be prompted to configure the zone’s physical network and add the first pod, cluster, host, primary storage, and secondary storage."
+  },
+  {
+    "id": "zones-pods-clusters-002",
+    "question": "An operator needs to add a second pod to an existing zone six months after it was built. What is the path?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Pods can be added independently through the UI or API, the wizard is only for initial zone creation",
+        "why": "CloudStack adds the first pod when the zone is created, and more pods can be added at any time afterwards. The wizard is a convenience for the first working zone, not the only way to build one."
+      },
+      {
+        "id": "b",
+        "text": "The add zone wizard must be re-run against the existing zone, and it creates the new pod",
+        "why": "treats the wizard as the only route to creating infrastructure elements"
+      },
+      {
+        "id": "c",
+        "text": "A new zone must be created, because pods cannot be added to a zone once it is enabled",
+        "why": "assumes zone composition is fixed at creation"
+      },
+      {
+        "id": "d",
+        "text": "Pods are created automatically when a host is added with an IP address outside any existing pod range",
+        "why": "assumes implicit creation from a lower-level action"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The wizard is a convenience for getting a first working zone, not the only way to build one. Zones, pods and clusters can all be added independently afterwards. Re-running the wizard is the natural assumption if it is the only route you have used, and it would be a problem in practice since re-running it creates a zone rather than adding to one.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "When you created a new zone, CloudStack adds the first pod for you. You can add more pods at any time using the procedure in this section."
+  },
+  {
+    "id": "zones-pods-clusters-003",
+    "question": "Which traffic types do basic and advanced zones share, and which one depends on the zone type?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Guest, management and storage are shared; public traffic normally exists only in advanced zones",
+        "why": "Public traffic is the one that depends on the zone type, it does not exist in a basic zone, while guest, management and storage traffic are common to both."
+      },
+      {
+        "id": "b",
+        "text": "All four are present in both zone types, because the traffic model does not depend on the zone type",
+        "why": "assumes the traffic type model is independent of the networking model"
+      },
+      {
+        "id": "c",
+        "text": "Guest and management are common to both, while public and storage traffic exist only in advanced zones",
+        "why": "groups storage with public because both can be absent from a deployment"
+      },
+      {
+        "id": "d",
+        "text": "Guest, public and management are common to both, while storage traffic exists only in advanced zones",
+        "why": "inverts which of the two optional types is zone-type dependent"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Public traffic is the zone-type dependent one. Storage can be absent from either zone type but that is an operator choice rather than a consequence of the networking model, which is the distinction missed by grouping storage with public as advanced only. There is an exception worth knowing, a basic zone using NetScaler elastic IP and elastic load balancing does require a public traffic network.",
+    "link": {
+      "title": "What is Apache CloudStack, Apache CloudStack",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Public. Public traffic doesn't exist in the Basic Zone."
+  },
+  {
+    "id": "zones-pods-clusters-004",
+    "question": "How many physical networks can a basic zone have?",
+    "options": [
+      {
+        "id": "a",
+        "text": "One, which carries all of that zone's traffic types",
+        "why": "When basic networking is used there can be only one physical network in the zone, and it carries every traffic type the zone uses."
+      },
+      {
+        "id": "b",
+        "text": "One per pod, since each pod is its own broadcast domain",
+        "why": "conflates the broadcast domain boundary with the physical network count"
+      },
+      {
+        "id": "c",
+        "text": "Multiple, as in an advanced zone",
+        "why": "assumes the two zone types are equivalent in physical network support"
+      },
+      {
+        "id": "d",
+        "text": "One per traffic type, so up to four",
+        "why": "assumes traffic types require separate physical networks rather than being assignable to one"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A basic zone has exactly one physical network carrying every traffic type it uses, whereas an advanced zone can have several. The one-per-pod answer is the sharp one, pods genuinely are separate broadcast domains with their own guest IP ranges, and that is a layer-3 addressing fact rather than a count of physical networks.",
+    "link": {
+      "title": "What is Apache CloudStack, Apache CloudStack",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "When basic networking is used, there can be only one physical network in the zone. That physical network carries the following traffic types:"
+  },
+  {
+    "id": "zones-pods-clusters-005",
+    "question": "A basic zone has three pods. What must the administrator configure for guest instances to receive addresses?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A separate IP range per pod, since each pod is a broadcast domain with its own guest network range",
+        "why": "Each pod in a basic zone is a broadcast domain with a different guest IP range, and the administrator must configure the range for each pod."
+      },
+      {
+        "id": "b",
+        "text": "One zone-wide guest IP range, which CloudStack then subdivides between the pods automatically",
+        "why": "assumes CloudStack partitions a single range automatically"
+      },
+      {
+        "id": "c",
+        "text": "One range per cluster, matching the boundary of each cluster's primary storage",
+        "why": "places the addressing boundary at the cluster"
+      },
+      {
+        "id": "d",
+        "text": "Nothing, because guest addresses in a basic zone are assigned from the management CIDR of each pod",
+        "why": "conflates guest addressing with the management network"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Each pod needs its own range because each pod is a separate broadcast domain, and the administrator configures them rather than CloudStack deriving them. Expecting one zone-wide range to be subdivided is the assumption that scales badly, adding a fourth pod means adding a fourth range deliberately rather than expecting it to be carved out.",
+    "link": {
+      "title": "What is Apache CloudStack, Apache CloudStack",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "Each pod in a basic zone is a broadcast domain, and therefore each pod has a different IP range for the guest network. The administrator must configure the IP range for each pod."
+  },
+  {
+    "id": "zones-pods-clusters-006",
+    "question": "During zone creation an operator skips the storage network configuration step. Is the zone valid, and what are the consequences?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes, storage network configuration is optional and secondary storage traffic will use the management network instead",
+        "why": "The storage network step is optional and there is a working fallback, secondary storage traffic goes over the management network."
+      },
+      {
+        "id": "b",
+        "text": "No, the wizard cannot complete without a storage network, so the zone is never created",
+        "why": "treats an optional step as mandatory"
+      },
+      {
+        "id": "c",
+        "text": "Yes, but secondary storage will be unreachable from the hosts until a storage network is added later",
+        "why": "assumes no fallback path exists"
+      },
+      {
+        "id": "d",
+        "text": "Yes, and primary storage traffic will then also fall back to the management network along with the secondary storage traffic",
+        "why": "assumes the storage traffic type covers primary storage"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The step is optional and there is a working fallback. Expecting primary storage traffic to fall back as well is the usual error. The storage traffic type concerns secondary storage only and never carried primary storage traffic, so there is nothing for primary storage to fall back from.",
+    "link": {
+      "title": "Basic and Advanced Networking, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/network_setup.html"
+    },
+    "quote": "Secondary storage traffic goes over the management traffic network, even if there is a separate Storage Network."
+  }
+]

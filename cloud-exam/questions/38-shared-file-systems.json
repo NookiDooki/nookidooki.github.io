@@ -1,0 +1,70 @@
+[
+  {
+    "id": "shared-file-systems-001",
+    "question": "Several instances on different hosts need read-write access to the same set of files. Which CloudStack feature fits?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Shared FileSystem, which the instances mount over NFS",
+        "why": "Shared FileSystems give users a managed file system that many instances, on any host, mount with a standard protocol such as NFS, which is what read-write access from several hosts needs."
+      },
+      {
+        "id": "b",
+        "text": "One data volume attached to all of the instances",
+        "why": "assumes a volume can be attached to several instances, when it attaches to one"
+      },
+      {
+        "id": "c",
+        "text": "An object storage bucket mounted as a disk on each instance",
+        "why": "treats object storage as a mountable file system"
+      },
+      {
+        "id": "d",
+        "text": "A directory on the zone's secondary storage",
+        "why": "assumes tenants can use CloudStack's internal storage for their own data"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Shared FileSystems give users a managed file system that many instances, on any host, mount with a standard protocol such as NFS. A data volume belongs to one instance at a time. A bucket is reached through an object API, not mounted. Secondary storage is CloudStack's own storage and not offered to tenants.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  },
+  {
+    "id": "shared-file-systems-002",
+    "question": "When a user creates a shared file system in CloudStack, what do they decide, and what provides the storage behind it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Its size and access rules; a backend such as NFS or CephFS provides it",
+        "why": "Users create a file system resource with a size and access rules, and CloudStack provisions it on a backend such as NFS or CephFS."
+      },
+      {
+        "id": "b",
+        "text": "The NFS server and export path; CloudStack only records them",
+        "why": "leaves provisioning to the user; CloudStack provisions the file system itself"
+      },
+      {
+        "id": "c",
+        "text": "A disk offering; the volume is then attached to each instance in turn",
+        "why": "confuses a shared file system with a data volume, which attaches to one instance"
+      },
+      {
+        "id": "d",
+        "text": "The instances that may mount it; object storage provides the space",
+        "why": "mixes in object storage, which is a separate service with buckets"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A shared file system is a resource of its own: the user sets its size and access rules, CloudStack provisions it on a backend such as NFS or CephFS, and several instances on different hosts mount it over a standard protocol like NFS. A data volume, by contrast, belongs to one instance at a time, which is why it is the attractive wrong answer.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  }
+]

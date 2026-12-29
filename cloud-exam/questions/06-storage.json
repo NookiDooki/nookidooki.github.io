@@ -1,0 +1,348 @@
+[
+  {
+    "id": "storage-001",
+    "question": "In CloudStack's primary storage options, what does the \"PreSetup\" type refer to?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Storage presented to the hypervisor outside CloudStack, such as Fibre Channel, OCFS2 or CLVM",
+        "why": "PreSetup means the storage connection is established at the hypervisor level before CloudStack sees it, as with Fibre Channel, OCFS2 or CLVM. The administrator sets up the storage outside CloudStack and then adds it with the PreSetup protocol."
+      },
+      {
+        "id": "b",
+        "text": "Storage pools that CloudStack creates itself before the first instance in the cluster is deployed",
+        "why": "reads \"pre\" as a timing property rather than as who performs the setup"
+      },
+      {
+        "id": "c",
+        "text": "A preconfigured NFS export supplied and tuned by the storage vendor",
+        "why": "narrows an entire category to one protocol"
+      },
+      {
+        "id": "d",
+        "text": "Local storage prepared on each host before it joins a cluster, such as LVM",
+        "why": "confuses the PreSetup category with local storage, which is listed separately"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "PreSetup means the storage connection is established at the hypervisor level before CloudStack sees it, which is what allows HBA and software based connectivity that CloudStack does not manage directly. Reading \"pre\" as a point in time is the natural reading of the word and the wrong one, because the distinction is about who configures the storage, not when.",
+    "link": {
+      "title": "Host Citrix XenServer Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    },
+    "quote": "CloudStack natively supports NFS, iSCSI and local storage. If you are using one of these storage types, there is no need to create the XenServer Storage Repository (\"SR\"). If, however, you would like to use storage connected via some other technology, such as FiberChannel, you must set up the SR yourself."
+  },
+  {
+    "id": "storage-002",
+    "question": "A team plans to use local storage for primary storage to avoid the cost of a centralised array. What are they trading away, and when does that trade make sense?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Live migration and HA, which is acceptable for stateless instances that are replaced rather than moved",
+        "why": "Migration and HA both depend on another host being able to reach the same disk, which local storage prevents. That is acceptable for cloud-era workloads that are replaced rather than moved and do not need HA of individual instances."
+      },
+      {
+        "id": "b",
+        "text": "Nothing operational; local storage is only slower, so it suits test workloads alone",
+        "why": "treats the difference as performance rather than capability"
+      },
+      {
+        "id": "c",
+        "text": "Snapshot support, since volume snapshots need shared storage; acceptable if backups run inside the guest",
+        "why": "assumes all data services depend on shared storage"
+      },
+      {
+        "id": "d",
+        "text": "Running more than one instance per host, which is acceptable for large dedicated instances",
+        "why": "invents a density limit that does not follow from the storage model"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Migration and HA both depend on another host being able to reach the same disk, which local storage prevents by definition. That makes it a sound choice when workloads are designed to be replaced rather than relocated, and a poor one when they are not. Calling local storage merely slower is the dangerous answer because it treats a capability boundary as a performance tuning question.",
+    "link": {
+      "title": "Introduction, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/storage_setup.html"
+    },
+    "quote": "Local storage works best for pure 'cloud-era' workloads which rarely need to be migrated between storage pools and where HA of individual Instances is not required."
+  },
+  {
+    "id": "storage-003",
+    "question": "What is the difference between CloudStack-managed shared storage and PreSetup shared storage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "CloudStack manages the storage connection itself for NFS and iSCSI, while PreSetup relies on connectivity established at the hypervisor",
+        "why": "CloudStack natively handles NFS and iSCSI connections, while for other technologies such as Fibre Channel the storage is set up at the hypervisor and added as PreSetup. The difference is where the connection is configured."
+      },
+      {
+        "id": "b",
+        "text": "CloudStack-managed storage supports live migration and HA failover, while PreSetup storage supports neither of them",
+        "why": "assigns the local storage limitation to PreSetup, when both shared forms allow failover and migration"
+      },
+      {
+        "id": "c",
+        "text": "PreSetup is only available for local storage, where the hypervisor already owns the disks before CloudStack sees them",
+        "why": "confuses PreSetup, which is shared storage, with local storage"
+      },
+      {
+        "id": "d",
+        "text": "CloudStack-managed storage is always faster, since its data path bypasses the hypervisor storage stack that PreSetup storage goes through",
+        "why": "assumes management implies a different data path"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both are shared storage and both support failover and migration, the difference is where the connection is configured. Denying PreSetup the ability to migrate is the useful elimination, because PreSetup exists precisely to support advanced HBA and software-based connectivity while keeping the benefits of shared storage.",
+    "link": {
+      "title": "Host Citrix XenServer Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/xenserver.html"
+    },
+    "quote": "CloudStack natively supports NFS, iSCSI and local storage. If you are using one of these storage types, there is no need to create the XenServer Storage Repository (\"SR\"). If, however, you would like to use storage connected via some other technology, such as FiberChannel, you must set up the SR yourself."
+  },
+  {
+    "id": "storage-004",
+    "question": "A volume snapshot is taken. Describe what happens to it across primary and secondary storage.",
+    "options": [
+      {
+        "id": "a",
+        "text": "It is created on primary storage first, then backed up to secondary storage as a separate operation",
+        "why": "Snapshots are created on primary storage where the disk resides, and are then backed up to secondary storage and removed from primary. Separating the stages lets the instance resume work before the copy completes."
+      },
+      {
+        "id": "b",
+        "text": "It is written directly to secondary storage, bypassing primary storage so the volume's pool is not filled",
+        "why": "assumes the destination is the only location involved"
+      },
+      {
+        "id": "c",
+        "text": "It stays on primary storage permanently next to its volume, and is never copied anywhere else",
+        "why": "confuses the volume snapshot lifecycle with that of a VM snapshot"
+      },
+      {
+        "id": "d",
+        "text": "It is written to both at the same moment, to guarantee that the two copies are consistent",
+        "why": "assumes redundancy rather than a sequential workflow"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The operation has two stages, snapshot creation on primary and backup to secondary, and separating them is what allows the instance to resume work before the copy completes. This is also why both \"snapshots are on primary\" and \"snapshots are on secondary\" can be true.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "Snapshots are created on primary storage where a disk resides. After a Snapshot is created, it is immediately backed up to secondary storage and removed from primary storage for optimal utilization of space on primary storage."
+  },
+  {
+    "id": "storage-005",
+    "question": "A template is used to deploy a new instance. How does the template reach primary storage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The hypervisor copies it from secondary storage to primary storage, where it becomes the instance's root disk",
+        "why": "The host's hypervisor fetches the template from secondary storage and places it on primary, and that copy becomes the root disk unless the instance is deployed from an ISO."
+      },
+      {
+        "id": "b",
+        "text": "The management server pushes it to primary storage over the management network before the instance starts",
+        "why": "assumes the control plane moves the data"
+      },
+      {
+        "id": "c",
+        "text": "The instance boots directly from the template on secondary storage, and only its changes are written to primary",
+        "why": "assumes secondary storage is in the runtime data path"
+      },
+      {
+        "id": "d",
+        "text": "The secondary storage VM writes it into the primary storage pool that the instance has been allocated to",
+        "why": "extends the SSVM's role from secondary storage into primary"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The hypervisor performs the copy, and the template becomes the root disk unless the instance is deployed from an ISO instead. The management server is worth ruling out deliberately, because it orchestrates the operation without carrying the data, which is the same control plane boundary that applies elsewhere in CloudStack.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "storage-006",
+    "question": "When deploying instances from a template, what do XenServer, vSphere and KVM all do by default?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create linked clones",
+        "why": "Linked clones are the default on all three, which is why many instances from one template take far less space than their number suggests."
+      },
+      {
+        "id": "b",
+        "text": "Create full copies of the template for each instance",
+        "why": "assumes independence between instances requires full duplication"
+      },
+      {
+        "id": "c",
+        "text": "Create linked clones on KVM only, full copies elsewhere",
+        "why": "assumes behaviour differs by hypervisor when it does not"
+      },
+      {
+        "id": "d",
+        "text": "Boot instances directly from the shared template file",
+        "why": "removes the per-instance disk entirely"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "All three create linked clones by default, which is why deploying many instances from one template consumes far less capacity than the arithmetic suggests. Expecting KVM to differ is the reasonable guess for anyone who has learned that hypervisor behaviour usually varies in CloudStack, and this is one of the cases where it does not.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "storage-007",
+    "question": "At what scope is secondary storage configured, and who needs to reach it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Per zone, reachable by the management servers, the hosts and the secondary storage VMs",
+        "why": "Secondary storage is configured per zone and must be accessible by management servers, hosts and secondary storage VMs alike."
+      },
+      {
+        "id": "b",
+        "text": "Per cluster, like primary storage, reachable only by that cluster's hosts",
+        "why": "carries the primary storage scoping rule across to secondary"
+      },
+      {
+        "id": "c",
+        "text": "Per zone, reachable by the secondary storage VMs alone, which do all the work",
+        "why": "assumes the SSVM's role means it is the sole consumer"
+      },
+      {
+        "id": "d",
+        "text": "Per pod, reachable by the hosts and the system VMs that run inside that pod",
+        "why": "places secondary storage at the pod, where basic zone broadcast domains sit, rather than zone-wide"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Secondary storage is zone-scoped and reached by three parties: the management servers, the hosts and the secondary storage VMs. The SSVM does much of the work, but hosts and management servers need direct access too, which is why firewalling it off breaks things that look unrelated. Scoping it per cluster carries the primary storage rule across.",
+    "link": {
+      "title": "Configuring your CloudStack Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    },
+    "quote": "A secondary storage device must be located in the same zone as the Guest Instances it serves. - Each Secondary Storage server must be available to all hosts in the zone."
+  },
+  {
+    "id": "storage-008",
+    "question": "An operator is sizing primary storage for a new cluster and has calculated total capacity from the expected number of instances and their disk sizes. Which constraint more often turns out to be the real one?",
+    "options": [
+      {
+        "id": "a",
+        "text": "IOPS requirements, which frequently exceed what capacity planning alone would provision for",
+        "why": "Pools usually run out of IOPS before they run out of space, so sizing on capacity alone gives storage that is large enough but too slow."
+      },
+      {
+        "id": "b",
+        "text": "Raw capacity, since linked clones make the IOPS demand of each instance negligible",
+        "why": "treats a capacity optimisation as though it reduced IO demand"
+      },
+      {
+        "id": "c",
+        "text": "Network throughput to secondary storage, which bounds the performance of every instance in the cluster",
+        "why": "places the runtime bottleneck on the secondary storage path"
+      },
+      {
+        "id": "d",
+        "text": "Management server CPU, which processes all storage operations",
+        "why": "puts the control plane in the data path again"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Sizing on capacity alone produces pools that are large enough and too slow, and the failure shows up as guest performance rather than as a storage alert. Dismissing IOPS because of linked clones is the trap that follows from knowing about them. Linked clones reduce space consumed while concentrating IO onto shared blocks, so the optimisation works against the assumption.",
+    "link": {
+      "title": "Introduction, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/storage_setup.html"
+    },
+    "quote": "Care should be taken to consider the IOPS demands of your Guest Instances as much as the volume of data to be stored and the bandwidth (MB/s) available at the storage interfaces."
+  },
+  {
+    "id": "storage-009",
+    "question": "A team has only an iSCSI SAN and wants to use it as the zone's secondary storage. What does CloudStack require?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An NFS export; secondary storage has to be NFS",
+        "why": "Secondary storage has to be NFS, so the SAN capacity can only serve it through an NFS server in front of it."
+      },
+      {
+        "id": "b",
+        "text": "Nothing extra; iSCSI LUNs are added directly as secondary storage",
+        "why": "carries the primary storage protocol list over to secondary storage"
+      },
+      {
+        "id": "c",
+        "text": "A PreSetup secondary store, configured on the hypervisor hosts",
+        "why": "borrows PreSetup, which is a primary storage option, for the secondary tier"
+      },
+      {
+        "id": "d",
+        "text": "S3 object storage alone, with no NFS anywhere in the zone",
+        "why": "knows object storage can extend secondary storage but misses the NFS staging store each zone keeps"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Secondary storage holds templates, ISOs and snapshots, is configured per zone, and has to be NFS. A block-only SAN can still provide the capacity, but through an NFS server in front of it. iSCSI and PreSetup are primary storage options, and object storage, where used, works alongside an NFS staging store rather than replacing it.",
+    "link": {
+      "title": "Cloud Infrastructure Concepts, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    }
+  },
+  {
+    "id": "storage-013",
+    "question": "A KVM cluster already uses an NFS primary storage pool. The operator wants to add a Ceph pool to the same cluster as a faster tier for databases. Is that possible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes; one cluster can hold several primary pools of differing technology",
+        "why": "A cluster is not limited to one primary storage pool, and its pools may differ in both technology and performance, which is what makes storage tiers possible."
+      },
+      {
+        "id": "b",
+        "text": "No; a cluster has one primary pool, so Ceph needs a cluster of its own",
+        "why": "applies the one-hypervisor-per-cluster rule to storage, where no such limit exists"
+      },
+      {
+        "id": "c",
+        "text": "Yes, but only if the Ceph pool also uses NFS, matching the existing pool",
+        "why": "assumes the pools in one cluster must share a protocol"
+      },
+      {
+        "id": "d",
+        "text": "No; pools of differing performance would break live migration between the cluster's hosts",
+        "why": "confuses identical hosts, which a cluster needs, with identical storage, which it does not"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A cluster needs identical hosts on one hypervisor, but its primary storage can be several pools of differing performance and technology, such as NFS next to Ceph. Which pool a volume lands on is then steered with storage tags on the offerings. Carrying the cluster's \"everything identical\" rule over to storage is the usual mistake.",
+    "link": {
+      "title": "Working with Storage, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  }
+]

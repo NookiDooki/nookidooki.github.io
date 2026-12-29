@@ -1,0 +1,282 @@
+[
+  {
+    "id": "advanced-networking-001",
+    "question": "In an advanced zone, how many virtual routers serve three separate isolated guest networks belonging to different accounts?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Three, one per network",
+        "why": "The management server creates a virtual router for each isolated network, so three networks get three routers, regardless of which accounts own them."
+      },
+      {
+        "id": "b",
+        "text": "One, shared across all guest networks in the zone",
+        "why": "treats the virtual router as zone infrastructure rather than per-network"
+      },
+      {
+        "id": "c",
+        "text": "One per pod, serving whichever networks have instances there",
+        "why": "ties the virtual router to physical placement rather than to the network"
+      },
+      {
+        "id": "d",
+        "text": "One per account, serving all that account's networks",
+        "why": "scopes the router to the tenant rather than to the network"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The virtual router exists per isolated network. This is why services such as remote access VPN are not shared between networks, each has its own router instance. The per-account reading is the closest miss and worth naming, because an account with three networks gets three routers, not one. A VPC is the exception that proves the rule, it promotes a single router to govern all tiers inside it.",
+    "link": {
+      "title": "Guest Traffic, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/guest_traffic.html"
+    },
+    "quote": "Typically, the Management Server automatically creates a virtual router for each network."
+  },
+  {
+    "id": "advanced-networking-002",
+    "question": "An account wants to connect its office network to its CloudStack environment with a permanent encrypted tunnel, so that office machines reach cloud instances without individual client connections. What does this require?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A VPC, since site-to-site VPN is established between a VPC's VPN gateway and a customer gateway",
+        "why": "Site-to-site VPN is set up between a VPC's VPN gateway and a customer gateway, and the documented procedure begins with creating a VPC, so the VPC is a prerequisite."
+      },
+      {
+        "id": "b",
+        "text": "Any isolated guest network, since the virtual router terminates all VPN types equally",
+        "why": "treats all VPN services as having the same network requirements"
+      },
+      {
+        "id": "c",
+        "text": "A basic zone, since site-to-site VPN depends on guests holding public addresses directly",
+        "why": "assumes the tunnel terminates on instances rather than on the router"
+      },
+      {
+        "id": "d",
+        "text": "A dedicated hardware VPN appliance, CloudStack does not provide the service itself",
+        "why": "does not recognise the virtual router as a VPN endpoint"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Site-to-site VPN connects whole networks and is set up between a VPC VPN gateway and a customer gateway, so the VPC is a prerequisite. The distinction that matters is between connecting networks to each other and connecting individual clients in, which is a different service with different requirements. Treating every VPN type as equally available on any isolated network collapses that distinction.",
+    "link": {
+      "title": "Setting Up a Site-to-Site VPN Connection, Apache CloudStack",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/site_to_site_vpn.html"
+    },
+    "quote": "To set up a Site-to-Site VPN connection, perform the following: #. Create a Virtual Private Cloud (VPC). See \":ref:`configuring-vpc`\". #. Create a VPN Customer Gateway. #. Create a VPN gateway for the VPC that you created."
+  },
+  {
+    "id": "advanced-networking-003",
+    "question": "What distinguishes a shared guest network from an isolated guest network in an advanced zone?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A shared network serves several accounts; an isolated one belongs to one account with its own router",
+        "why": "A shared network can be accessed by instances of many different accounts, while an isolated network can be accessed only by instances of a single account and has its own virtual router. Tenancy is what separates them."
+      },
+      {
+        "id": "b",
+        "text": "A shared network spans several zones of the region; an isolated one stays in its own zone",
+        "why": "reads \"shared\" as shared across infrastructure rather than across tenants"
+      },
+      {
+        "id": "c",
+        "text": "A shared network isolates its tenants with VLANs, while an isolated network relies on security groups",
+        "why": "assumes the isolation method differs when the tenancy model is what differs"
+      },
+      {
+        "id": "d",
+        "text": "A shared network has no virtual router, so it offers no services, not even DHCP or DNS",
+        "why": "over-reads the reduced service set into no services"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The difference is who can use the network, not how it is carried. The VLAN-based reading is the error worth catching, because both types sit in an advanced zone and both can use VLAN isolation, so the mechanism does not separate them. Tenancy does.",
+    "link": {
+      "title": "Overview of Setting Up Networking for Users, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking.html"
+    },
+    "quote": "A shared network can be accessed by Instances that belong to many different accounts."
+  },
+  {
+    "id": "advanced-networking-004",
+    "question": "Which set lists only services the virtual router provides to an advanced zone guest network?",
+    "options": [
+      {
+        "id": "a",
+        "text": "DNS and DHCP, load balancing, and source and static NAT",
+        "why": "The virtual router of an advanced zone network supplies DNS and DHCP, load balancing and NAT in both forms, along with firewall, port forwarding and VPN."
+      },
+      {
+        "id": "b",
+        "text": "Load balancing, source NAT, and primary storage for attached volumes",
+        "why": "extends the router's role from network services into storage"
+      },
+      {
+        "id": "c",
+        "text": "DNS and DHCP, static NAT, and hypervisor-level security group enforcement",
+        "why": "attributes to the virtual router a function performed by the hypervisor host itself"
+      },
+      {
+        "id": "d",
+        "text": "Load balancing, static NAT, and console sessions for guest instances",
+        "why": "hands the console proxy VM's job to the virtual router"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The virtual router supplies addressing, load balancing, NAT in both forms, firewalling, VPN and user data to its network. Security groups are enforced by the hypervisor host rather than the router, which is why they work in basic zones where the router's role is small, and storage and consoles belong to other components.",
+    "link": {
+      "title": "Dynamic and Static Routing, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/dynamic_static_routing.html"
+    },
+    "quote": "The VR of isolated networks and VPCs provides Source NAT services, as well as Static NAT, Load Balancer, Port Forwarding, VPN if the network offering supports."
+  },
+  {
+    "id": "advanced-networking-005",
+    "question": "A single advanced zone contains one pod running XenServer hosts and another running vSphere hosts. Given that a cluster must contain hosts of one hypervisor type, is this configuration valid?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes: hypervisors must match within a cluster only, so pods in one zone may differ",
+        "why": "The hosts in a cluster must run the same hypervisor, but that constraint binds at the cluster and nowhere above it, so different pods in one zone can run different hypervisors."
+      },
+      {
+        "id": "b",
+        "text": "No: a zone must use one hypervisor throughout, so the vSphere pod needs its own zone",
+        "why": "propagates the cluster-level constraint upward to the zone"
+      },
+      {
+        "id": "c",
+        "text": "Yes, but only if each pod has its own management server, as one cannot drive two hypervisors",
+        "why": "couples hypervisor diversity to management tier separation"
+      },
+      {
+        "id": "d",
+        "text": "No: mixed hypervisors need separate zones to keep the guest VLANs consistent across pods",
+        "why": "assumes guest networking depends on a single hypervisor type per zone"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The constraint binds at the cluster and nowhere above it. Knowing where a rule stops applying is as useful as knowing the rule, and a single hypervisor per zone is the default assumption if you have only learned that hypervisors must match somewhere. Mixing XenServer and vSphere pods in one advanced zone is a normal design.",
+    "link": {
+      "title": "Cloud Infrastructure Concepts, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "The hosts in a cluster all have identical hardware, run the same hypervisor, are on the same subnet, and access the same shared primary storage."
+  },
+  {
+    "id": "advanced-networking-006",
+    "question": "What does live patching of the virtual router provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Zero-downtime virtual router upgrades",
+        "why": "Live patching updates the system VM software to the latest code version without destroying, recreating or restarting the router, which gives zero-downtime upgrades."
+      },
+      {
+        "id": "b",
+        "text": "Migration of the virtual router between hosts without stopping it",
+        "why": "confuses upgrading the router with relocating it"
+      },
+      {
+        "id": "c",
+        "text": "Automatic rollback of failed network offering changes",
+        "why": "associates the feature with configuration changes rather than software updates"
+      },
+      {
+        "id": "d",
+        "text": "Patching of guest instance operating systems through the router",
+        "why": "extends the feature from infrastructure to tenant workloads"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Live patching updates the virtual router without an outage for the network it serves, which matters because every isolated network depends on its own router. Moving the router between hosts describes a real capability, system VMs can be migrated between hosts, but that is a separate operation from upgrading the software they run.",
+    "link": {
+      "title": "System VMs and Virtual Routers, upgrade notes, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/upgrading/upgrade/upgrade-4.22.html"
+    },
+    "quote": "Live patching provides support for zero-downtime upgrades, wherein, the System VM software is updated to the latest code version without having to destroy and recreate them / restart them."
+  },
+  {
+    "id": "advanced-networking-008",
+    "question": "An instance has NICs on three guest networks, each with its own virtual router. Which network's gateway becomes its default gateway?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The default network's, set by that network's DHCP reply",
+        "why": "Each instance has exactly one default network, and the virtual router's DHCP reply sets the guest's default gateway to that network's gateway."
+      },
+      {
+        "id": "b",
+        "text": "The first network whose router answers DHCP after boot",
+        "why": "assumes a race between routers, when only the default network's reply sets the gateway"
+      },
+      {
+        "id": "c",
+        "text": "Each network's gateway in turn, balanced by the hypervisor",
+        "why": "invents multipath routing; the instance has a single default gateway"
+      },
+      {
+        "id": "d",
+        "text": "None; the user must set a default gateway inside the guest",
+        "why": "assumes an instance with several NICs gets no gateway from CloudStack"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "An instance has exactly one default network, and the DHCP reply from that network's virtual router sets the guest's default gateway. The other networks give the instance addresses without taking over its default route. A race between routers or a gateway per NIC would make routing depend on timing, which is why the default network is a property of the instance.",
+    "link": {
+      "title": "Using Multiple Guest Networks, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking_and_traffic.html"
+    },
+    "quote": "Each instance has just one default network. The virtual router's DHCP reply will set the guest's default gateway as that for the default network."
+  },
+  {
+    "id": "advanced-networking-009",
+    "question": "A script inside an instance on an isolated network must read the instance's user data at boot. Where does it fetch it from?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Over HTTP from the network's virtual router, at /latest/user-data",
+        "why": "From inside the instance, user data is served by the virtual router when the offering has the User Data service, at http://data-server./latest/user-data."
+      },
+      {
+        "id": "b",
+        "text": "From a config drive attached to the instance, the only path CloudStack offers",
+        "why": "knows the config drive, which is the route for networks without a router, and takes it for the only one"
+      },
+      {
+        "id": "c",
+        "text": "From the management server's API, using the instance's own API key",
+        "why": "assumes the guest calls the CloudStack API, when the router serves user data on the guest network"
+      },
+      {
+        "id": "d",
+        "text": "From secondary storage, mounted inside the guest over NFS",
+        "why": "places user data with templates and ISOs, which guests never mount"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "On a network with a virtual router, the router runs the user data and metadata service, reached over HTTP at http://data-server./latest/user-data or at the router's address taken from the DHCP lease. A config drive is the other delivery path, used where there is no router, such as on L2 networks. Guests neither call the management server nor mount secondary storage for this.",
+    "link": {
+      "title": "User Data and Metadata, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "From inside the instance, the User Data is accessible via the virtual router, if the User Data service is enabled on the network offering."
+  }
+]

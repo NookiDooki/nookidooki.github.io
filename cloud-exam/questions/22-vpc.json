@@ -1,0 +1,456 @@
+[
+  {
+    "id": "vpc-001",
+    "question": "A VPC is created with a super CIDR of 10.0.0.0/16. Which set of tier subnets is valid?",
+    "options": [
+      {
+        "id": "a",
+        "text": "10.0.1.0/24 and 10.0.2.0/24",
+        "why": "Both /24 subnets sit inside 10.0.0.0/16 and neither overlaps the other, so each tier has a unique CIDR within the VPC CIDR range."
+      },
+      {
+        "id": "b",
+        "text": "10.0.1.0/24 and 10.1.1.0/24",
+        "why": "places the second tier outside the super CIDR, which a /16 does not cover"
+      },
+      {
+        "id": "c",
+        "text": "10.0.1.0/24 and 10.0.1.128/25",
+        "why": "overlaps the two subnets, which is prohibited even inside the super CIDR"
+      },
+      {
+        "id": "d",
+        "text": "10.0.0.0/16 and 10.0.1.0/24",
+        "why": "uses the super CIDR itself as a tier, which then contains the other tier"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Two rules apply together, every tier must sit inside the super CIDR and no two tiers may overlap. A tier in 10.1.0.0 breaks the first, a /25 inside an existing /24 breaks the second, and using the super CIDR itself as a tier breaks the second in a way that is easy to miss because both entries look individually reasonable.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "Each Network Tier should have an unique CIDR in the VPC. Ensure that the Network Tier's CIDR should be within the VPC CIDR range."
+  },
+  {
+    "id": "vpc-002",
+    "question": "What is a VPC tier?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An isolated network with its own VLAN and CIDR within the VPC",
+        "why": "Each tier acts as an isolated network with its own VLANs and CIDR list, and tiers are segmented by means of VLANs."
+      },
+      {
+        "id": "b",
+        "text": "A shared network available to all accounts using the VPC",
+        "why": "confuses tier isolation with the shared network type"
+      },
+      {
+        "id": "c",
+        "text": "A logical grouping of instances that share a security group",
+        "why": "describes security group membership rather than a network construct"
+      },
+      {
+        "id": "d",
+        "text": "A subdivision of a single VLAN, separated by IP addressing alone",
+        "why": "assumes tiers share layer 2 and are separated only at layer 3"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Each tier is a genuine isolated network with its own VLAN, which is what makes inter-tier traffic something the VPC virtual router has to route rather than simply switch. Picturing tiers as slices of one VLAN separated only by addressing is the plausible reading of a multi-tier design, and it understates the separation.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "**Network Tiers**: Each Network Tier acts as an isolated Network with its own VLANs and CIDR list, where you can place groups of resources, such as Instances. The Network Tiers are segmented by means of VLANs."
+  },
+  {
+    "id": "vpc-003",
+    "question": "An account runs static NAT, port forwarding and load balancing in a VPC. How many public IP addresses does this require, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Three, one per service, because a VPC has no conserve mode and each service needs its own unique public IP",
+        "why": "A VPC has no conserve mode and a public IP can be used for only one purpose at a time, so static NAT, port forwarding and load balancing each need their own address."
+      },
+      {
+        "id": "b",
+        "text": "One, since conserve mode lets several services share a single public IP within the VPC",
+        "why": "applies conserve mode behaviour, which exists outside VPCs but not within"
+      },
+      {
+        "id": "c",
+        "text": "Two, because static NAT and port forwarding can share one address while load balancing needs its own",
+        "why": "assumes the two NAT-adjacent services can be combined"
+      },
+      {
+        "id": "d",
+        "text": "One, because the source NAT address of the VPC virtual router serves all three services from the router itself",
+        "why": "assumes the router's own address is reused for tenant services"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The absence of conserve mode is a real cost and capacity consideration, not a technicality. The belief that services can share one address is worth correcting before an IP allocation is planned, since a design that assumed sharing will run short of public addresses as services are added.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "A public IP can be used for only one purpose at a time. If the IP is a sourceNAT, it cannot be used for StaticNAT or port forwarding."
+  },
+  {
+    "id": "vpc-004",
+    "question": "In a VPC, which services each need a public IP address of their own?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Static NAT, port forwarding and load balancing",
+        "why": "A VPC has no conserve mode, so each of these public-facing services needs its own unique public IP."
+      },
+      {
+        "id": "b",
+        "text": "Static NAT, port forwarding and DNS for tier instances",
+        "why": "assumes an internal service provided by the router needs public addressing"
+      },
+      {
+        "id": "c",
+        "text": "Port forwarding, load balancing and inter-tier routing",
+        "why": "assumes traffic between tiers traverses the public network"
+      },
+      {
+        "id": "d",
+        "text": "Static NAT only, since other rules can share the source NAT IP",
+        "why": "applies conserve mode, which a VPC lacks, so port forwarding and load balancing cannot share an address either"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A VPC has no conserve mode, so each public-facing service needs its own address: static NAT, port forwarding and load balancing. DNS and routing between tiers stay inside the VPC and never touch the public network.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "A public IP can be used for only one purpose at a time. If the IP is a sourceNAT, it cannot be used for StaticNAT or port forwarding."
+  },
+  {
+    "id": "vpc-005",
+    "question": "A private gateway has just been added to a VPC to reach a remote datacentre network. Instances in the tiers still fail to reach that network. What is missing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A static route on the private gateway for the remote network's CIDR, and a gateway ACL that allows the traffic",
+        "why": "A private gateway only carries traffic for the networks its static routes name, so the remote CIDR needs a route. Its ACL also blocks all ingress and egress by default, so an ACL that allows the traffic is needed too."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, because the VPC router learns the remote routes from the private gateway automatically once it is up",
+        "why": "assumes dynamic route learning on a gateway that only uses the routes configured on it"
+      },
+      {
+        "id": "c",
+        "text": "A site-to-site VPN connection, set up across the private gateway towards the remote datacentre's own VPN device",
+        "why": "treats the private gateway as a VPN endpoint, when it is a direct private network path"
+      },
+      {
+        "id": "d",
+        "text": "A static route on the public gateway pointing at the private gateway for the remote CIDR",
+        "why": "routes through the public gateway, which does not support static routes"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A private gateway gives the VPC a path, and static routes on it say which destination networks use that path. Until a route for the remote CIDR is added, the gateway exists but carries nothing, which looks like a fault and is only missing configuration. The gateway's ACL also blocks all ingress and egress by default, so an allowing ACL is needed as well unless one was chosen when the gateway was created. A route on the public gateway is no fix, because static routes are not supported there.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "CloudStack enables you to specify routing for the VPN connection you create. You can enter one or CIDR addresses to indicate which traffic is to be routed back to the gateway. #. In a VPC, identify the Private Gateway you want to work with."
+  },
+  {
+    "id": "vpc-006",
+    "question": "What is a private gateway used to reach?",
+    "options": [
+      {
+        "id": "a",
+        "text": "External networks such as a remote datacentre, physical equipment or an MPLS network, without crossing the public internet",
+        "why": "All traffic to and from a private network is routed to the VPC through the private gateway, which reaches places such as a remote datacentre, physical equipment or MPLS without going over the internet."
+      },
+      {
+        "id": "b",
+        "text": "Other tiers within the same VPC, whose instances cannot otherwise reach each other through the VPC virtual router",
+        "why": "confuses the gateway with inter-tier routing, which the VPC router already provides"
+      },
+      {
+        "id": "c",
+        "text": "The public internet, as a second path out alongside the public gateway for when that one is congested or down",
+        "why": "treats the two gateway types as interchangeable routes outward"
+      },
+      {
+        "id": "d",
+        "text": "Another VPC belonging to the same account, through a VPN tunnel that runs between the two VPC virtual routers",
+        "why": "selects the VPC-to-VPC VPN use case"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The word private describes what it connects to, not who owns it. The public gateway and the private gateway both lead out of the VPC but to very different places, and the private one exists specifically so that traffic does not go over the internet.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "**Private Gateway**: All the traffic to and from a private Network routed to the VPC through the private gateway."
+  },
+  {
+    "id": "vpc-007",
+    "question": "Two VPCs of the same organisation need to communicate. There are two ways to do it. What are they, and what distinguishes them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "VPC-to-VPC VPN, which tunnels over the public network, and a private gateway, which avoids it",
+        "why": "A VPC-to-VPC VPN tunnels over the public network. A private gateway links the two VPC virtual routers directly and keeps the traffic off it."
+      },
+      {
+        "id": "b",
+        "text": "VPC-to-VPC VPN and site-to-site VPN, both over the public network, differing in who initiates",
+        "why": "treats the private gateway path as a variant of VPN rather than a separate mechanism"
+      },
+      {
+        "id": "c",
+        "text": "A tier shared by both VPCs that both routers can reach, or a VPC-to-VPC VPN",
+        "why": "invents a shared tier, which would break the isolation a VPC provides"
+      },
+      {
+        "id": "d",
+        "text": "Only VPC-to-VPC VPN, because private gateways connect a VPC to physical equipment alone",
+        "why": "narrows the private gateway to one of its several use cases"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both routes work, and the choice is about whether the traffic should touch the public network at all. Private gateways can connect to physical equipment and MPLS, and also VPC to VPC, so treating one use case as the whole picture misses the route that avoids the internet.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    }
+  },
+  {
+    "id": "vpc-008",
+    "question": "Where do network ACLs apply within a VPC?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Between tiers, and between tiers and public networks",
+        "why": "ACL rules decide whether traffic is allowed in or out of any tier associated with the ACL, so they govern traffic between tiers and between tiers and public networks."
+      },
+      {
+        "id": "b",
+        "text": "Between instances within a single tier",
+        "why": "describes security group behaviour rather than network ACLs"
+      },
+      {
+        "id": "c",
+        "text": "Only on traffic leaving the VPC through the public gateway",
+        "why": "assumes filtering happens at the perimeter only"
+      },
+      {
+        "id": "d",
+        "text": "On the private gateway only, since other paths are already isolated",
+        "why": "assumes tier isolation removes the need for filtering between tiers"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "ACLs govern traffic crossing tier boundaries in either direction, including outward. The idea that tier isolation makes filtering between tiers unnecessary gets the reasoning backwards, tiers being separate networks is precisely why traffic between them must be routed and can therefore be filtered.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "These rules determine whether traffic is allowed in or out of any Network Tier associated with the Network ACL."
+  },
+  {
+    "id": "vpc-009",
+    "question": "Which VPN capabilities does a VPC provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Site-to-site VPN, VPC-to-VPC VPN and user VPN",
+        "why": "A VPC supports three distinct VPN types, site-to-site VPN to a remote site, VPC-to-VPC VPN to another VPC, and user VPN for individual clients connecting in."
+      },
+      {
+        "id": "b",
+        "text": "Site-to-site VPN only",
+        "why": "recalls the capability most strongly associated with VPCs and misses the other two"
+      },
+      {
+        "id": "c",
+        "text": "User VPN only, site-to-site requires a private gateway",
+        "why": "confuses the VPN and private gateway paths for reaching remote sites"
+      },
+      {
+        "id": "d",
+        "text": "None, VPN services are provided by isolated networks rather than VPCs",
+        "why": "inverts the relationship, since site-to-site VPN specifically requires a VPC"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Three distinct VPN types serve three different needs, connecting to a remote site, connecting to another VPC, and connecting individual clients in. The claim that VPCs offer no VPN at all is worth eliminating, because site-to-site VPN is the one VPN type that cannot exist without a VPC.",
+    "link": {
+      "title": "Remote Access VPN, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/remote_access_vpn.html"
+    },
+    "quote": "On enabling Remote Access VPN on a VPC, any VPN client present outside the VPC can access instances present in the VPC by using the Remote VPN connection."
+  },
+  {
+    "id": "vpc-010",
+    "question": "What does redundant VPC provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A second VPC virtual router in a failover pair",
+        "why": "Redundant VPC makes the VPC virtual router redundant, with a second router in a failover pair. The router is the single component every tier depends on."
+      },
+      {
+        "id": "b",
+        "text": "A duplicate VPC in another zone for disaster recovery",
+        "why": "reads redundancy at the VPC level rather than at the router level"
+      },
+      {
+        "id": "c",
+        "text": "Duplicate tiers within the VPC so workloads can be split across them",
+        "why": "assumes redundancy means duplicated network segments"
+      },
+      {
+        "id": "d",
+        "text": "A second public gateway, so the VPC survives losing one public network",
+        "why": "places the redundancy at the gateway rather than at the router"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "What is made redundant is the router, which is the single component every tier depends on. Reading the name as a duplicate VPC in another zone is reasonable, but it describes something CloudStack does not provide, since high availability never spans zones.",
+    "link": {
+      "title": "Changes in |release| since 4.22.0.0, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/releasenotes/changes.html"
+    },
+    "quote": "| 4.22.1.0 | `#12161`_ | VR: fix dns list in redundant VPC VRs |"
+  },
+  {
+    "id": "vpc-013",
+    "question": "How does a VPC's public gateway differ from its private gateway?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Internet traffic uses the public gateway, which takes no static routes; the private one uses routes users set",
+        "why": "Internet traffic is routed through the public gateway, which is not exposed to the end user and so takes no static routes. The private gateway is created by root admins, and users set static routes on the VPC so traffic uses it."
+      },
+      {
+        "id": "b",
+        "text": "Each tier has its own public gateway, while the private gateway is one exit for the whole VPC",
+        "why": "confuses the tier's gateway address (its NIC on the virtual router) with the VPC's public gateway"
+      },
+      {
+        "id": "c",
+        "text": "Static routes go on the public gateway; the private gateway learns routes from the remote network",
+        "why": "puts the static routes on the wrong gateway and assumes dynamic routing on the private side"
+      },
+      {
+        "id": "d",
+        "text": "Both are created by the root admin after the VPC exists",
+        "why": "generalises the private gateway's admin-only creation to the public gateway, which comes with the VPC"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The public gateway is part of the VPC from the start. Internet traffic for every tier flows through it, and users cannot point routes at it. The private gateway is an extra path to a private network, added by a root admin. Users must then add static routes on the VPC so traffic uses it. Static routes therefore belong with the private gateway, never the public one, and a tier's own gateway address is not the public gateway.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "The traffic to and from the Internet routed to the VPC through the public gateway. In a VPC, the public gateway is not exposed to the end user; therefore, static routes are not support for the public gateway."
+  },
+  {
+    "id": "vpc-014",
+    "question": "A user's VPC already has three tiers. Adding a fourth fails, although the proposed subnet fits inside the super CIDR and overlaps nothing. What is the most likely cause?",
+    "options": [
+      {
+        "id": "a",
+        "text": "vpc.max.networks, which limits tiers per VPC and defaults to three",
+        "why": "The vpc.max.networks setting caps the number of tiers in one VPC and defaults to three, so a fourth tier is the first one to hit it."
+      },
+      {
+        "id": "b",
+        "text": "max.account.vpcs, which limits how many VPCs the account may own in the zone",
+        "why": "confuses the VPC-count limit (default 20) with the tiers-per-VPC limit"
+      },
+      {
+        "id": "c",
+        "text": "A VPC's virtual router supports at most three NICs",
+        "why": "invents a hardware ceiling for what is a configurable setting"
+      },
+      {
+        "id": "d",
+        "text": "The fourth tier must be created by a root admin",
+        "why": "carries the admin-only rule for private gateways over to tiers"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The number of tiers in one VPC is capped by vpc.max.networks, and the default is three, so a fourth tier is the first one to hit it. The max.account.vpcs setting is the other VPC-related limit and the most likely confusion. It counts whole VPCs per account and defaults to 20. The virtual router gets one NIC per tier and has no three-NIC ceiling, and tiers are created by users.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "The default number of Network Tiers an Account can create within a VPC is 3. You can configure this number by using the vpc.max.networks parameter."
+  },
+  {
+    "id": "vpc-021",
+    "question": "A VPC's web tier has a public load balancer. The team wants another public load balancer on the API tier, plus internal load balancing on the app and data tiers. What is possible?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Internal load balancing on both inner tiers; public load balancing stays on one tier only",
+        "why": "Multiple tiers in a VPC can have internal load balancing, but only one tier can have public load balancing. The web tier already has it, so the API tier cannot, while the app and data tiers can still use internal load balancing."
+      },
+      {
+        "id": "b",
+        "text": "All of it, since each tier can have both kinds of load balancing on its own",
+        "why": "assumes tiers are independent networks in every respect, missing the per-VPC limit on public load balancing"
+      },
+      {
+        "id": "c",
+        "text": "The second public load balancer, but internal load balancing is limited to one tier per VPC",
+        "why": "swaps the two limits"
+      },
+      {
+        "id": "d",
+        "text": "None of it, since a VPC allows only one load balancer of any kind across its tiers",
+        "why": "over-generalises a per-VPC limit to every kind of load balancing"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "In a VPC, many tiers can have internal load balancing, but only one tier can have public load balancing. The web tier already has it, so the API tier cannot. The limit concerns public load balancing only, and does not extend to internal load balancing, which works between tiers.",
+    "link": {
+      "title": "Configuring a Virtual Private Cloud, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/virtual_private_cloud_config.html"
+    },
+    "quote": "Multiple tiers can have internal LB support in a VPC. - Only one tier can have Public LB support in a VPC."
+  }
+]

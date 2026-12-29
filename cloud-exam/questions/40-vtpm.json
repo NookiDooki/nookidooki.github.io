@@ -1,0 +1,138 @@
+[
+  {
+    "id": "vtpm-001",
+    "question": "A Windows 11 template requires a TPM to install, and the hosts have no TPM chips. What does CloudStack offer?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A virtual TPM, emulated in software for the instance",
+        "why": "A vTPM is a software TPM given to the instance, which is what Windows 11 needs, and the host needs no TPM hardware."
+      },
+      {
+        "id": "b",
+        "text": "Nothing until the hosts are fitted with TPM chips to pass through",
+        "why": "assumes a TPM must be physical and passed through, like a GPU"
+      },
+      {
+        "id": "c",
+        "text": "Secure Boot, which satisfies the TPM requirement on its own",
+        "why": "conflates UEFI Secure Boot with TPM; they are separate requirements"
+      },
+      {
+        "id": "d",
+        "text": "A shared host TPM, partitioned between instances the way a vGPU is",
+        "why": "applies the vGPU partitioning idea to TPMs"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A vTPM is a software TPM given to the instance, which is exactly what Windows 11 needs, and the host needs no TPM hardware. It is not passthrough, and it is not a slice of a host chip. Secure Boot is a separate UEFI feature, recommended alongside vTPM but not a substitute for it.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vtpm-002",
+    "question": "Which CloudStack release line introduced vTPM support for instances?",
+    "options": [
+      {
+        "id": "a",
+        "text": "4.20",
+        "why": "vTPM arrived in the 4.20 line, in release 4.20.1.0."
+      },
+      {
+        "id": "b",
+        "text": "4.18",
+        "why": "places it in the release the bank treats as its floor"
+      },
+      {
+        "id": "c",
+        "text": "4.22",
+        "why": "assumes a feature found in 4.22 must be new in 4.22"
+      },
+      {
+        "id": "d",
+        "text": "4.14",
+        "why": "confuses it with the Backup and Recovery framework's release"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "vTPM arrived in the 4.20 line. The exact release is 4.20.1.0. Picking 4.22 mistakes the release you are studying for the one that introduced the feature. 4.14 is when the Backup and Recovery framework appeared.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vtpm-003",
+    "question": "On a KVM host, what actually emulates an instance's vTPM?",
+    "options": [
+      {
+        "id": "a",
+        "text": "libvirt, using the swtpm backend to hold the TPM state",
+        "why": "The host's libvirt creates the vTPM device, a TPM 2.0 device by default, with swtpm as the software backend holding its state."
+      },
+      {
+        "id": "b",
+        "text": "The host's physical TPM, shared between instances",
+        "why": "assumes emulation needs hardware underneath"
+      },
+      {
+        "id": "c",
+        "text": "The management server, which serves TPM operations over the network",
+        "why": "puts a per-instance device on a central server"
+      },
+      {
+        "id": "d",
+        "text": "The secondary storage VM, which stores TPM keys with the templates",
+        "why": "brings a system VM into a host-local device"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack requests the device. The host's libvirt creates it, a TPM 2.0 device by default, with swtpm as the software backend holding its state. The management server orchestrates but does not emulate anything, and no physical TPM is involved.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vtpm-005",
+    "question": "A company wants BitLocker disk encryption on Windows instances, using a TPM. On which hypervisor can CloudStack provide the vTPM for this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "KVM, through libvirt's emulated TPM 2.0",
+        "why": "vTPM works with KVM in the current implementation, using libvirt to emulate a TPM 2.0 device, and disk encryption such as BitLocker is a named use."
+      },
+      {
+        "id": "b",
+        "text": "Any hypervisor CloudStack supports",
+        "why": "overstates support; the current implementation is KVM only"
+      },
+      {
+        "id": "c",
+        "text": "VMware only, through vCenter's key provider",
+        "why": "brings in VMware's own vTPM, which is not what CloudStack provides"
+      },
+      {
+        "id": "d",
+        "text": "None; BitLocker needs a physical TPM chip",
+        "why": "misses that a vTPM exists to stand in for the physical chip"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "vTPM gives an instance a TPM without physical hardware, which is what measured boot and disk encryption such as BitLocker or dm-crypt need. In CloudStack it is a KVM feature: libvirt emulates a TPM 2.0 device and the state is kept securely on the host. Assuming every hypervisor offers it is the overreach.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  }
+]

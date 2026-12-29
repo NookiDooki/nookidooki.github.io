@@ -1,0 +1,453 @@
+[
+  {
+    "id": "service-offerings-001",
+    "question": "When an end user creates an instance, which service offerings shape their choices?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compute, disk and network",
+        "why": "Compute, disk and network offerings are the three that control what an end user can choose when creating an instance."
+      },
+      {
+        "id": "b",
+        "text": "Compute, disk and system",
+        "why": "includes the offering type that exists but is not selectable by end users, since it applies to system VMs"
+      },
+      {
+        "id": "c",
+        "text": "Compute, network and storage tag",
+        "why": "promotes a mechanism used inside disk offerings to an offering type"
+      },
+      {
+        "id": "d",
+        "text": "Compute and disk only",
+        "why": "misses the network offering, which decides the services the instance's guest network provides"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Three offering types are exposed when an instance is created: compute, disk and network. System offerings exist too, but they size system VMs and an end user never chooses one, and storage tags are a mechanism inside disk offerings rather than an offering type.",
+    "link": {
+      "title": "Service Offerings, Disk Offerings, Network Offerings, and Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "A user creating a new Instance can make a variety of choices about its characteristics and capabilities. CloudStack provides several ways to present users with choices when creating a new Instance:"
+  },
+  {
+    "id": "service-offerings-002",
+    "question": "An administrator needs to change the CPU allocation on an existing compute offering that several instances already use. What is the path?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create a new offering, since compute offerings cannot be edited apart from name, description and scope",
+        "why": "Compute offerings cannot be materially changed once created, only their name, description and scope, so a different CPU allocation needs a new offering."
+      },
+      {
+        "id": "b",
+        "text": "Edit the offering, existing instances keep the old values until they are restarted",
+        "why": "assumes offerings are editable with deferred application"
+      },
+      {
+        "id": "c",
+        "text": "Edit the offering, which immediately resizes every instance using it",
+        "why": "assumes editable and immediately propagating"
+      },
+      {
+        "id": "d",
+        "text": "Delete and recreate the offering under the same name, which preserves the link to existing instances",
+        "why": "assumes the name is the binding identifier and that recreation reattaches existing instances"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Only the name, description and scope of an offering can change after creation, so any change to provisioned resources means a new offering. Deleting and recreating under the same name fails for a second reason worth knowing, deleting an offering leaves existing instances using it while blocking new ones, so a recreated offering is a separate object.",
+    "link": {
+      "title": "Service Offerings, Disk Offerings, Network Offerings, and Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "Service offerings cannot be materially changed once created. This applies to both compute offerings and disk offerings. However their name, description and scope can be modified."
+  },
+  {
+    "id": "service-offerings-003",
+    "question": "A compute offering is deleted while twelve instances are running on it. What happens?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The running instances continue to use it, new instances cannot select it, and the offering remains in the database",
+        "why": "An offering still in use stays in the database until every instance referencing it is deleted, and once deleted it is no longer available to users creating new instances."
+      },
+      {
+        "id": "b",
+        "text": "The running instances are moved onto the zone's default compute offering the next time they restart",
+        "why": "assumes reassignment on deletion"
+      },
+      {
+        "id": "c",
+        "text": "Deletion is blocked while any instance still references the offering, so those instances must first be scaled to another one",
+        "why": "assumes referential protection, which many systems do impose"
+      },
+      {
+        "id": "d",
+        "text": "The running instances are stopped, and each must be redeployed with a different compute offering selected",
+        "why": "assumes deletion is destructive to dependent resources"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Deletion removes the offering from future selection without touching what already uses it, and the record persists in the database. Expecting deletion to be blocked is reasonable from other systems, and it is the belief that would make deletion safe to attempt casually, which here it is not.",
+    "link": {
+      "title": "Service Offerings, Disk Offerings, Network Offerings, and Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "A service offering can be deleted. If it is no longer in use, it is deleted immediately and permanently. If the service offering is still in use, it will remain in the database until all the Instances referencing it have been deleted. After deletion by the administrator, a service offering will not be available to end users that are creating new instances."
+  },
+  {
+    "id": "service-offerings-004",
+    "question": "A user scales an instance up to a larger compute offering, then later scales it back down. What should they expect in each direction?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Scaling up may complete without a reboot if the guest OS supports it, scaling down always requires a reboot",
+        "why": "If the guest OS supports it, an instance can be scaled up dynamically without a reboot, but scaling down always requires one."
+      },
+      {
+        "id": "b",
+        "text": "Both directions require a reboot, because the hypervisor applies the new offering only when the instance starts",
+        "why": "assumes symmetry, and misses the dynamic scaling capability"
+      },
+      {
+        "id": "c",
+        "text": "Neither direction requires a reboot, as long as the guest OS supports hot adding and removing CPU and memory",
+        "why": "extends dynamic scaling to the downscale case"
+      },
+      {
+        "id": "d",
+        "text": "Scaling down may complete without a reboot, while scaling up always requires one to allocate the new resources",
+        "why": "inverts the asymmetry"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The asymmetry follows from what the guest can absorb at runtime, adding CPU or memory to a running system is something a supporting OS can accept, removing it is not. Assuming neither direction needs a reboot is the error that turns a routine change into unplanned downtime for a user who thought both directions were equivalent.",
+    "link": {
+      "title": "Service Offerings, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    }
+  },
+  {
+    "id": "service-offerings-005",
+    "question": "How do system offerings differ from compute offerings?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only system VMs use them, with an added System VM Type field and no planner or volatile field",
+        "why": "System offerings change the default properties of virtual routers, console proxies and other system VMs. Their form adds a System VM Type field and has no Deployment Planner or Volatile field."
+      },
+      {
+        "id": "b",
+        "text": "They match compute offerings in structure, but only administrators can select them",
+        "why": "assumes the difference is permission rather than schema"
+      },
+      {
+        "id": "c",
+        "text": "They add a deployment planner field that compute offerings lack, to steer system VMs to hosts",
+        "why": "inverts which offering type carries the deployment planner"
+      },
+      {
+        "id": "d",
+        "text": "They size the management server and its database rather than any virtual machine",
+        "why": "confuses system VMs with the management tier"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The two are nearly the same object with a different audience and a slightly different field set. Giving the deployment planner to system offerings is the precise inversion, the deployment planner belongs to compute offerings, and losing track of which way round that goes is the likely error here.",
+    "link": {
+      "title": "Service Offerings, Disk Offerings, Network Offerings, and Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "But rather than being used for Instance and exposed to users, system service offerings are used to change the default properties of virtual routers, console proxies, and other system VMs."
+  },
+  {
+    "id": "service-offerings-006",
+    "question": "What mechanism maps a disk offering to a particular storage platform?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Storage tags",
+        "why": "Tags on a disk offering are matched against tags on primary storage, so the offering targets any storage carrying those tags."
+      },
+      {
+        "id": "b",
+        "text": "Host tags applied to the hypervisors backing that storage",
+        "why": "selects the tag type used for compute placement rather than storage"
+      },
+      {
+        "id": "c",
+        "text": "The deployment planner configured on the disk offering",
+        "why": "applies a compute offering field to disk offerings"
+      },
+      {
+        "id": "d",
+        "text": "Direct selection of the primary storage pool when the offering is created",
+        "why": "assumes explicit binding rather than tag-based matching"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Storage tags let one offering target a class of storage rather than a named pool, which is what allows the same offering to work as pools are added or replaced. Selecting a pool directly when the offering is created would be a tighter binding that breaks every time the storage estate changes.",
+    "link": {
+      "title": "Service Offerings, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "(Optional)Storage Tags**: The tags that should be associated with the primary storage for this disk. Tags are a comma separated list of attributes of the storage. For example \"ssd,blue\". Tags are also added on Primary Storage. CloudStack matches tags on a disk offering to tags on the storage."
+  },
+  {
+    "id": "service-offerings-007",
+    "question": "An end user needs a data volume of a size that no predefined disk offering provides. What is available, and what constrains it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A Custom option, with the maximum size bounded by a global setting",
+        "why": "Besides the predefined sizes a Custom option is available, and a global setting limits the maximum custom size."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, the user must request a new offering from an administrator",
+        "why": "assumes the predefined set is exhaustive"
+      },
+      {
+        "id": "c",
+        "text": "A Custom option with no upper bound, limited only by available capacity",
+        "why": "misses the global setting that caps custom sizes"
+      },
+      {
+        "id": "d",
+        "text": "The user can resize after creation, but only upward from the largest predefined offering",
+        "why": "substitutes a resize path for the custom size path"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Custom sizing exists and is deliberately capped. An uncapped custom size is the operationally dangerous belief, it would let a single user consume a primary storage pool, which is exactly what the global setting prevents.",
+    "link": {
+      "title": "Service Offerings, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    }
+  },
+  {
+    "id": "service-offerings-008",
+    "question": "A network offering defines which services are available on a guest network. What actually delivers those services?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A virtual router, physical network devices, or a combination of the two",
+        "why": "A network offering describes the feature set available from the virtual router or external networking devices, so the services come from either or both."
+      },
+      {
+        "id": "b",
+        "text": "The virtual router only",
+        "why": "assumes the virtual router is the sole service provider, which holds for default offerings but not in general"
+      },
+      {
+        "id": "c",
+        "text": "The hypervisor host, through its own networking stack and bridges",
+        "why": "conflates hypervisor-level enforcement of security groups with network offering services"
+      },
+      {
+        "id": "d",
+        "text": "The network offering itself, which runs as an active component of the network",
+        "why": "treats a definition as an implementation"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The offering is a specification and something else implements it, which is what allows a service such as load balancing to come from a physical appliance instead of the virtual router. Treating the offering as an active component is the conceptual error worth naming, an offering never does anything, it describes what will be provided.",
+    "link": {
+      "title": "Service Offerings, Disk Offerings, Network Offerings, and Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "Network Offerings, defined by the CloudStack administrator, describe the feature set that is available to end users from the virtual router or external networking devices on a given guest network."
+  },
+  {
+    "id": "service-offerings-010",
+    "question": "A database team needs a guaranteed minimum number of IOPS for its data volumes, a floor as well as a ceiling. What should the disk offering use?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Storage QoS with a Min IOPS value, on primary storage that supports it",
+        "why": "Storage QoS is enforced on the storage side and can guarantee a minimum as well as a maximum IOPS, provided the primary storage supports it."
+      },
+      {
+        "id": "b",
+        "text": "Hypervisor QoS with a high read and write rate",
+        "why": "treats a rate limit as a guarantee; hypervisor QoS caps throughput and cannot promise a floor"
+      },
+      {
+        "id": "c",
+        "text": "A storage tag that places the volumes on the fastest pool",
+        "why": "confuses placement with a service level; a fast pool shared with noisy neighbours guarantees nothing"
+      },
+      {
+        "id": "d",
+        "text": "CPU cap on the compute offering, so the database cannot starve other tenants",
+        "why": "reaches for a compute control to solve a storage performance guarantee"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Disk offerings offer two QoS types. Hypervisor QoS is rate limiting enforced on the host, and it can only cap. Storage QoS is enforced by the storage system and can guarantee a minimum as well as a maximum IOPS, provided the storage supports it. Storage tags decide where a volume lands, not what performance it is promised.",
+    "link": {
+      "title": "Service Offerings, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "Three options: Empty (no Quality of Service), hypervisor (rate limiting enforced on the hypervisor side), and storage (guaranteed minimum and maximum IOPS enforced on the storage side)."
+  },
+  {
+    "id": "service-offerings-012",
+    "question": "An administrator wants users to pick their own CPU count and memory, up to at most 8 vCPUs and 32 GB, without publishing dozens of offerings. What should they create?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A custom constrained compute offering with those limits as its bounds",
+        "why": "Custom constrained offerings, available since 4.13, let users enter their own CPU count and memory within constraints the administrator sets on the offering."
+      },
+      {
+        "id": "b",
+        "text": "A custom unconstrained compute offering, with the limits enforced through account resource limits",
+        "why": "treats account-wide totals as a per-instance size cap, so a user with room in their quota could still build one oversized instance"
+      },
+      {
+        "id": "c",
+        "text": "One fixed compute offering for every valid combination of CPU and memory",
+        "why": "the approach custom constrained offerings were introduced to replace"
+      },
+      {
+        "id": "d",
+        "text": "A fixed offering at the maximum size, which users then scale down after deployment",
+        "why": "assumes downscaling is a free operation, when it needs a reboot and still requires smaller offerings to scale into"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Compute offerings come in three kinds. Fixed ones set every value, custom unconstrained ones let the user enter anything, and custom constrained ones, since 4.13, let the user choose within ranges the administrator sets per offering. Account resource limits cap what an account uses in total, not how large a single instance may be. One offering per combination is the sprawl the feature avoids, and scaling down from a maximum needs offerings to scale into and a reboot to get there.",
+    "link": {
+      "title": "Service Offerings, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "Since 4.13 custom constrained offerings have been introduced to allow the end-user to enter the number of CPUs and memory required within constraints set by the administrator."
+  },
+  {
+    "id": "service-offerings-013",
+    "question": "Primary storage is a plain NFS server with no quality of service features. A few tenants saturate it with disk I/O. How can a disk offering still limit them?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Hypervisor QoS, which rate limits read and write throughput or IOPS on the host",
+        "why": "Hypervisor QoS is rate limiting enforced on the host, so it can cap read and write throughput or IOPS even when the storage has no QoS features of its own."
+      },
+      {
+        "id": "b",
+        "text": "Storage QoS with a Max IOPS value, which works on any primary storage",
+        "why": "assumes storage QoS is enforced by CloudStack itself, when the storage system has to support it"
+      },
+      {
+        "id": "c",
+        "text": "A storage tag that moves the noisy tenants to a dedicated pool",
+        "why": "storage tags control placement, which isolates the tenants but limits nothing"
+      },
+      {
+        "id": "d",
+        "text": "It cannot, disk limits require managed storage",
+        "why": "knows that guaranteed IOPS need capable storage and over-extends that to every kind of limit"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A disk offering has three QoS choices, none, hypervisor, where the host enforces read and write rate limits, and storage, where the storage system enforces a minimum and maximum IOPS. Only the hypervisor kind works when the storage has no QoS of its own. Storage QoS is the right kind of limit on the wrong enforcer here, a storage tag moves the problem rather than capping it, and saying it cannot be done overlooks hypervisor QoS.",
+    "link": {
+      "title": "Service Offerings, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "Three options: Empty (no Quality of Service), hypervisor (rate limiting enforced on the hypervisor side), and storage (guaranteed minimum and maximum IOPS enforced on the storage side). If leveraging QoS, make sure that the hypervisor or storage system supports this feature."
+  },
+  {
+    "id": "service-offerings-015",
+    "question": "An administrator creates an isolated network offering and ticks none of the supported services: no DHCP, DNS, firewall, load balancing, VPN or NAT. What will a network created from it get?",
+    "options": [
+      {
+        "id": "a",
+        "text": "No virtual router, so the router's compute offering is never used",
+        "why": "The offering form warns that with none of the router's services enabled, no virtual router is created and its compute offering goes unused."
+      },
+      {
+        "id": "b",
+        "text": "A virtual router with every service off, ready for services to be added later",
+        "why": "assumes a router is always deployed; it exists only to deliver services, so with none selected it is not created"
+      },
+      {
+        "id": "c",
+        "text": "A virtual router with the default services, since some must always be on",
+        "why": "assumes the offering silently adds services the administrator left unticked"
+      },
+      {
+        "id": "d",
+        "text": "Nothing; the form refuses an offering with no supported services",
+        "why": "the form accepts it and only warns about the router; such offerings are legitimate"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The virtual router is the provider of a network offering's services. When the offering enables none of them, the network offering form says plainly that no router will be created and the selected compute offering for it will not be used. The offering is still valid, it simply describes a network whose services, if any, come from somewhere else.",
+    "link": {
+      "title": "Managing Networks and Traffic, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking.html"
+    }
+  },
+  {
+    "id": "service-offerings-016",
+    "question": "Which provisioning types can be chosen on a CloudStack compute or disk offering?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Thin, sparse and fat",
+        "why": "The offering forms list Thin, Sparse and Fat provisioning as the choices for provisioning type."
+      },
+      {
+        "id": "b",
+        "text": "Thin, thick lazy-zeroed and thick eager-zeroed",
+        "why": "these are vSphere's disk formats, not the choices on a CloudStack offering"
+      },
+      {
+        "id": "c",
+        "text": "Dynamic and fixed",
+        "why": "this is Hyper-V's split for virtual disks"
+      },
+      {
+        "id": "d",
+        "text": "Shared and local",
+        "why": "these are the storage type choices, a separate field on the same form"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Compute and disk offerings carry a provisioning type with three values: thin, sparse and fat. Hypervisor-specific names such as vSphere's thick eager-zeroed are what people bring with them from other platforms. The neighbouring storage type field, shared or local, is a different choice about where the disk lives.",
+    "link": {
+      "title": "Service Offerings, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    }
+  }
+]

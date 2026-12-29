@@ -1,0 +1,421 @@
+[
+  {
+    "id": "vmware-kvm-migration-001",
+    "question": "Which tool does CloudStack use to convert a VMware instance so that it runs on KVM?",
+    "options": [
+      {
+        "id": "a",
+        "text": "virt-v2v",
+        "why": "CloudStack's VMware to KVM import requires the virt-v2v binary on the destination cluster hosts, and virt-v2v adapts the guest itself, which a disk format conversion alone does not."
+      },
+      {
+        "id": "b",
+        "text": "qemu-img",
+        "why": "selects the disk format conversion tool, which changes the image but not the guest"
+      },
+      {
+        "id": "c",
+        "text": "virt-install",
+        "why": "selects a provisioning tool rather than a conversion one"
+      },
+      {
+        "id": "d",
+        "text": "ovftool",
+        "why": "selects the VMware-side packaging tool used for export"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "virt-v2v is the industry-standard conversion tool. qemu-img is the instructive miss. It converts between disk formats and would leave a guest that still expects VMware storage drivers, which is exactly the problem virt-v2v exists to solve.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "This functionality requires **virt-v2v** (https://www.libguestfs.org/virt-v2v.1.html) binary installed on destination cluster hosts"
+  },
+  {
+    "id": "vmware-kvm-migration-002",
+    "question": "What does virt-v2v change during a VMware to KVM conversion?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The storage driver inside the guest operating system, with the other in-guest changes needed for it to boot on KVM",
+        "why": "virt-v2v makes its changes inside the guest, such as the storage driver, so that the instance can boot on KVM. For Windows guests that includes installing the virtio drivers."
+      },
+      {
+        "id": "b",
+        "text": "Only the disk image format, from VMDK to QCOW2, leaving everything inside the guest as it was",
+        "why": "assumes conversion is a container format change"
+      },
+      {
+        "id": "c",
+        "text": "The CloudStack database records of the instance, repointing it at a KVM host and a KVM storage pool",
+        "why": "assumes conversion is a metadata operation"
+      },
+      {
+        "id": "d",
+        "text": "The hypervisor configuration on the destination KVM host, so that it emulates the VMware devices the guest expects",
+        "why": "assumes the host adapts to the guest rather than the guest being adapted"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The changes happen inside the guest, which is why conversion success depends on the guest operating system and not just on the image. Adapting the destination host to emulate VMware devices inverts the approach, and would mean carrying VMware emulation forward indefinitely rather than producing a native KVM instance.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "Importing Windows VMs from VMware requires installing the virtio drivers inside that Windows VMs and that is executed by the host running virt-v2v"
+  },
+  {
+    "id": "vmware-kvm-migration-003",
+    "question": "A conversion from VMware fails on one KVM host and succeeds on another with the same source instance. What is the most likely explanation?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The hosts run different operating system versions, and newer virt-v2v on an EL9-based host gives better results",
+        "why": "Conversion success depends on the host as well as the guest, through the virt-v2v version the host carries, and newer virt-v2v on EL9 variants is strongly advised."
+      },
+      {
+        "id": "b",
+        "text": "The failing host has insufficient capacity for the converted instance",
+        "why": "attributes a conversion failure to placement, which would fail differently and earlier"
+      },
+      {
+        "id": "c",
+        "text": "The failing host uses a different primary storage type",
+        "why": "attributes it to storage, which affects where the image lands rather than whether it converts"
+      },
+      {
+        "id": "d",
+        "text": "Conversion depends only on the guest OS, so the hosts are irrelevant and the difference is coincidental",
+        "why": "half correct, guest OS does matter, and so does the host"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Success depends on both the host and the guest operating system, and the host contribution is the virt-v2v version it carries. Putting it all down to the guest OS holds one of the two dependencies and drops the other, which is the half-learned version of this fact.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "Newer versions of virt-v2v - v2.7.x on EL9 variants, v2.4.x on Ubuntu 24.04 - are strongly advised."
+  },
+  {
+    "id": "vmware-kvm-migration-004",
+    "question": "To import instances from a remote KVM host, libvirt must accept TCP connections. On which default port?",
+    "options": [
+      {
+        "id": "a",
+        "text": "16509",
+        "why": "libvirt listens for TCP connections on port 16509 once listen_tcp is enabled."
+      },
+      {
+        "id": "b",
+        "text": "3922",
+        "why": "selects the CloudStack system VM SSH port"
+      },
+      {
+        "id": "c",
+        "text": "8250",
+        "why": "selects the agent-to-management-server port"
+      },
+      {
+        "id": "d",
+        "text": "22",
+        "why": "selects the SSH port, which is also required but for the volume copy rather than for libvirt"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "libvirt listens on 16509 for TCP once listen_tcp is enabled. Port 22 is the sharp distractor. It genuinely is required in this process, but for SCP during the volume copy rather than for the libvirt connection, so both ports matter for different reasons.",
+    "link": {
+      "title": "Host KVM Installation, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/hypervisor/kvm.html"
+    },
+    "quote": "tcp_port = \"16509\""
+  },
+  {
+    "id": "vmware-kvm-migration-005",
+    "question": "An operator tries to import a running instance from a remote KVM host and the import is rejected. Why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Instances must be in a stopped state, and the guest should have been gracefully shut down",
+        "why": "Instances on the external host have to be in a stopped state, as live migration is not supported, and some guest OSes should be shut down gracefully first."
+      },
+      {
+        "id": "b",
+        "text": "Running instances can be imported, the rejection must be a connectivity problem",
+        "why": "assumes live import is supported, as live migration is within a cloud"
+      },
+      {
+        "id": "c",
+        "text": "Running instances can be imported only if the source host is also managed by CloudStack",
+        "why": "invents a management prerequisite"
+      },
+      {
+        "id": "d",
+        "text": "The instance must first be converted with virt-v2v, which requires it stopped",
+        "why": "applies the VMware conversion step to a KVM to KVM import, where no conversion is needed"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The volume is copied over SCP, which cannot produce a consistent image of a disk being written to. Blaming a virt-v2v conversion step is worth eliminating because it names the right constraint for the wrong reason, a KVM source needs no conversion at all since the guest already runs on KVM.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "Instances on the external host have to be in a stopped state, as live migration of instances is not supported"
+  },
+  {
+    "id": "vmware-kvm-migration-006",
+    "question": "What is SSH access to the remote KVM host used for during an import?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The volume copy, performed over SCP",
+        "why": "The instance's volumes are converted to QCOW2 on the remote host and then copied over SSH to the CloudStack pool, so SSH is the channel that moves the disk."
+      },
+      {
+        "id": "b",
+        "text": "Issuing libvirt commands to stop and inspect the instance",
+        "why": "assumes SSH carries the control traffic, which goes over the libvirt TCP connection instead"
+      },
+      {
+        "id": "c",
+        "text": "Installing the CloudStack agent on the remote host",
+        "why": "assumes the source host becomes a managed host"
+      },
+      {
+        "id": "d",
+        "text": "Authenticating the CloudStack management server to the source host",
+        "why": "treats SSH as an authentication mechanism rather than a transfer one"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Two channels for two jobs, libvirt over 16509 for talking about the instance and SSH over 22 for moving its disk. Installing the CloudStack agent is the useful elimination, the remote host is never brought under CloudStack management, it is only read from.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "importVm API invokes the import/migration of the instance (it's disks). Instance's volumes are first converted to the QCOW2 file on the remote host, and then copied over via SSH to the CloudStack pool."
+  },
+  {
+    "id": "vmware-kvm-migration-007",
+    "question": "Which APIs are used to import instances into CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "listVmsForImport and importVm",
+        "why": "listVmsForImport lists the instances available on the source, and importVm brings one in."
+      },
+      {
+        "id": "b",
+        "text": "listVmsForImport and migrateVirtualMachine",
+        "why": "adds the API for moving an instance already under CloudStack management between hosts"
+      },
+      {
+        "id": "c",
+        "text": "importVm and registerTemplate",
+        "why": "adds the API for bringing in an image rather than a running instance"
+      },
+      {
+        "id": "d",
+        "text": "importVm only",
+        "why": "misses listVmsForImport, which finds the instances available on the source first"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "listVmsForImport discovers what is available on the source and importVm brings it in. migrateVirtualMachine moves an instance CloudStack already manages, and registerTemplate brings in an image rather than an instance, and import and migrate are easy to swap in conversation.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "listVmsForImport API serves the purpose of listing all instances currently in a stopped state on the designated External KVM host."
+  },
+  {
+    "id": "vmware-kvm-migration-008",
+    "question": "When importing an instance from an existing QCOW2 file, where must that file be, and what does CloudStack do with it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Already on the chosen storage pool, and CloudStack does not move or migrate it in any way",
+        "why": "The QCOW2 file has to already exist on the chosen local or shared storage pool, and CloudStack does not move or migrate it in any way."
+      },
+      {
+        "id": "b",
+        "text": "On any filesystem the host can reach, and CloudStack copies it onto the chosen storage pool",
+        "why": "assumes an upload or copy step that this path deliberately avoids"
+      },
+      {
+        "id": "c",
+        "text": "On secondary storage, from which it is copied to primary at first boot",
+        "why": "applies the template deployment path to a direct import"
+      },
+      {
+        "id": "d",
+        "text": "On the management server, which stages it onto the storage pool before import",
+        "why": "puts the control plane in the data path"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The file must already be in place and stays exactly where it is, which is what makes this path fast and also what makes it unforgiving. Expecting CloudStack to copy the file onto the pool is the natural assumption from every other import route in CloudStack, all of which do move data.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "QCOW2 files have to already exist on the chosen Local/Shared storage pool - QOCW2 files are not moved/migrated in any way"
+  },
+  {
+    "id": "vmware-kvm-migration-009",
+    "question": "Which storage pool types support importing an instance from an existing QCOW2 file?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Local storage, and shared storage where that shared storage is NFS",
+        "why": "The feature works on a local storage pool or on a shared pool that is NFS, because CloudStack has to find a plain file sitting in a filesystem."
+      },
+      {
+        "id": "b",
+        "text": "Any shared storage type, including iSCSI, Ceph RBD and NFS",
+        "why": "assumes the feature works across all shared storage backends"
+      },
+      {
+        "id": "c",
+        "text": "NFS shared storage only; local storage is not supported",
+        "why": "drops the local storage half"
+      },
+      {
+        "id": "d",
+        "text": "Local storage only, on the host the instance will run on",
+        "why": "drops the shared storage half"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Local or NFS, and no other shared type. The restriction follows from the mechanism, CloudStack has to find a plain file sitting in a filesystem, which block-based backends do not present.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "This feature enables an operator to create an Instance using an already-existing QCOW2 image on a Local or Shared Storage pool (NFS only) in CloudStack."
+  },
+  {
+    "id": "vmware-kvm-migration-010",
+    "question": "Which set lists only conditions a QCOW2 file must meet to be imported as an instance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "In the root of the storage pool, with no backing file, and not encrypted",
+        "why": "The file must sit in the root of the pool, have no backing file and not be encrypted, and it must not be in use or locked."
+      },
+      {
+        "id": "b",
+        "text": "In the root of the storage pool, and smaller than the largest disk offering",
+        "why": "assumes offerings constrain an import that bypasses them"
+      },
+      {
+        "id": "c",
+        "text": "Free of a backing file, and matched by a template registered in CloudStack",
+        "why": "assumes the image must be catalogued before it can be used"
+      },
+      {
+        "id": "d",
+        "text": "Not encrypted, and placed in a folder named after the instance",
+        "why": "inverts the location rule; the file must sit in the root of the pool"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The file must be QCOW2, sit in the root of the storage pool, have no backing file, not be encrypted, and not be in use or locked by another instance. A backing file means the image is incomplete on its own. Offerings and templates play no part, because the import bypasses both.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    }
+  },
+  {
+    "id": "vmware-kvm-migration-011",
+    "question": "Can the QCOW2 import path be used for anything other than creating an instance?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Yes, QCOW2 files can also be imported as data volumes",
+        "why": "Since 4.19.1.0 volumes can be imported from primary storage pools, so a QCOW2 file can also be brought in as a data volume through the same mechanism."
+      },
+      {
+        "id": "b",
+        "text": "No, the QCOW2 path creates instances and nothing else",
+        "why": "misses the data volume option"
+      },
+      {
+        "id": "c",
+        "text": "Yes, QCOW2 files can also be registered as templates",
+        "why": "selects a plausible adjacent use that goes through a different mechanism"
+      },
+      {
+        "id": "d",
+        "text": "Yes, QCOW2 files can also be imported as volume snapshots",
+        "why": "selects a resource type that is produced rather than imported"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Data volume import uses the same mechanism, which is useful when only a disk needs recovering rather than a whole instance. Registering a template is possible in CloudStack by other means, but template registration pulls from a URL or a browser upload rather than from a file already on a pool.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "Since Apache CloudStack 4.19.1.0, importing and unmanaging volumes from primary storage pools are supported."
+  },
+  {
+    "id": "vmware-kvm-migration-012",
+    "question": "An operator has a stopped instance on an unmanaged KVM host in another datacentre, with no network path between the two sites. Which import path applies?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Copy its QCOW2 disk to a CloudStack storage pool by other means and import from the file",
+        "why": "The remote host path needs libvirt TCP and SSH connectivity, which is missing here, while the QCOW2 path only needs the file on a pool, however it got there."
+      },
+      {
+        "id": "b",
+        "text": "The remote KVM host import, relayed through the management server, so no path between sites is needed",
+        "why": "misses that the remote path is entirely network dependent"
+      },
+      {
+        "id": "c",
+        "text": "virt-v2v conversion, which converts the disk offline before it is moved across sites",
+        "why": "selects the VMware conversion tool for a KVM source"
+      },
+      {
+        "id": "d",
+        "text": "None, because an instance can only be imported from a host CloudStack can reach",
+        "why": "concludes correctly about the remote path and misses the file-based one"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Three import paths exist and they have different prerequisites, so the question is really which constraint binds. No network means the remote host path is out, and the file path works precisely because it assumes the data arrived by some other route. Concluding that no import is possible is right about the obstacle and wrong about the conclusion.",
+    "link": {
+      "title": "Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "Allow libvirt TCP connections (listen_tcp=1) on those External Hosts from CloudStack hosts."
+  }
+]

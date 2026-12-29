@@ -1,0 +1,551 @@
+[
+  {
+    "id": "managing-templates-001",
+    "question": "A team wants to turn a configured application server, including its 500 GB data disk, into a template. What is the problem?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A template contains the root volume only and cannot include additional disks",
+        "why": "A template made from an instance captures its root volume and nothing else, so the data disk has to be delivered another way."
+      },
+      {
+        "id": "b",
+        "text": "Templates are limited in size, so the data disk exceeds the maximum",
+        "why": "assumes a size limit rather than a structural limit"
+      },
+      {
+        "id": "c",
+        "text": "Nothing, additional disks are included and sized by the disk offering at deployment",
+        "why": "assumes the disk offering can reconstitute template content"
+      },
+      {
+        "id": "d",
+        "text": "Data disks can be included, but only for templates registered as public",
+        "why": "invents a visibility-dependent capability"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The limitation is structural, not a quota. Creating a template captures the root volume, so anything on a second disk has to be delivered another way, through a volume snapshot or configuration at first boot. A size limit would suggest the problem disappears with a smaller disk, which it does not. Uploading a ready-made multi-disk template is a different route, and CloudStack does support that.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-002",
+    "question": "Which set lists only template properties an administrator can set?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Extractable, password enabled, and public or private",
+        "why": "A template can be made extractable, password enabled, and public or private, as well as single or multi zone."
+      },
+      {
+        "id": "b",
+        "text": "Extractable, public or private, and encrypted at rest",
+        "why": "assumes volume encryption support extends to template properties"
+      },
+      {
+        "id": "c",
+        "text": "Password enabled, public or private, and hypervisor agnostic",
+        "why": "assumes a template can be portable across hypervisors, when disk format alone prevents it"
+      },
+      {
+        "id": "d",
+        "text": "Extractable, password enabled, and an hourly price for its use",
+        "why": "assumes pricing lives on the template, when CloudStack leaves pricing to external billing software"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A template can be set extractable, password enabled, public or private, and single or multi zone. Encryption is not a template property, a price belongs to whatever billing system reads CloudStack's usage data, and a template's disk is in a hypervisor-specific format, VHD, VMDK or QCOW2, so no template is hypervisor agnostic.",
+    "link": {
+      "title": "Working With Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    },
+    "quote": "**Extractable**. Choose Yes if the Template is available for extraction. If this option is selected, end Users can download a full image of a Template. - **Public**. Choose Yes to make this Template accessible to all Users of this CloudStack installation."
+  },
+  {
+    "id": "managing-templates-003",
+    "question": "How does the distribution of a public template across a zone's secondary storage differ from that of a private template?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A public one goes to every secondary storage pool in the zone, a private one to one random pool",
+        "why": "A public template gets a copy in each of the zone's secondary stores, so losing one does not lose the image. A private one is kept on a single store picked at random."
+      },
+      {
+        "id": "b",
+        "text": "A public one goes to one pool and replicates on demand, a private one to every pool",
+        "why": "inverts the two distribution strategies"
+      },
+      {
+        "id": "c",
+        "text": "Both go to every pool in the zone; only who can see them differs",
+        "why": "assumes visibility is the only difference between the two types"
+      },
+      {
+        "id": "d",
+        "text": "A public one goes to every zone in the region, a private one stays in its own zone",
+        "why": "reads the difference as zone scope rather than pool distribution"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Public templates are replicated because many accounts depend on them, so losing one pool should not remove a widely used image. The intuitive reading is that public and private differ only in who can see them, and it misses the storage consequence.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-004",
+    "question": "What does the Register Template function do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Fetches the template from a URL, with the SSVM downloading it and writing it to secondary storage",
+        "why": "Registering is a pull: the secondary storage VM retrieves the file from the address given and stores it."
+      },
+      {
+        "id": "b",
+        "text": "Copies the template from the user's local browser session straight into secondary storage",
+        "why": "describes the upload-from-local-PC path instead"
+      },
+      {
+        "id": "c",
+        "text": "Creates a template from an existing instance's root volume once the instance is stopped",
+        "why": "confuses registering an external image with creating one internally"
+      },
+      {
+        "id": "d",
+        "text": "Marks an image file already sitting on secondary storage as available for deployment, without copying it",
+        "why": "assumes registration is a metadata operation over a file already present"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Register pulls from a URL, upload pushes from the browser, and the SSVM does the work in both cases. Marking an existing file as available is worth eliminating: registering does not mean cataloguing something already in place, it initiates the transfer.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "Submissions to secondary storage go through the Secondary Storage VM. The Secondary Storage VM can retrieve Templates and ISO images from URLs using a variety of protocols."
+  },
+  {
+    "id": "managing-templates-005",
+    "question": "Which component fetches a template from the web server hosting it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The secondary storage VM",
+        "why": "Submissions to secondary storage go through the secondary storage VM, which retrieves templates from URLs and writes them to secondary storage."
+      },
+      {
+        "id": "b",
+        "text": "The management server, which then forwards it",
+        "why": "puts the control plane in the data path"
+      },
+      {
+        "id": "c",
+        "text": "The hypervisor host that will run the first instance from it",
+        "why": "confuses the secondary-to-primary copy, which the host does perform, with the external fetch"
+      },
+      {
+        "id": "d",
+        "text": "The console proxy VM, which already has public connectivity",
+        "why": "assumes any system VM with a public interface can do the job"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The SSVM fetches from the web server and writes to secondary storage. The hypervisor host is the precise near miss: it does copy templates, but only from secondary to primary at deployment time, which is a different hop in a different direction.",
+    "link": {
+      "title": "The System VM Template, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/systemvm.html"
+    },
+    "quote": "Submissions to secondary storage go through the Secondary Storage VM. The Secondary Storage VM can retrieve Templates and ISO images from URLs using a variety of protocols."
+  },
+  {
+    "id": "managing-templates-006",
+    "question": "Which extra settings does registering a VMware template ask for?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Root disk controller, NIC adapter and keyboard type",
+        "why": "VMware templates need the root disk controller type, the NIC adapter type and the keyboard type."
+      },
+      {
+        "id": "b",
+        "text": "Root disk controller, NIC adapter and the vSwitch name",
+        "why": "selects a real VMware concept that belongs to physical network mapping rather than to template registration"
+      },
+      {
+        "id": "c",
+        "text": "NIC adapter, keyboard type and the staging datastore",
+        "why": "assumes template registration names a storage destination"
+      },
+      {
+        "id": "d",
+        "text": "Root disk controller and NIC adapter, with no keyboard setting",
+        "why": "keeps the two hardware fields and drops keyboard type, which looks like a locale setting but is presented to the guest too"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The three extra fields describe hardware presented to the guest: root disk controller, SCSI or IDE, NIC adapter, such as E1000 or Vmxnet3, and keyboard, US or Japanese. Traffic labels do map to vSwitch names, but in physical network setup rather than template registration, and registration names no datastore.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-007",
+    "question": "When preparing a Linux template, why is the hardware MAC address removed from the network configuration files and the net UDEV rules deleted?",
+    "options": [
+      {
+        "id": "a",
+        "text": "So instances from the template do not inherit the master's MAC binding and fail to start networking",
+        "why": "Every deployed instance gets a new MAC address, so a configuration pinned to the master's MAC, by the config files or by UDEV rules, would not match it and networking would fail."
+      },
+      {
+        "id": "b",
+        "text": "To shrink the template before it is copied to secondary storage and spread across the zone",
+        "why": "treats a correctness step as an optimisation"
+      },
+      {
+        "id": "c",
+        "text": "To satisfy the password reset script, which runs at first boot only on a MAC-free network configuration",
+        "why": "links two unrelated preparation steps"
+      },
+      {
+        "id": "d",
+        "text": "So that the same template can be registered and used on different hypervisors in the zone",
+        "why": "assumes the step enables portability that is impossible for other reasons"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Every deployed instance gets a new MAC, and a configuration that pins the master's MAC will not match it. UDEV rules do the same thing by a different mechanism, which is why both must go. Reading the step as a way to shrink the template is the plausible misreading of a cleanup step as housekeeping rather than as a prerequisite for the template working at all.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    },
+    "quote": "This step removes information unique to the Main Template such as Network MAC addresses, lease files and CD block devices, the files are automatically generated on next boot."
+  },
+  {
+    "id": "managing-templates-008",
+    "question": "Why should a master non-sysprepped Windows image be maintained separately from the deployable template?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Windows can be sysprepped only a limited number of times, so the master allows a rebuild",
+        "why": "An installation can only be sysprepped a limited number of times, so an unmodified master lets the template be updated and rebuilt without using up another sysprep cycle."
+      },
+      {
+        "id": "b",
+        "text": "Sysprep removes the password reset script, which then has to be reinstalled after each run",
+        "why": "attributes the need to a recoverable side effect rather than a hard limit"
+      },
+      {
+        "id": "c",
+        "text": "CloudStack cannot register a sysprepped image, so a non-sysprepped copy creates the template",
+        "why": "assumes a platform restriction rather than a Windows one"
+      },
+      {
+        "id": "d",
+        "text": "The master is needed to generate the answer file for each new template version",
+        "why": "assumes a dependency between the image and the answer file"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The limit is a Windows constraint, not a CloudStack one, and it is exhaustible. Keeping the master means updates and fixes can be applied and a fresh template produced without spending another sysprep cycle on an image that is already close to its limit.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-009",
+    "question": "Which set lists only items that belong in a Windows sysprep answer file for a CloudStack template?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Regional settings, an SPLA product key and persistent drivers for VMware",
+        "why": "The answer file carries regional settings, an SPLA key for auto activation and persistent drivers, plus a post-sysprep cleanup script."
+      },
+      {
+        "id": "b",
+        "text": "Regional settings, an SPLA product key and the management server address",
+        "why": "assumes guest instances register with the management server, which they do not"
+      },
+      {
+        "id": "c",
+        "text": "An SPLA product key, persistent drivers and a static IP address",
+        "why": "assumes addressing is baked into the image rather than supplied by DHCP"
+      },
+      {
+        "id": "d",
+        "text": "Regional settings, persistent drivers and the password reset script",
+        "why": "places the password reset script in the answer file, when it is installed in the master image before sysprep"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The answer file carries regional settings, an SPLA key for automatic activation, persistent drivers so VMware's virtual drivers are not swapped for Microsoft ones, and a post-sysprep cleanup script that removes the file. The password reset script is installed in the master image beforehand, instances do not register with the management server, and a static address would collide on every instance deployed from the template.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-010",
+    "question": "A Windows master VM is about to have sysprep applied. What must be true of its compute offering, and why?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It must not be an HA offering, because sysprep shuts the instance down and HA would restart it",
+        "why": "Sysprep ends by shutting the instance down, and CloudStack restarts an HA-enabled instance that is shut down from inside, which would undo the intended end state."
+      },
+      {
+        "id": "b",
+        "text": "It must be an HA offering, so that the instance survives the reboot at the end of sysprep",
+        "why": "inverts the requirement by treating the shutdown as a failure to recover from"
+      },
+      {
+        "id": "c",
+        "text": "It must use local storage, so a shared pool does not lock the root volume during sysprep",
+        "why": "invents a storage constraint"
+      },
+      {
+        "id": "d",
+        "text": "The offering makes no difference, because sysprep operates entirely below the CloudStack layer",
+        "why": "assumes a guest-level operation has no platform-level interactions"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Sysprep ends by shutting the instance down deliberately, and HA cannot distinguish that from a crash, so it would restart the instance and undo the intended end state. Believing the offering does not matter is the reasoning that causes the problem: guest-level operations and platform-level automation do interact, and this is the clearest case of it.",
+    "link": {
+      "title": "About Working with Instances, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/virtual_machines.html"
+    },
+    "quote": "If an HA-enabled Instance is shut down from inside the Instance, CloudStack will restart it."
+  },
+  {
+    "id": "managing-templates-011",
+    "question": "After sysprep completes and the Windows VM shuts down, what is the next step and what must be avoided?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Turn the root volume into the final template, and do not manually start the instance",
+        "why": "The template is made while the instance stays shut down, because starting it would consume the out-of-box experience that sysprep set up."
+      },
+      {
+        "id": "b",
+        "text": "Start the instance to confirm sysprep succeeded, then create the template",
+        "why": "applies a reasonable verification habit that destroys the sysprepped state"
+      },
+      {
+        "id": "c",
+        "text": "Take a VM snapshot first, since templates cannot be created from a stopped instance",
+        "why": "assumes a running instance is required, and templates cannot be made from VM snapshots anyway"
+      },
+      {
+        "id": "d",
+        "text": "Re-run sysprep with different parameters to finalise the image",
+        "why": "assumes a second pass is part of the process, spending another cycle against the limit"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Booting the instance consumes the out-of-box experience that sysprep set up, so the very act of checking it worked is what breaks it. Taking a VM snapshot first fails twice over: a template can be created from a stopped instance's root volume, and a VM snapshot cannot be turned into a template at all.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-012",
+    "question": "A template image sits on an administrator's laptop, and no web server is available to host it. How can it get into CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Upload it from the local PC through the browser",
+        "why": "Upload from local PC copies the image from the user's browser session, so it needs no web server."
+      },
+      {
+        "id": "b",
+        "text": "Register it, giving the file's path on the laptop as the URL",
+        "why": "does not realise Register makes the SSVM download the image over HTTP, so the URL must point at a web server it can reach"
+      },
+      {
+        "id": "c",
+        "text": "Copy it onto the secondary storage NFS share by hand",
+        "why": "assumes CloudStack discovers files on secondary storage, when templates exist only once registered in its database"
+      },
+      {
+        "id": "d",
+        "text": "Attach it to an instance as an ISO and convert it",
+        "why": "mixes up ISOs and templates, and an ISO still has to get into CloudStack by one of the same import routes"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "CloudStack has two import routes. Register Template has the SSVM fetch the image from an HTTP server. Upload from local PC copies the image from the user's browser session. Without a web server, upload is the route. A local path given as a Register URL means nothing to an SSVM in the zone. A file dropped onto secondary storage by hand has no database record, so CloudStack does not know it exists.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-013",
+    "question": "What does flagging a template as password enabled tell CloudStack?",
+    "options": [
+      {
+        "id": "a",
+        "text": "That the image already contains the password reset script, so CloudStack can set passwords",
+        "why": "The flag is a declaration that the image already contains the password reset script, which the template builder installs, so CloudStack can use it to set passwords."
+      },
+      {
+        "id": "b",
+        "text": "That CloudStack should inject a password reset script into the image when it is registered",
+        "why": "inverts responsibility; the template builder installs the script, the flag only declares it is there"
+      },
+      {
+        "id": "c",
+        "text": "That users must choose their own password when deploying from it",
+        "why": "reads the flag as a user prompt rather than a capability CloudStack uses to generate one"
+      },
+      {
+        "id": "d",
+        "text": "That root login over SSH is enabled in the image, so a password can be used to log in",
+        "why": "confuses password management with SSH access, which Linux template preparation actually disables"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The flag is a declaration about the image. It says the image contains the password reset script, which is why installing that script is a step in building Linux and Windows masters. CloudStack does not add the script itself. If the flag is set on an image without the script, password resets will not work. Root SSH access is something Linux template preparation disables, not something this flag declares.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-014",
+    "question": "In the Windows template workflow, the master VM is prepared for sysprep but left as it is; sysprep runs on an instance booted from a staging template made from it. What does this ordering protect?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The master is never sysprepped, so it can be patched and reused within the limit on sysprep runs",
+        "why": "Windows limits how many times one installation can be sysprepped, so running sysprep on a copy keeps the master un-generalised, ready to be patched and used for the next rebuild."
+      },
+      {
+        "id": "b",
+        "text": "Nothing in particular; the staging template only exists so the final one can be made public",
+        "why": "sees the staging step as a publishing formality rather than a protection for the master"
+      },
+      {
+        "id": "c",
+        "text": "The hypervisor tools on the master, which running sysprep on it would remove for good",
+        "why": "attributes the protection to drivers, which the answer file's persistent driver setting handles instead"
+      },
+      {
+        "id": "d",
+        "text": "The password reset script, which only registers correctly on an instance created from a template",
+        "why": "the script is installed on the master before the staging template, so this reverses the order"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Windows limits how many times one installation can be sysprepped, so the workflow keeps a master that is never generalised. Sysprep runs on a copy booted from the staging template, and the final template is taken from that. Next month the master is patched and the cycle runs again on a fresh copy. Treating staging as a publishing formality misses its point, the hypervisor tools are the persistent drivers setting's concern, and the password reset script is installed on the master before staging, not after.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-015",
+    "question": "Instances built from a company's Windows template are found to still hold the unattend file, product key included, after first boot. Which part of the template build was missed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The post-sysprep cleanup script, setupcomplete.cmd, which removes the answer file when setup completes",
+        "why": "The post-sysprep cleanup script, copied in as setupcomplete.cmd, is the step that removes the answer file once setup has completed."
+      },
+      {
+        "id": "b",
+        "text": "The password reset script, which clears setup files when it sets the administrator password",
+        "why": "gives a CloudStack integration script a Windows setup job"
+      },
+      {
+        "id": "c",
+        "text": "Running sysprep with /generalize, which deletes the answer file itself",
+        "why": "assumes generalising cleans up the answer file, when cleanup is a separate step"
+      },
+      {
+        "id": "d",
+        "text": "Nothing, the answer file must stay so the SPLA key can re-activate Windows on every boot",
+        "why": "thinks activation needs the file permanently rather than once"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The answer file carries regional settings, persistent drivers and the SPLA key used for activation. Once setup is done it should go, and the post-sysprep cleanup script, copied to %WINDIR%\\Setup\\scripts as setupcomplete.cmd, is the step that removes it. The password reset script has no such task, generalisation does not clean up the answer file, and activation is a one-time event rather than an ongoing need for the file.",
+    "link": {
+      "title": "Working with Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/templates.html"
+    }
+  },
+  {
+    "id": "managing-templates-017",
+    "question": "A provider no longer wants ordinary users to publish templates that every other tenant can see. What does CloudStack offer for this?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A global setting that disables users' ability to create public templates",
+        "why": "Users' ability to create public templates can be disabled through global settings, while private templates stay available to them."
+      },
+      {
+        "id": "b",
+        "text": "Nothing built in; any user may mark a template public at registration",
+        "why": "overlooks the setting that exists for exactly this purpose"
+      },
+      {
+        "id": "c",
+        "text": "Making all templates extractable, which keeps them inside the account",
+        "why": "confuses extractable, which is about downloading a template, with its visibility"
+      },
+      {
+        "id": "d",
+        "text": "Restricting templates to a single zone, which hides them from other tenants",
+        "why": "confuses a template's zone scope with who may see it"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A template has several independent properties: single or multi-zone, extractable or not, password enabled or not, and public or private. Whether users may create public ones is controlled by global settings. Zone scope and extractability do not decide who can see a template, so neither stops a user from sharing one with every tenant.",
+    "link": {
+      "title": "Configuration, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/installguide/configuration.html"
+    }
+  }
+]

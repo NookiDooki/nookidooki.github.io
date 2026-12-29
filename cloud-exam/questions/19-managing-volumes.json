@@ -1,0 +1,314 @@
+[
+  {
+    "id": "managing-volumes-001",
+    "question": "What is the relationship between a template and a root volume?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A template is essentially a root volume, which is why it defines the disk an instance boots from",
+        "why": "A template is the image of a root volume, which is why deployment is a copy rather than an install and why a private template is normally made from an existing volume."
+      },
+      {
+        "id": "b",
+        "text": "A template is a saved copy of a running instance's memory and disks, restored when a new instance starts",
+        "why": "confuses a template with an instance snapshot, which can capture memory and reverts one existing instance"
+      },
+      {
+        "id": "c",
+        "text": "A template is a configuration description from which a root volume is generated at deployment",
+        "why": "treats the template as metadata rather than as an image"
+      },
+      {
+        "id": "d",
+        "text": "A template and a root volume are unrelated, the root volume is created empty and the template installed into it",
+        "why": "assumes an installation step rather than a copy"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The template is the image of a root volume, which is why deployment is a copy rather than an install and why linked clones work at all, and why a private template is normally made from an existing volume. A saved copy of memory and disks describes an instance snapshot, which can capture memory and is used to revert the instance it came from, not to start new ones.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "The User can create a Template from a volume as well; this is the standard procedure for private Template creation."
+  },
+  {
+    "id": "managing-volumes-002",
+    "question": "An administrator creates ten 500 GB data volumes ahead of a project but attaches none of them. What has been consumed on primary storage?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Nothing, volumes are only actually created when first attached to an instance",
+        "why": "A new volume is stored as an entity in CloudStack, but no storage is allocated on the physical device until the volume is attached."
+      },
+      {
+        "id": "b",
+        "text": "5 TB, allocated at creation and held until the volumes are deleted",
+        "why": "assumes creation means provisioning, as it does in most storage systems"
+      },
+      {
+        "id": "c",
+        "text": "5 TB, but thin provisioned so only the written blocks consume space",
+        "why": "assumes the volume exists and is merely sparse"
+      },
+      {
+        "id": "d",
+        "text": "Nothing on primary storage, but the volumes occupy secondary storage until attached",
+        "why": "assumes unattached volumes are staged somewhere rather than not existing"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Creation registers the volume's definition, attachment brings it into being on storage. Expecting 5 TB to be allocated at creation is the assumption that leads to capacity planning based on volumes that do not exist yet, and expecting thin-provisioned space is the more sophisticated version of the same error.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "When you create a new volume, it is stored as an entity in CloudStack, but the actual storage resources are not allocated on the physical storage device until you attach the volume."
+  },
+  {
+    "id": "managing-volumes-003",
+    "question": "A stopped instance's root volume is migrated to a different primary storage pool. What path does the data take?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It moves via secondary storage",
+        "why": "Migrating a stopped instance's volume stages the data through secondary storage, which is used as the intermediate step between the pools."
+      },
+      {
+        "id": "b",
+        "text": "Directly between the two primary storage pools",
+        "why": "assumes pool-to-pool transfer, which is what live storage migration does"
+      },
+      {
+        "id": "c",
+        "text": "Through the management server, which reads from one pool and writes to the other",
+        "why": "puts the control plane in the data path"
+      },
+      {
+        "id": "d",
+        "text": "It is copied by the secondary storage VM directly between pools",
+        "why": "gives the SSVM a primary storage role it does not have"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Stopped migration stages through secondary storage, which is why it is slower than the live storage migration available on XenServer, VMware and KVM. A direct pool-to-pool transfer describes that live path, and confusing the two leads to badly wrong expectations about how long a migration will take.",
+    "link": {
+      "title": "What is Apache CloudStack?, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/conceptsandterminology/concepts.html"
+    },
+    "quote": "If an Instance in a different cluster needs some of the data, it must be copied from one cluster to another, using the zone's secondary storage as an intermediate step."
+  },
+  {
+    "id": "managing-volumes-004",
+    "question": "Which mechanisms let a running instance's volume move to another primary storage pool?",
+    "options": [
+      {
+        "id": "a",
+        "text": "XenServer storage XenMotion, VMware storage vMotion and KVM storage live migration",
+        "why": "Each hypervisor can live migrate a running instance's volume between pools, under its own name for the feature."
+      },
+      {
+        "id": "b",
+        "text": "XenServer storage XenMotion and VMware storage vMotion, with KVM limited to stopped instances",
+        "why": "an outdated reading; KVM storage live migration is supported too"
+      },
+      {
+        "id": "c",
+        "text": "Staging through secondary storage, as used for stopped instances",
+        "why": "selects the stopped-instance path, which requires the instance to be down"
+      },
+      {
+        "id": "d",
+        "text": "The storage browser, which relocates volumes between pools",
+        "why": "assumes an administrative viewing tool performs data movement"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "All three hypervisors can live migrate a volume to another pool, each under its own name: storage XenMotion, storage vMotion and KVM storage live migration. Staging through secondary storage is the stopped-instance path, and the storage browser only shows what is on primary and secondary storage; it moves nothing.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "On XenServer and VMware, live migration of Instance storage is enabled through CloudStack support for XenMotion and vMotion."
+  },
+  {
+    "id": "managing-volumes-005",
+    "question": "Where is a data volume placed by default, and what changes that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On the same primary storage as the instance's root volume, unless the disk offering dictates otherwise",
+        "why": "By default a data volume lands on the pool that already holds the instance's root volume. A disk offering can send it elsewhere."
+      },
+      {
+        "id": "b",
+        "text": "On whichever pool has the most free capacity at attach time",
+        "why": "applies capacity-first placement, which governs host selection rather than data volume placement"
+      },
+      {
+        "id": "c",
+        "text": "On a pool chosen independently by the volume allocator, with no relation to the root volume",
+        "why": "assumes each volume is placed independently"
+      },
+      {
+        "id": "d",
+        "text": "Always on the pool named in the disk offering, which is mandatory",
+        "why": "treats the disk offering as always decisive rather than as an override"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Co-location with the root volume is the default and the disk offering is the override, which is how a tiered disk offering puts data on faster storage than the root. Treating the disk offering's pool as always mandatory inverts the relationship, making the exception into the rule.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  },
+  {
+    "id": "managing-volumes-006",
+    "question": "An instance has its root volume on local storage on host A. A data volume is now attached, also on local storage. What constrains where that data volume can live?",
+    "options": [
+      {
+        "id": "a",
+        "text": "It must be on host A, since root and data volumes on local storage must be on the same host",
+        "why": "A data volume on local storage is placed on the same host as the instance it is attached to, because that host's local storage is reachable from nowhere else."
+      },
+      {
+        "id": "b",
+        "text": "Any host in the cluster, since local storage pools are visible to every host in the cluster",
+        "why": "assumes local storage is addressable beyond its host"
+      },
+      {
+        "id": "c",
+        "text": "Any host in the pod, provided the pod shares a storage network between its hosts",
+        "why": "assumes a storage network makes local storage shareable"
+      },
+      {
+        "id": "d",
+        "text": "It cannot use local storage at all, because data volumes always require shared storage",
+        "why": "assumes local storage is root-volume only"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Both volumes must sit on the same host because the instance runs on one host and local storage is reachable from nowhere else. The pod and storage network idea is worth ruling out, because a storage network carries secondary storage traffic and does nothing to make one host's local disks visible to another.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "You can create data volumes on local storage (supported with XenServer, KVM, and VMware). The data volume is placed on the same host as the Instance, that is attached to the data volume."
+  },
+  {
+    "id": "managing-volumes-007",
+    "question": "What determines whether a data volume can be attached to a running instance without a restart?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Whether the guest operating system supports hot plug",
+        "why": "Hot plug of data volumes is OS dependent: the guest operating system has to notice and initialise a device that appears while it is running."
+      },
+      {
+        "id": "b",
+        "text": "Whether the primary storage pool supports hot plug",
+        "why": "places the dependency on the storage layer rather than the guest"
+      },
+      {
+        "id": "c",
+        "text": "Whether the hypervisor supports hot plug",
+        "why": "places the dependency on the hypervisor, which is plausible since most capability differences in CloudStack are hypervisor dependent"
+      },
+      {
+        "id": "d",
+        "text": "Whether the disk offering has hot plug enabled",
+        "why": "assumes the capability is an offering property"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The constraint is in the guest, since the operating system has to notice and initialise a device that appeared while it was running. The hypervisor is the reasonable guess given how many other CloudStack behaviours are hypervisor dependent, and it is the wrong layer here.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  },
+  {
+    "id": "managing-volumes-009",
+    "question": "An operator wants one host to offer two separate local disks as two local primary storage pools. Which hypervisors support that?",
+    "options": [
+      {
+        "id": "a",
+        "text": "KVM only",
+        "why": "Multiple local storage pools per host are a KVM feature: since 4.17 through agent.properties, and since 4.19 also through the UI or API."
+      },
+      {
+        "id": "b",
+        "text": "KVM and XenServer",
+        "why": "adds XenServer, which supports local storage but not several local pools per host in CloudStack"
+      },
+      {
+        "id": "c",
+        "text": "VMware and KVM",
+        "why": "adds VMware, pairing it with KVM as for zone-wide primary storage"
+      },
+      {
+        "id": "d",
+        "text": "All three hypervisors",
+        "why": "generalises from local storage, which all three support, to multiple local pools, which only KVM does"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Several local storage pools per host is a KVM feature: since 4.17 by editing agent.properties, and since 4.19 also through the UI or API, using one method or the other but not both. Local storage itself works on all three hypervisors, which is what makes the broader answers tempting.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    },
+    "quote": "Since CloudStack 4.17.0.0, multiple local storages are supported on KVM hosts."
+  },
+  {
+    "id": "managing-volumes-011",
+    "question": "During deployment the planner picks a host in cluster C2, whose pools have room for the root volume. Pools in cluster C1 have far more free space. Where does the root volume go?",
+    "options": [
+      {
+        "id": "a",
+        "text": "On a pool the chosen C2 host can reach, whatever is free in C1",
+        "why": "The root volume is placed on a storage pool that the host chosen earlier in the deployment can access, so cluster-scoped pools in C1 are not candidates."
+      },
+      {
+        "id": "b",
+        "text": "On the C1 pool with the most free space, attached across clusters",
+        "why": "lets storage capacity override host placement, which the deployment order does not do"
+      },
+      {
+        "id": "c",
+        "text": "On secondary storage first, until space frees up in C1",
+        "why": "assumes an instance can run from secondary storage while it waits"
+      },
+      {
+        "id": "d",
+        "text": "On a C1 pool, after the planner moves the instance to C1 for space",
+        "why": "reverses the order: the host is chosen first and storage follows"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Compute placement comes first and storage follows: the root volume goes on a pool that the already chosen host can reach. Cluster-scoped pools in C1 are out of reach from a C2 host, so their free space does not count, while a zone-wide pool would be a candidate. Instances never run from secondary storage, and spare space elsewhere does not pull a placed instance across.",
+    "link": {
+      "title": "Storage Overview, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/storage.html"
+    }
+  }
+]

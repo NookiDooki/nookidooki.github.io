@@ -1,0 +1,593 @@
+[
+  {
+    "id": "domains-accounts-users-001",
+    "question": "In CloudStack, what owns a resource such as an instance or a volume?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The account",
+        "why": "Resources belong to the account, not to the individual users in it, and billing and resource limits are maintained by the account as well."
+      },
+      {
+        "id": "b",
+        "text": "The user who created it",
+        "why": "assumes ownership follows the person who performed the action"
+      },
+      {
+        "id": "c",
+        "text": "The domain containing the account",
+        "why": "assumes ownership sits at the organisational level above the tenant"
+      },
+      {
+        "id": "d",
+        "text": "The user, with the account holding a reference for billing purposes",
+        "why": "splits ownership from accounting, which CloudStack does not do"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "All resources belong to an account, never to a user or a domain. Ownership by the creating user is the assumption that causes trouble in practice, since it implies removing a user would affect their resources, when in fact every user in an account sees and controls the same set.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "Resources belong to the Account, not individual Users in that Account. For example, billing, resource limits, and so on are maintained by the Account, not the Users."
+  },
+  {
+    "id": "domains-accounts-users-002",
+    "question": "Two users belong to the same account. One deploys an instance. What can the other user see and do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Everything, users within an account share resources and are not isolated from each other",
+        "why": "Users are like aliases in the account. Users in the same account are not isolated from each other, only from users in other accounts."
+      },
+      {
+        "id": "b",
+        "text": "Nothing, because each user's resources stay private to that user within the account",
+        "why": "assumes per-user isolation, which is how most multi-user systems work"
+      },
+      {
+        "id": "c",
+        "text": "They can see the instance but cannot modify it without the creating user's permission",
+        "why": "assumes a visibility and control split"
+      },
+      {
+        "id": "d",
+        "text": "It depends on the roles assigned to each of the two users, which control access inside the account",
+        "why": "assumes roles operate within an account boundary rather than determining access level overall"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "An account is the isolation boundary, users inside one are not separated from each other. Per-user privacy is the expectation most people bring from other systems, and getting this wrong means creating one account per person when the model expects one account per tenant.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "Users are like aliases in the Account. Users in the same Account are not isolated from each other, but they are isolated from Users in other Accounts."
+  },
+  {
+    "id": "domains-accounts-users-003",
+    "question": "What is the relationship between a domain, an account and a user?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A domain organises accounts, an account is one tenant, and every account has at least one user",
+        "why": "Domains group accounts, an account typically represents one customer or department, and one or more users exist inside each account."
+      },
+      {
+        "id": "b",
+        "text": "A domain is one tenant, an account is a billing unit in it, and users belong to domains",
+        "why": "moves tenancy up to the domain level"
+      },
+      {
+        "id": "c",
+        "text": "A user owns one or more accounts, which are grouped into domains for administration",
+        "why": "inverts the containment between users and accounts"
+      },
+      {
+        "id": "d",
+        "text": "Domains and accounts are interchangeable terms for one tenant, and every user belongs to both of them",
+        "why": "treats the two organisational levels as synonyms"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Three distinct levels with one job each. Treating the domain as the tenant is the closest miss and matters because it would put resource ownership at the domain, which is exactly what CloudStack does not do.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "An Account typically represents a customer of the service provider or a department in a large organization. Multiple Users can exist in an Account."
+  },
+  {
+    "id": "domains-accounts-users-004",
+    "question": "Some operators give every account a domain of its own. What makes that worth doing?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Compute offerings and similar resources can be linked to one domain, scoping them to that account",
+        "why": "Offerings can be scoped to specific domains but not to accounts, so giving an account its own domain is how an offering is limited to that one account."
+      },
+      {
+        "id": "b",
+        "text": "It isolates accounts, which see each other's instances when they share a domain",
+        "why": "assumes accounts in the same domain are not isolated, when the account is already the isolation boundary"
+      },
+      {
+        "id": "c",
+        "text": "Each account can get its own domain administrator, who then manages its users without root admin help",
+        "why": "identifies a real consequence that is not the reason given"
+      },
+      {
+        "id": "d",
+        "text": "Resource limits only apply per domain, so a domain per account is needed for per-account limits",
+        "why": "assumes a dependency, when limits apply per account regardless"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "The reason is scoping, not isolation. Isolation and per-account limits both already work without it, accounts are isolated from each other by default and limits apply at the account level directly, which is what makes the offering scoping argument the actual one.",
+    "link": {
+      "title": "Service Offerings, Disk Offerings, Network Offerings, and Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "Since version 4.13; compute offerings, disk offerings, network offerings and VPC offerings can be scoped to (made available in) combinations of specific domain(s) and zone(s) or to all domains and zones."
+  },
+  {
+    "id": "domains-accounts-users-005",
+    "question": "Which of these can a domain administrator do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Create accounts and users in their domain, and reset their passwords",
+        "why": "Domain administrators perform administrative operations for the users in their domain, including creating accounts and users and resetting passwords."
+      },
+      {
+        "id": "b",
+        "text": "Add hosts to a cluster that serves the accounts in their domain",
+        "why": "selects an infrastructure operation reserved to root administrators"
+      },
+      {
+        "id": "c",
+        "text": "Modify the global settings that apply to the accounts in their domain",
+        "why": "selects a platform-wide operation reserved to root administrators"
+      },
+      {
+        "id": "d",
+        "text": "Create a new sub-domain directly under the ROOT domain of the cloud",
+        "why": "a domain administrator can create sub-domains only under their own domain, not under ROOT"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A domain administrator manages people and tenancy inside their own domain: accounts, users, passwords, and sub-domains below their own. Hosts and global settings are infrastructure, which is the dividing line: domain admins manage who uses the cloud, root admins manage the cloud itself.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "Domain administrators can perform administrative operations for Users who belong to that domain. Domain administrators do not have visibility into physical servers or other domains."
+  },
+  {
+    "id": "domains-accounts-users-006",
+    "question": "A domain administrator for the domain \"reseller-a\" wants to create a new sub-domain. Where can they create it?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Only under their own domain, not directly under the root domain",
+        "why": "Domain admins can create sub-domains, but only under their own domain and never directly under the root domain."
+      },
+      {
+        "id": "b",
+        "text": "Anywhere in the hierarchy, including under the root domain",
+        "why": "assumes domain admin authority extends across the whole tree"
+      },
+      {
+        "id": "c",
+        "text": "Nowhere, only root administrators can create domains",
+        "why": "assumes domain creation is entirely reserved"
+      },
+      {
+        "id": "d",
+        "text": "Under any domain at the same level as their own",
+        "why": "assumes peer-level authority rather than downward-only authority"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Authority runs downward from the domain the administrator holds. Reserving domain creation to root administrators is the overcorrection, domain admins genuinely can create sub-domains, just not outside their own subtree, which is what makes the model workable for resellers managing their own customers.",
+    "link": {
+      "title": "Managing Accounts, Users and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    }
+  },
+  {
+    "id": "domains-accounts-users-007",
+    "question": "How many built-in roles does CloudStack provide?",
+    "options": [
+      {
+        "id": "a",
+        "text": "8",
+        "why": "There are four default roles, root admin, resource admin, domain admin and user, plus four newer ones, read-only admin, read-only user, support admin and support user, making eight."
+      },
+      {
+        "id": "b",
+        "text": "4",
+        "why": "counts only the four most commonly referenced roles"
+      },
+      {
+        "id": "c",
+        "text": "3",
+        "why": "counts only the administrator tiers"
+      },
+      {
+        "id": "d",
+        "text": "None, all roles are created by the administrator",
+        "why": "reads \"dynamically created roles\" as meaning no roles ship by default"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Eight ship by default and more can be added. The belief that no roles ship is the interesting error, CloudStack does use dynamically created roles, which describes how the role system works rather than implying the cloud arrives empty of them.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "Typically there are four default roles: root admin, resource admin, domain admin and User. Newer roles have been added which include Read-Only Admin, Read-Only User, Support Admin and Support User"
+  },
+  {
+    "id": "domains-accounts-users-008",
+    "question": "What does a CloudStack role consist of?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Allow and deny rules for individual API calls, evaluated in order like firewall rules",
+        "why": "A role is a set of rules, each an API name or wildcard with allow or deny, and a request is checked against them in the order they were configured."
+      },
+      {
+        "id": "b",
+        "text": "A set of permissions on resource types such as instances, volumes and networks",
+        "why": "assumes permissions are expressed over objects rather than over API calls"
+      },
+      {
+        "id": "c",
+        "text": "A fixed capability level that cannot be modified once it has been assigned to an account",
+        "why": "assumes roles are static, contradicting the dynamic role model"
+      },
+      {
+        "id": "d",
+        "text": "A mapping from users to domains, controlling which domains each user is able to see",
+        "why": "confuses roles with the domain hierarchy"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Rules are written against API calls, which is why the API surface and the permission surface are the same thing. Permissions on resource types are how most systems model authorisation, and they would not let you distinguish between, say, listing instances and deploying them, which naming the API calls does.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "When a User makes an API request, the backend checks the requested API against configured rules (in the order the rules were configured) for the caller User-Account's role."
+  },
+  {
+    "id": "domains-accounts-users-009",
+    "question": "A custom role should permit every API call beginning with \"add\". How is that expressed?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A single rule using a wildcard, such as add*",
+        "why": "A rule can be a wildcard string rather than a single API name, so add* covers every call beginning with add."
+      },
+      {
+        "id": "b",
+        "text": "One allow rule per API call, listed individually",
+        "why": "assumes no pattern matching, which would make roles unmaintainable"
+      },
+      {
+        "id": "c",
+        "text": "A deny-all rule followed by an exception for the add category",
+        "why": "assumes API calls are grouped into categories the rules can reference"
+      },
+      {
+        "id": "d",
+        "text": "Wildcards are not supported, a parent permission must be granted instead",
+        "why": "assumes a permission hierarchy rather than call-level rules"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Wildcards keep rules maintainable as the API grows, and they also mean a rule written today silently covers calls added tomorrow. That is convenient and worth being deliberate about, since add* will include future add operations nobody reviewed.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "A rule is either an API name or a wildcard string that are one of allow or deny permission and optionally a description."
+  },
+  {
+    "id": "domains-accounts-users-010",
+    "question": "A zone is to be dedicated. To which of the following can it be dedicated?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A domain or an account, but not a project",
+        "why": "Zones, pods, clusters and hosts can be reserved for a specific domain or account, but infrastructure is never dedicated to a project."
+      },
+      {
+        "id": "b",
+        "text": "A domain, an account or a project",
+        "why": "assumes projects can hold dedicated infrastructure like accounts can"
+      },
+      {
+        "id": "c",
+        "text": "An account or a project, but not a domain",
+        "why": "applies the rule that governs public IP ranges instead"
+      },
+      {
+        "id": "d",
+        "text": "A domain only",
+        "why": "assumes infrastructure dedication happens at the organisational level only"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Infrastructure, meaning zones, pods, clusters and hosts, dedicates to domains and accounts but never to projects. Account or project but not domain is the useful confusion, public IP ranges and guest VLAN ranges follow exactly that opposite pattern.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "A zone, pod, cluster, or host can be reserved by the root administrator for a specific domain or Account."
+  },
+  {
+    "id": "domains-accounts-users-011",
+    "question": "To which can a public IP range or guest VLAN range be dedicated?",
+    "options": [
+      {
+        "id": "a",
+        "text": "An account or a project, but not a domain",
+        "why": "The dedication table allows public IP ranges and guest VLAN ranges to be dedicated to accounts and projects, the entities that consume them directly, but not to domains."
+      },
+      {
+        "id": "b",
+        "text": "A domain or an account, but not a project",
+        "why": "applies the infrastructure dedication rule instead"
+      },
+      {
+        "id": "c",
+        "text": "Any of the three",
+        "why": "assumes dedication is uniform across resource types"
+      },
+      {
+        "id": "d",
+        "text": "A domain only",
+        "why": "assumes network resources follow the organisational hierarchy"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Network ranges dedicate to the entities that consume them directly, which includes projects. This is the mirror image of the infrastructure rule, and holding both is what the dedication table is really testing.",
+    "link": {
+      "title": "Managing Accounts, Users and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    }
+  },
+  {
+    "id": "domains-accounts-users-012",
+    "question": "To which can a compute offering or disk offering be dedicated?",
+    "options": [
+      {
+        "id": "a",
+        "text": "A domain only",
+        "why": "Compute and disk offerings can be scoped to specific domains and zones, and nothing narrower than a domain."
+      },
+      {
+        "id": "b",
+        "text": "An account only",
+        "why": "assumes offerings scope to the tenant that uses them"
+      },
+      {
+        "id": "c",
+        "text": "A domain or an account",
+        "why": "adds account scope that offerings do not have"
+      },
+      {
+        "id": "d",
+        "text": "Any of domain, account or project",
+        "why": "assumes uniform dedication across resource types"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Offerings scope to domains and nothing narrower, which is exactly why some operators give each account its own domain when they want per-account offerings. The two facts only make sense together.",
+    "link": {
+      "title": "Service Offerings, Disk Offerings, Network Offerings, and Templates, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/service_offerings.html"
+    },
+    "quote": "Since version 4.13; compute offerings, disk offerings, network offerings and VPC offerings can be scoped to (made available in) combinations of specific domain(s) and zone(s) or to all domains and zones."
+  },
+  {
+    "id": "domains-accounts-users-013",
+    "question": "How widely can a shared network be made available?",
+    "options": [
+      {
+        "id": "a",
+        "text": "From one account up to a domain and its sub-domains, or everyone",
+        "why": "A shared network can be scoped to an account, a domain, a domain with its sub-domains through Subdomain Access, or made available to all."
+      },
+      {
+        "id": "b",
+        "text": "To one account or one domain, with no reach into its sub-domains",
+        "why": "misses Subdomain Access, which extends a domain-scoped network to every sub-domain below it"
+      },
+      {
+        "id": "c",
+        "text": "To a single user within an account, or to that whole account",
+        "why": "assumes assignment can be narrower than an account, when the account is the smallest ownership boundary"
+      },
+      {
+        "id": "d",
+        "text": "To the hosts of a single cluster, limiting where its instances run",
+        "why": "confuses tenant assignment with infrastructure scoping"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A shared network can be scoped to an account, a project, a domain, a domain together with its sub-domains, or made available to all. Nothing is ever assigned to a single user, because resources belong to accounts, and cluster placement is an infrastructure matter rather than a tenancy scope.",
+    "link": {
+      "title": "Advanced Zone Physical Network Configuration, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/networking/advanced_zone_config.html"
+    },
+    "quote": "**Scope**: The available scopes are Domain, Account, Project, and All. - **Domain**: Selecting Domain limits the scope of this guest Network to the domain you specify. The Network will not be available for other domains. If you select Subdomain Access, the guest Network is available to all the sub domains within the selected domain."
+  },
+  {
+    "id": "domains-accounts-users-014",
+    "question": "A help desk team must start and stop customers' instances and attach or detach ISOs and volumes, without the right to create or destroy anything. What is the simplest fit?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The built-in Support User role",
+        "why": "Support User cannot create or destroy resources, but can view them and perform auxiliary operations such as starting or stopping instances and attaching or detaching volumes and ISOs."
+      },
+      {
+        "id": "b",
+        "text": "The built-in Read-Only User role",
+        "why": "picks the role that cannot change anything, which also rules out starting and stopping instances"
+      },
+      {
+        "id": "c",
+        "text": "The Domain Admin role, limited to the customers' domain",
+        "why": "reaches for a scope boundary when the requirement is a limit on actions, and a domain admin can create and delete"
+      },
+      {
+        "id": "d",
+        "text": "A custom role, because the built-in roles only grant everything or nothing on resources",
+        "why": "assumes the built-in set is just the four original roles, missing the read-only and support variants added since"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "Beyond root admin, resource admin, domain admin and user, CloudStack ships read-only and support variants. Support User is the one that can view resources and do auxiliary operations such as start and stop, attach and detach, while being unable to create or destroy. Read-Only User is one step too far down, a domain admin is far too much, and a custom role would rebuild what already exists, and the built-in roles cover most cases.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "A restricted User role in which an Account cannot create or destroy resources, but can view resources and perform auxiliary and support operations such as start or stop Instances, attach or detach volumes, ISOs etc."
+  },
+  {
+    "id": "domains-accounts-users-016",
+    "question": "Two reseller domains each want an account with a user called \"admin\", and one reseller also wants that same user to log in to two of its customer accounts. Which part of this works?",
+    "options": [
+      {
+        "id": "a",
+        "text": "The same username in both domains works; one user belonging to two accounts does not",
+        "why": "A username is unique only across the accounts of one domain, so it can exist again in another domain, but the same user cannot belong to multiple accounts."
+      },
+      {
+        "id": "b",
+        "text": "Both work, usernames are scoped to the account and users can be shared between accounts",
+        "why": "scopes uniqueness one level too low and assumes users can be shared like shared networks can"
+      },
+      {
+        "id": "c",
+        "text": "Neither works, usernames are unique across the whole cloud",
+        "why": "scopes uniqueness one level too high, as though there were one global user namespace"
+      },
+      {
+        "id": "d",
+        "text": "Only the shared user works, as long as both accounts are in the same domain",
+        "why": "mixes up the account boundary with the domain boundary"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A username is unique across the accounts of one domain, so the same name can exist in another domain or sub-domain. A user is an alias inside one account and cannot belong to several. The other answers misplace the boundary, scoping usernames to the account and inventing shared users, scoping them to the whole cloud, or moving the account rule to the domain.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    },
+    "quote": "Username is unique in a domain across Accounts in that domain. The same username can exist in other domains, including sub-domains."
+  },
+  {
+    "id": "domains-accounts-users-017",
+    "question": "Besides Root Admin, Resource Admin, Domain Admin and User, which other roles does a fresh 4.22 installation have built in?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Read-only and support variants of the admin role and the user role",
+        "why": "The role list holds Read-Only Admin, Read-Only User, Support Admin and Support User next to the four main roles, eight in total."
+      },
+      {
+        "id": "b",
+        "text": "A project admin and a project member role, used inside projects",
+        "why": "confuses the project administrator, who is whoever created the project, with a built-in role"
+      },
+      {
+        "id": "c",
+        "text": "An operator role and an auditor role, one per account type",
+        "why": "reads the operator account in the domain example as a role of its own; it uses the Domain Admin role"
+      },
+      {
+        "id": "d",
+        "text": "A network admin and a storage admin role, split from Resource Admin",
+        "why": "invents a split by infrastructure area that the role list does not have"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "There are eight built-in roles. Four carry the familiar role types: Root Admin, Resource Admin, Domain Admin and User. The other four are default roles for narrower jobs, a read-only and a support role of the Admin type and a read-only and a support role of the User type. Project administrators and operators are positions held by accounts, not additional roles.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    }
+  },
+  {
+    "id": "domains-accounts-users-018",
+    "question": "An administrator needs a new role that matches an existing custom role plus two extra API calls. What does the Add Role form let them do?",
+    "options": [
+      {
+        "id": "a",
+        "text": "Base the new role on the existing role, then add the two rules",
+        "why": "A new role can be based on a role type or on an existing role, so the existing rules come along and only the two additions are made."
+      },
+      {
+        "id": "b",
+        "text": "Pick a role type, then enter every rule again by hand",
+        "why": "overlooks the option to base a role on an existing one"
+      },
+      {
+        "id": "c",
+        "text": "Edit the existing role instead, since roles cannot be copied",
+        "why": "would change the role for everyone who has it; copying is possible"
+      },
+      {
+        "id": "d",
+        "text": "Copy only a built-in role, since custom roles cannot be a base",
+        "why": "invents a limit on which roles can be the base"
+      }
+    ],
+    "correct": [
+      "a"
+    ],
+    "explanation": "A role is a set of allow and deny rules on API calls. When adding one, the form asks whether to base it on a role type or on an existing role; choosing the existing role carries its rules over, and the rules can also be exported. Editing the original role instead would change it for every account that already uses it.",
+    "link": {
+      "title": "Roles, Accounts, Users, and Domains, Apache CloudStack 4.22.0.0",
+      "url": "https://docs.cloudstack.apache.org/en/4.22.0.0/adminguide/accounts.html"
+    }
+  }
+]
