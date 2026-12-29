@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Nothing may load from another site: no trackers, fonts or scripts. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'">
+  <!-- The name is in three places, all in this file: here, og:title and the header. -->
+  <title>NookiDooki's CloudStack Exam Prep</title>
+  <meta name="description" content="Free, unofficial practice questions and mock exams for the Apache CloudStack Certification by ShapeBlue. No account needed.">
+  <meta property="og:title" content="NookiDooki's CloudStack Exam Prep">
+  <meta property="og:description" content="Free, unofficial practice questions and mock exams for the Apache CloudStack Certification by ShapeBlue. No account needed.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/OpenSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script src="theme.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="#/"><small>NookiDooki's</small> CloudStack Exam Prep</a>
+      <nav aria-label="Main">
+        <a href="#/practice">Practice</a>
+        <a href="#/mock">Mock exam</a>
+        <a href="#/mistakes">My mistakes</a>
+      </nav>
+      <button id="theme" type="button" aria-label="Switch between light and dark mode">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+        <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M5 5l1.7 1.7M17.3 17.3 19 19M5 19l1.7-1.7M17.3 6.7 19 5"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- app.js fills this in. -->
+  <main id="main" tabindex="-1"><p>Loading the questions…</p>
+    <noscript><p>This page needs JavaScript to run the questions.</p></noscript>
+  </main>
+  <div id="announce" class="sr-only" aria-live="polite"></div>
+
+  <footer>
+    <p>An unofficial study aid, not affiliated with or endorsed by ShapeBlue or the Apache Software Foundation.
+      Apache CloudStack® is a trademark of the Apache Software Foundation.</p>
+    <p>We made these questions with the help of AI, so some may contain mistakes. None of them come from the real exam.
+      Quotes come from the Apache CloudStack documentation.</p>
+    <p>Developed by Kornel &amp; Ilyes.</p>
+    <p class="links"><a href="https://github.com/NookiDooki">NookiDooki on GitHub</a> <a href="#/data">Your data</a></p>
+  </footer>
+</body>
+</html>
